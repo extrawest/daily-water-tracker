@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyDSp1rFoXYrqAlavPb538oZVbkGK_EnC8g</string>
+	<string>AIzaSyCfLpNoDlpzx0mXlFEO5GBbxjOF-zBnPPk</string>
 	<key>GCM_SENDER_ID</key>
-	<string>206575927508</string>
+	<string>940055301437</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.extrawest.shchypailo.dailywatertracker</string>
 	<key>PROJECT_ID</key>
-	<string>daily-water-tracker-8908f</string>
+	<string>daily-water-tracker-prod</string>
 	<key>STORAGE_BUCKET</key>
-	<string>daily-water-tracker-8908f.firebasestorage.app</string>
+	<string>daily-water-tracker-prod.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:206575927508:ios:c77a913de0bfff54413b41</string>
+	<string>1:940055301437:ios:770f031869c93580140954</string>
 </dict>
 </plist>
