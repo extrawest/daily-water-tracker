@@ -17,7 +17,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -46,30 +49,20 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAp5Qes2UZ_5IU49tqQlW4TIqcszWmcG04',
-    appId: '1:206575927508:web:ad3d9ea1dc59adb0413b41',
-    messagingSenderId: '206575927508',
-    projectId: 'daily-water-tracker-8908f',
-    authDomain: 'daily-water-tracker-8908f.firebaseapp.com',
-    storageBucket: 'daily-water-tracker-8908f.firebasestorage.app',
-    measurementId: 'G-M0K31FM0YS',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBxLFojMGab-I1UEoCCvSdMF5nfT1PpPE8',
-    appId: '1:206575927508:android:4d404c662ca20d36413b41',
-    messagingSenderId: '206575927508',
-    projectId: 'daily-water-tracker-8908f',
-    storageBucket: 'daily-water-tracker-8908f.firebasestorage.app',
+    apiKey: 'AIzaSyBcy7_PcKLYE5KEvoAAg6-BTg3RxE0MI7c',
+    appId: '1:770094282712:android:57fd2db0374031ccfd24ad',
+    messagingSenderId: '770094282712',
+    projectId: 'daily-water-tracker-dev',
+    storageBucket: 'daily-water-tracker-dev.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDSp1rFoXYrqAlavPb538oZVbkGK_EnC8g',
-    appId: '1:206575927508:ios:e105f054c2ee3e27413b41',
-    messagingSenderId: '206575927508',
-    projectId: 'daily-water-tracker-8908f',
-    storageBucket: 'daily-water-tracker-8908f.firebasestorage.app',
+    apiKey: 'AIzaSyCCN2cXqCOTomTk2kRZUZ-E4Rqaes6oRwE',
+    appId: '1:770094282712:ios:a5b9d2e47c515db4fd24ad',
+    messagingSenderId: '770094282712',
+    projectId: 'daily-water-tracker-dev',
+    storageBucket: 'daily-water-tracker-dev.firebasestorage.app',
     iosBundleId: 'com.extrawest.shchypailo.dailywatertracker',
   );
 }

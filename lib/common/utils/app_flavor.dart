@@ -1,7 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc_project_starter/firebase_options.dart' as generated_options;
+
+import '../../firebase/dev/firebase_options.dart' as generated_options;
 
 const _flavorKey = 'FLAVOR';
 

@@ -22,7 +22,16 @@ class AppBootstrapper {
     // Allow running the app before Firebase is fully configured.
     // (Useful for early UI work and emulator smoke-runs.)
     try {
-      await Firebase.initializeApp(options: flutterFlavor.getFirebaseOptions);
+      // On mobile platforms rely on the native config files:
+      // - Android: `google-services.json` (supports flavors via `android/app/src/<flavor>/`)
+      // - iOS: `GoogleService-Info.plist`
+      //
+      // Web still requires explicit options.
+      if (kIsWeb) {
+        await Firebase.initializeApp(options: flutterFlavor.getFirebaseOptions);
+      } else {
+        await Firebase.initializeApp();
+      }
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
