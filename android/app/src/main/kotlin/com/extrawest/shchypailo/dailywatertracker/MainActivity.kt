@@ -1,4 +1,4 @@
-package com.extrawest.shchypailo.daily_water_tracker
+package com.extrawest.shchypailo.dailywatertracker
 
 import io.flutter.embedding.android.FlutterActivity
 

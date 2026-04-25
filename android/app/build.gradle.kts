@@ -28,7 +28,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.extrawest.shchypailo.daily_water_tracker"
+    namespace = "com.extrawest.shchypailo.dailywatertracker"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.extrawest.shchypailo.daily_water_tracker"
+        applicationId = "com.extrawest.shchypailo.dailywatertracker"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutterVersionCode
@@ -76,11 +76,7 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            // Keep the same applicationId as prod so we can reuse a single
-            // `google-services.json` while you’re setting up Firebase.
-            // If you later want separate Firebase projects per flavor,
-            // re-introduce an applicationIdSuffix and add a matching
-            // `android/app/src/dev/google-services.json`.
+            applicationIdSuffix = ".dev"
             resValue("string", "app_name", "[DEV] Daily Water Tracker")
         }
         create("prod") {
