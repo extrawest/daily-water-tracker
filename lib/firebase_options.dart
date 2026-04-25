@@ -70,6 +70,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '206575927508',
     projectId: 'daily-water-tracker-8908f',
     storageBucket: 'daily-water-tracker-8908f.firebasestorage.app',
-    iosBundleId: 'com.extrawest.blocstarterapp.flutterBlocProjectStarter',
+    iosBundleId: 'com.extrawest.shchypailo.dailywatertracker',
   );
 }

@@ -28,7 +28,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.extrawest.blocstarterapp.flutter_bloc_project_starter"
+    namespace = "com.extrawest.shchypailo.daily_water_tracker"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.extrawest.blocstarterapp.flutter_bloc_project_starter"
+        applicationId = "com.extrawest.shchypailo.daily_water_tracker"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutterVersionCode
@@ -76,12 +76,16 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "[DEV] Flutter BLoC Starter")
+            // Keep the same applicationId as prod so we can reuse a single
+            // `google-services.json` while you’re setting up Firebase.
+            // If you later want separate Firebase projects per flavor,
+            // re-introduce an applicationIdSuffix and add a matching
+            // `android/app/src/dev/google-services.json`.
+            resValue("string", "app_name", "[DEV] Daily Water Tracker")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Flutter BLoC Starter")
+            resValue("string", "app_name", "Daily Water Tracker")
         }
     }
 }

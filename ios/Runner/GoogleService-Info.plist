@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.extrawest.blocstarterapp.flutterBlocProjectStarter</string>
+	<string>com.extrawest.shchypailo.dailywatertracker</string>
 	<key>PROJECT_ID</key>
 	<string>daily-water-tracker-8908f</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:206575927508:ios:e105f054c2ee3e27413b41</string>
+	<string>1:206575927508:ios:c77a913de0bfff54413b41</string>
 </dict>
 </plist>

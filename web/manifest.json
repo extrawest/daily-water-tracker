@@ -1,11 +1,11 @@
 {
-    "name": "flutter_bloc_project_starter",
-    "short_name": "flutter_bloc_project_starter",
+    "name": "Daily Water Tracker",
+    "short_name": "Daily Water",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project with BLoC state management solution",
+    "description": "Daily Water Tracker",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
