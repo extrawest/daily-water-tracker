@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses_screen.dart';
+import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
+import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
+import 'package:flutter_bloc_project_starter/features/posts/posts.dart';
+import 'package:go_router/go_router.dart';
+
+import 'screens/screens.dart';
+import 'widgets/widgets.dart';
+
+/* * * * * * * * * * * *
+*
+* /home
+* /pages
+*     /pages/1
+*     /pages/2
+*     ...
+*     /pages/test
+*
+* * * * * * * * * * * */
+const String homeRoute = '/';
+const String splashRoute = '/splash';
+const String pagesRoute = '/pages';
+const String postsRoute = '/posts';
+const String pagesDynamicRoute = ':id';
+const String firstPageRoute = '/pages/1';
+const String openSourceLicensesPageRoute = '/open-source-licenses';
+const String appUpdateRequiredRoute = '/app-update-required-route';
+
+final goRouter = GoRouter(
+  initialLocation: splashRoute,
+  errorBuilder: (context, state) => ErrorScreen(state.error),
+  routes: [
+    GoRoute(
+      path: homeRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const HomeScreen(),
+      ),
+    ),
+    GoRoute(
+      path: splashRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const SplashScreen(),
+      ),
+    ),
+    GoRoute(
+      path: postsRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const PostsScreen(),
+      ),
+      routes: <RouteBase>[
+        GoRoute(
+          path: pagesDynamicRoute,
+          // builder: (BuildContext context, GoRouterState state) {
+          //   return const PageWidget();
+          // },
+          pageBuilder: (context, state) => _TransitionPage(
+            key: state.pageKey,
+            child: const PageWidget(),
+          ),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: pagesRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const PagesListScreen(),
+      ),
+      routes: <RouteBase>[
+        GoRoute(
+          path: pagesDynamicRoute,
+          // builder: (BuildContext context, GoRouterState state) {
+          //   return const PageWidget();
+          // },
+          pageBuilder: (context, state) => _TransitionPage(
+            key: state.pageKey,
+            child: const PageWidget(),
+          ),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: openSourceLicensesPageRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const OpenSourceLicensesScreen(),
+      ),
+    ),
+    GoRoute(
+      path: appUpdateRequiredRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const AppUpdateRequiredScreen(),
+      ),
+    ),
+  ],
+);
+
+class _TransitionPage extends CustomTransitionPage<dynamic> {
+  _TransitionPage({super.key, required super.child})
+      : super(
+          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+              FadeTransition(opacity: animation, child: child),
+          // create your own or use an existing one
+          // ScaleTransition(scale: animation, child: child),
+        );
+}
