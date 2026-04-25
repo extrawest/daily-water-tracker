@@ -1,0 +1,19 @@
+before_script:
+  - flutter pub get
+  - flutter clean
+  - flutter --version
+
+# List of stages for jobs, and their order of execution
+stages:
+  - test
+
+code-analysis-job:
+  stage: test
+  image: ghcr.io/cirruslabs/flutter:3.32.1
+  script:
+    - cp -rf lib/firebase/dummy/firebase_options.dart lib/firebase/dev/
+    - cp -rf lib/firebase/dummy/firebase_options.dart lib/firebase/prod/
+    - echo "Run `flutter analyze`"
+    - flutter analyze
+  only:
+    - merge_requests

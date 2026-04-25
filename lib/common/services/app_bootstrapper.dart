@@ -1,5 +1,6 @@
 // import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
@@ -11,14 +12,25 @@ import 'localization_service.dart';
 import 'logger.dart';
 import 'theme_box.dart';
 
-AppFlavor flutterFlavor = AppFlavor.prod;
+AppFlavor flutterFlavor = AppFlavor.dev;
 
 class AppBootstrapper {
   Future<void> bootstrap() async {
     flutterFlavor = await AppFlavor.fromAppFlavor();
 
     await InjectorModule.inject();
-    await Firebase.initializeApp(options: flutterFlavor.getFirebaseOptions);
+    // Allow running the app before Firebase is fully configured.
+    // (Useful for early UI work and emulator smoke-runs.)
+    try {
+      await Firebase.initializeApp(options: flutterFlavor.getFirebaseOptions);
+    } catch (e, st) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Firebase initialization skipped (debug): $e\n$st');
+      } else {
+        rethrow;
+      }
+    }
 
     await LocalizationService().initialize();
     await ThemeBox().initialize();
