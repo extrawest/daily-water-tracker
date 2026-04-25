@@ -33,7 +33,7 @@ class _ApplicationState extends State<Application> {
     return BlocListener<AppVersionCubit, AppVersionStatus>(
       listener: _onAppVersion,
       child: MaterialApp.router(
-        title: 'Flutter BLoC Starter',
+        title: 'Daily Water Tracker',
         routerConfig: goRouter,
         darkTheme: darkTheme,
         theme: themeState.getThemeData(View.of(context).platformDispatcher.platformBrightness),
@@ -48,8 +48,6 @@ class _ApplicationState extends State<Application> {
   void _onAppVersion(BuildContext context, AppVersionStatus status) {
     if (status.isUpdateRequired) {
       goRouter.go(appUpdateRequiredRoute);
-    } else if (status.isLoaded || status.isError) {
-      goRouter.go(homeRoute);
     }
   }
 }
