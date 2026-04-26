@@ -1,15 +1,8 @@
-flutter_icons:
-
-  image_path: "assets/launcher/icons/ios_dev.png"
-
-  ios: true
-  remove_alpha_ios: true
-
+flutter_launcher_icons:
   android: true
-  adaptive_icon_background: "assets/launcher/icons/android_background_dev.png"
-  adaptive_icon_foreground: "assets/launcher/icons/android_foreground_dev.png"
+  ios: false
 
-  web:
-    generate: true
-    image_path: "assets/launcher/icons/web_dev.png"
+  image_path_android: "assets/launcher/icons/android_icon_foreground_dev.png"
+  adaptive_icon_background: "assets/launcher/icons/android_icon_background.png"
+  adaptive_icon_foreground: "assets/launcher/icons/android_icon_foreground_dev.png"
 
