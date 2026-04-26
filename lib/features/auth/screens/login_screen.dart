@@ -4,6 +4,7 @@ import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dart';
+import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +18,9 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  bool _isPasswordVisible = false;
 
   @override
   void dispose() {
@@ -37,94 +41,165 @@ class _LoginScreenState extends State<LoginScreen> {
             _showTopMessage(context, state.message);
           }
         },
-        child: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        'Sign In',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      TextField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _passwordController,
-                        obscureText: true,
-                        textInputAction: TextInputAction.done,
-                        decoration: const InputDecoration(
-                          labelText: 'Password',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      BlocBuilder<LoginCubit, LoginState>(
-                        builder: (context, state) {
-                          final isLoading = state is LoginLoading;
-                          return ElevatedButton(
-                            onPressed: isLoading ? null : () => _onSignInPressed(context),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: isLoading
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    )
-                                  : const Text('Sign In'),
+        child: AuthScaffold(
+          title: 'Daily Water Tracker',
+          subtitle: 'Sign in to continue and start tracking your daily water.',
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: AuthCard(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF4AA3FF), Color(0xFF2D7CFF)],
                             ),
-                          );
-                        },
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x332D7CFF),
+                                blurRadius: 18,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.water_drop, color: Colors.white),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Sign In',
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Welcome back',
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    AuthTextField(
+                      controller: _emailController,
+                      label: 'Email',
+                      hint: 'name@example.com',
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: const Icon(Icons.mail_outline),
+                      validator: (v) {
+                        final value = (v ?? '').trim();
+                        if (value.isEmpty) return 'Email is required.';
+                        if (!value.contains('@')) return 'Enter a valid email.';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _passwordController,
+                      textInputAction: TextInputAction.done,
+                      obscureText: !_isPasswordVisible,
+                      validator: (v) {
+                        final value = v ?? '';
+                        if (value.isEmpty) return 'Password is required.';
+                        return null;
+                      },
+                      onFieldSubmitted: (_) => _onSignInPressed(context),
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        filled: true,
+                        fillColor: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.55),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
+                        ),
+                        suffixIcon: IconButton(
+                          onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
+                          icon: Icon(_isPasswordVisible ? Icons.visibility_off : Icons.visibility),
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      BlocBuilder<LoginCubit, LoginState>(
-                        builder: (context, state) {
-                          final isLoading = state is LoginLoading;
-                          return OutlinedButton(
-                            onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
-                            child: const Text('Continue with Google'),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      BlocBuilder<LoginCubit, LoginState>(
-                        builder: (context, state) {
-                          final isLoading = state is LoginLoading;
-                          return ElevatedButton(
-                            onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithFacebook(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1877F2),
-                              foregroundColor: Colors.white,
+                    ),
+                    const SizedBox(height: 16),
+                    BlocBuilder<LoginCubit, LoginState>(
+                      builder: (context, state) {
+                        final isLoading = state is LoginLoading;
+                        return FilledButton(
+                          onPressed: isLoading ? null : () => _onSignInPressed(context),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: isLoading
+                                ? const SizedBox(
+                                    key: ValueKey('loading'),
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Text(
+                                    'Sign In',
+                                    key: ValueKey('label'),
+                                    style: TextStyle(fontWeight: FontWeight.w800),
+                                  ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    const AuthDivider(label: 'or'),
+                    const SizedBox(height: 14),
+                    BlocBuilder<LoginCubit, LoginState>(
+                      builder: (context, state) {
+                        final isLoading = state is LoginLoading;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SocialAuthButton(
+                              brand: SocialBrand.google,
+                              onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
                             ),
-                            child: const Text('Continue with Facebook'),
-                          );
-                        },
-                      ),
-                      TextButton(
-                        onPressed: () => context.go(signUpRoute),
-                        child: const Text("Don't have an account? Sign Up"),
-                      ),
-                    ],
-                  ),
+                            const SizedBox(height: 10),
+                            SocialAuthButton(
+                              brand: SocialBrand.facebook,
+                              onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithFacebook(),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton(
+                      onPressed: () => context.go(signUpRoute),
+                      child: const Text("Don't have an account? Sign Up"),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -135,15 +210,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _onSignInPressed(BuildContext context) {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid) return;
 
-    if (email.isEmpty || password.isEmpty) {
-      _showTopMessage(context, 'Please enter email and password.');
-      return;
-    }
-
-    context.read<LoginCubit>().signIn(email: email, password: password);
+    context.read<LoginCubit>().signIn(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
   }
 
   Future<void> _showTopMessage(BuildContext context, String message) async {
