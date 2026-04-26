@@ -54,5 +54,25 @@
 		<string>en</string>
 		<string>ua</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>fb1007327461723111</string>
+      </array>
+      </dict>
+    </array>
+    <key>FacebookAppID</key>
+    <string>1007327461723111</string>
+    <key>FacebookClientToken</key>
+    <string>1069089b57f938ec32e791a5c9923ded</string>
+    <key>FacebookDisplayName</key>
+    <string>Daily Water Tracker</string>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+      <string>fbapi</string>
+      <string>fb-messenger-share-api</string>
+    </array>
 </dict>
 </plist>
