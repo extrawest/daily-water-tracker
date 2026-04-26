@@ -95,6 +95,30 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                         },
                       ),
+                      const SizedBox(height: 12),
+                      BlocBuilder<LoginCubit, LoginState>(
+                        builder: (context, state) {
+                          final isLoading = state is LoginLoading;
+                          return OutlinedButton(
+                            onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
+                            child: const Text('Continue with Google'),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      BlocBuilder<LoginCubit, LoginState>(
+                        builder: (context, state) {
+                          final isLoading = state is LoginLoading;
+                          return ElevatedButton(
+                            onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithFacebook(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1877F2),
+                              foregroundColor: Colors.white,
+                            ),
+                            child: const Text('Continue with Facebook'),
+                          );
+                        },
+                      ),
                       TextButton(
                         onPressed: () => context.go(signUpRoute),
                         child: const Text("Don't have an account? Sign Up"),
@@ -136,6 +160,3 @@ class _LoginScreenState extends State<LoginScreen> {
     messenger.clearMaterialBanners();
   }
 }
-
-
-

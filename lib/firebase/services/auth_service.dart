@@ -1,9 +1,17 @@
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   final FirebaseAuth _auth;
+  final String googleServerClientId;
 
-  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  AuthService({
+    required this.googleServerClientId,
+    FirebaseAuth? auth,
+  }) : _auth = auth ?? FirebaseAuth.instance;
 
   User? get currentUser => _auth.currentUser;
 
@@ -29,6 +37,48 @@ class AuthService {
     );
   }
 
-  Future<void> signOut() => _auth.signOut();
+  Future<UserCredential> signInWithGoogle() async {
+    if (Platform.isAndroid) {
+      await GoogleSignIn.instance.initialize(serverClientId: googleServerClientId);
+    }
+
+    final googleUser = await GoogleSignIn.instance.authenticate();
+    final googleAuth = googleUser.authentication;
+
+    if (googleAuth.idToken == null) {
+      throw FirebaseAuthException(
+        code: 'missing-google-id-token',
+        message:
+            'Google Sign-In did not return an ID token. Check configuration (SHA-1/SHA-256, client IDs) and try again.',
+      );
+    }
+
+    final credential = GoogleAuthProvider.credential(
+      idToken: googleAuth.idToken,
+    );
+
+    return _auth.signInWithCredential(credential);
+  }
+
+  Future<UserCredential> signInWithFacebook() async {
+    final result = await FacebookAuth.instance.login(permissions: const ['email']);
+    if (result.status != LoginStatus.success || result.accessToken == null) {
+      throw FirebaseAuthException(
+        code: 'facebook-login-cancelled',
+        message: 'Facebook login was cancelled.',
+      );
+    }
+
+    final credential = FacebookAuthProvider.credential(result.accessToken!.tokenString);
+    return _auth.signInWithCredential(credential);
+  }
+
+  Future<void> signOut() async {
+    await Future.wait<void>([
+      _auth.signOut(),
+      GoogleSignIn.instance.signOut(),
+      FacebookAuth.instance.logOut(),
+    ]);
+  }
 }
 

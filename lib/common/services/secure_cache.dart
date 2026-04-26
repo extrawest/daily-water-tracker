@@ -5,9 +5,7 @@ mixin SecureStorageMixin {
   static const String _refreshTokenKey = '_refresh_token_key';
   static const String _stayLoggedInKey = '_stay_logged_in_key';
 
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+  static const _storage = FlutterSecureStorage();
 
   Future<String?> _read(String key) async {
     return await _storage.read(key: key);

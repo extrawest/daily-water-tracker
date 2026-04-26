@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,162 +9,272 @@ part of 'github_user.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
-
-GithubUser _$GithubUserFromJson(Map<String, dynamic> json) {
-  return _GithubUser.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GithubUser {
-  String get login => throw _privateConstructorUsedError;
-  String get avatarUrl => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GithubUserCopyWith<GithubUser> get copyWith =>
-      throw _privateConstructorUsedError;
+ String get login; String get avatarUrl;
+/// Create a copy of GithubUser
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GithubUserCopyWith<GithubUser> get copyWith => _$GithubUserCopyWithImpl<GithubUser>(this as GithubUser, _$identity);
+
+  /// Serializes this GithubUser to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GithubUser&&(identical(other.login, login) || other.login == login)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,login,avatarUrl);
+
+@override
+String toString() {
+  return 'GithubUser(login: $login, avatarUrl: $avatarUrl)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GithubUserCopyWith<$Res> {
-  factory $GithubUserCopyWith(
-          GithubUser value, $Res Function(GithubUser) then) =
-      _$GithubUserCopyWithImpl<$Res, GithubUser>;
-  @useResult
-  $Res call({String login, String avatarUrl});
-}
+abstract mixin class $GithubUserCopyWith<$Res>  {
+  factory $GithubUserCopyWith(GithubUser value, $Res Function(GithubUser) _then) = _$GithubUserCopyWithImpl;
+@useResult
+$Res call({
+ String login, String avatarUrl
+});
 
+
+
+
+}
 /// @nodoc
-class _$GithubUserCopyWithImpl<$Res, $Val extends GithubUser>
+class _$GithubUserCopyWithImpl<$Res>
     implements $GithubUserCopyWith<$Res> {
-  _$GithubUserCopyWithImpl(this._value, this._then);
+  _$GithubUserCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GithubUser _self;
+  final $Res Function(GithubUser) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? login = null,
-    Object? avatarUrl = null,
-  }) {
-    return _then(_value.copyWith(
-      login: null == login
-          ? _value.login
-          : login // ignore: cast_nullable_to_non_nullable
-              as String,
-      avatarUrl: null == avatarUrl
-          ? _value.avatarUrl
-          : avatarUrl // ignore: cast_nullable_to_non_nullable
-              as String,
-    ) as $Val);
-  }
+/// Create a copy of GithubUser
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? login = null,Object? avatarUrl = null,}) {
+  return _then(_self.copyWith(
+login: null == login ? _self.login : login // ignore: cast_nullable_to_non_nullable
+as String,avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$_GithubUserCopyWith<$Res>
-    implements $GithubUserCopyWith<$Res> {
-  factory _$$_GithubUserCopyWith(
-          _$_GithubUser value, $Res Function(_$_GithubUser) then) =
-      __$$_GithubUserCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String login, String avatarUrl});
 }
 
-/// @nodoc
-class __$$_GithubUserCopyWithImpl<$Res>
-    extends _$GithubUserCopyWithImpl<$Res, _$_GithubUser>
-    implements _$$_GithubUserCopyWith<$Res> {
-  __$$_GithubUserCopyWithImpl(
-      _$_GithubUser _value, $Res Function(_$_GithubUser) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? login = null,
-    Object? avatarUrl = null,
-  }) {
-    return _then(_$_GithubUser(
-      login: null == login
-          ? _value.login
-          : login // ignore: cast_nullable_to_non_nullable
-              as String,
-      avatarUrl: null == avatarUrl
-          ? _value.avatarUrl
-          : avatarUrl // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
-  }
+/// Adds pattern-matching-related methods to [GithubUser].
+extension GithubUserPatterns on GithubUser {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GithubUser value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GithubUser() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GithubUser value)  $default,){
+final _that = this;
+switch (_that) {
+case _GithubUser():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GithubUser value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GithubUser() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String login,  String avatarUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GithubUser() when $default != null:
+return $default(_that.login,_that.avatarUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String login,  String avatarUrl)  $default,) {final _that = this;
+switch (_that) {
+case _GithubUser():
+return $default(_that.login,_that.avatarUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String login,  String avatarUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _GithubUser() when $default != null:
+return $default(_that.login,_that.avatarUrl);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$_GithubUser implements _GithubUser {
-  const _$_GithubUser({required this.login, required this.avatarUrl});
 
-  factory _$_GithubUser.fromJson(Map<String, dynamic> json) =>
-      _$$_GithubUserFromJson(json);
+class _GithubUser implements GithubUser {
+  const _GithubUser({required this.login, required this.avatarUrl});
+  factory _GithubUser.fromJson(Map<String, dynamic> json) => _$GithubUserFromJson(json);
 
-  @override
-  final String login;
-  @override
-  final String avatarUrl;
+@override final  String login;
+@override final  String avatarUrl;
 
-  @override
-  String toString() {
-    return 'GithubUser(login: $login, avatarUrl: $avatarUrl)';
-  }
+/// Create a copy of GithubUser
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GithubUserCopyWith<_GithubUser> get copyWith => __$GithubUserCopyWithImpl<_GithubUser>(this, _$identity);
 
-  @override
-  bool operator ==(dynamic other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$_GithubUser &&
-            (identical(other.login, login) || other.login == login) &&
-            (identical(other.avatarUrl, avatarUrl) ||
-                other.avatarUrl == avatarUrl));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, login, avatarUrl);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$_GithubUserCopyWith<_$_GithubUser> get copyWith =>
-      __$$_GithubUserCopyWithImpl<_$_GithubUser>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$_GithubUserToJson(
-      this,
-    );
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$GithubUserToJson(this, );
 }
 
-abstract class _GithubUser implements GithubUser {
-  const factory _GithubUser(
-      {required final String login,
-      required final String avatarUrl}) = _$_GithubUser;
-
-  factory _GithubUser.fromJson(Map<String, dynamic> json) =
-      _$_GithubUser.fromJson;
-
-  @override
-  String get login;
-  @override
-  String get avatarUrl;
-  @override
-  @JsonKey(ignore: true)
-  _$$_GithubUserCopyWith<_$_GithubUser> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GithubUser&&(identical(other.login, login) || other.login == login)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,login,avatarUrl);
+
+@override
+String toString() {
+  return 'GithubUser(login: $login, avatarUrl: $avatarUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GithubUserCopyWith<$Res> implements $GithubUserCopyWith<$Res> {
+  factory _$GithubUserCopyWith(_GithubUser value, $Res Function(_GithubUser) _then) = __$GithubUserCopyWithImpl;
+@override @useResult
+$Res call({
+ String login, String avatarUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$GithubUserCopyWithImpl<$Res>
+    implements _$GithubUserCopyWith<$Res> {
+  __$GithubUserCopyWithImpl(this._self, this._then);
+
+  final _GithubUser _self;
+  final $Res Function(_GithubUser) _then;
+
+/// Create a copy of GithubUser
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? login = null,Object? avatarUrl = null,}) {
+  return _then(_GithubUser(
+login: null == login ? _self.login : login // ignore: cast_nullable_to_non_nullable
+as String,avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

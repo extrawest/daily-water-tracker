@@ -1,75 +1,54 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/features/posts/services/services.dart';
-import 'package:flutter_bloc_project_starter/features/web_socket/cubit/web_socket_cubit.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../features/theme/bloc/theme_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Center(
-            child: Column(
-              children: [
-                FilledButton(
-                  onPressed: () {
-                    context.push(pagesRoute);
-                  },
-                  child: const Text('Go to List Of Pages'),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () {
-                    context.read<ThemeBloc>().switchTheme();
-                  },
-                  child: const Text('Switch Theme'),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () {
-                    context.push(postsPath);
-                  },
-                  child: const Text('Posts'),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () {
-                    context.push(openSourceLicensesPageRoute);
-                  },
-                  child: const Text('Open source licenses'),
-                ),
-                const SizedBox(height: 8),
-                const Text('Web-socket:'),
-                FilledButton(
-                  onPressed: () {
-                    context.read<WebSocketCubit>().connect();
-                  },
-                  child: const Text('Connect to web-socket'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    context.read<WebSocketCubit>().sendMessage(message: 'hi!');
-                  },
-                  child: const Text('Send message'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    context.read<WebSocketCubit>().closeConnection();
-                  },
-                  child: const Text('Close connection'),
-                ),
-              ],
+      appBar: AppBar(
+        title: const Text('Home'),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'You are signed in',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    user == null ? 'User: <null>' : 'UID: ${user.uid}\nEmail: ${user.email ?? '-'}',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: () async {
+                      await InjectorModule.locator<AuthService>().signOut();
+                      if (context.mounted) context.go(loginRoute);
+                    },
+                    child: const Text('Log out'),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

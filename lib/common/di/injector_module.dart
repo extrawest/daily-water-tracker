@@ -33,7 +33,9 @@ class InjectorModule {
 
     locator.registerSingleton<Dio>(dio);
     locator.registerSingleton<WebSocketClient>(webSocketClient);
-    locator.registerLazySingleton<AuthService>(() => AuthService());
+    locator.registerLazySingleton<AuthService>(
+      () => AuthService(googleServerClientId: credentials.googleServerClientId),
+    );
 
     locator.registerFactory<ApiClient>(
       () => ApiClientImpl(

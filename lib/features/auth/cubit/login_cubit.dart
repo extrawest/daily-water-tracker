@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 
@@ -30,6 +32,58 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    emit(const LoginLoading());
+    try {
+      await _authService.signInWithGoogle();
+      emit(const LoginSuccess());
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Google sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      emit(LoginFailure(_mapAuthError(e)));
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Google sign-in PlatformException: code=${e.code} message=${e.message}');
+      }
+      emit(LoginFailure(_mapPlatformError(e)));
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Google sign-in unknown error: $e');
+      }
+      emit(LoginFailure('Google sign-in failed: $e'));
+    }
+  }
+
+  Future<void> signInWithFacebook() async {
+    emit(const LoginLoading());
+    try {
+      await _authService.signInWithFacebook();
+      emit(const LoginSuccess());
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Facebook sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      emit(LoginFailure(_mapAuthError(e)));
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Facebook sign-in PlatformException: code=${e.code} message=${e.message}');
+      }
+      emit(LoginFailure('Facebook sign-in failed: ${e.message ?? e.code}'));
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Facebook sign-in unknown error: $e');
+      }
+      emit(LoginFailure('Facebook sign-in failed: $e'));
+    }
+  }
+
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'invalid-email':
@@ -44,9 +98,28 @@ class LoginCubit extends Cubit<LoginState> {
         return 'Too many attempts. Try again later.';
       case 'network-request-failed':
         return 'Network error. Check your connection.';
+      case 'account-exists-with-different-credential':
+        return 'This email is already used with another sign-in method.';
+      case 'missing-google-id-token':
+        return 'Google Sign-In misconfigured: missing ID token. Recheck SHA-1/SHA-256 and downloaded config files.';
       default:
         return e.message ?? 'Authentication failed.';
     }
+  }
+
+  String _mapPlatformError(PlatformException e) {
+    // This is where google_sign_in usually throws on Android.
+    final message = e.message ?? e.code;
+
+    if (message.contains('ApiException: 10') || message.contains('10:')) {
+      return 'Google Sign-In misconfigured (ApiException: 10). Check SHA-1/SHA-256 in Firebase + google-services.json.';
+    }
+
+    if (message.toLowerCase().contains('sign_in_failed')) {
+      return 'Google sign-in failed. On emulator, ensure Google Play services and a Google account are available.';
+    }
+
+    return 'Google sign-in error: $message';
   }
 }
 

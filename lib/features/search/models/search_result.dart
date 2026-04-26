@@ -6,7 +6,7 @@ part 'search_result.g.dart';
 part 'search_result.freezed.dart';
 
 @freezed
-class SearchResult with _$SearchResult {
+abstract class SearchResult with _$SearchResult {
   const factory SearchResult({
     required List<SearchResultItem> items,
   }) = _SearchResult;

@@ -25,12 +25,13 @@ class CredentialsLoader {
 }
 
 @freezed
-class Credentials with _$Credentials {
+abstract class Credentials with _$Credentials {
   // ignore: invalid_annotation_target
   @JsonSerializable(fieldRename: FieldRename.none)
   const factory Credentials({
     required String appName,
     required String apiBaseUrl,
+    required String googleServerClientId,
   }) = _Credentials;
 
   factory Credentials.fromJson(Map<String, dynamic> json) =>

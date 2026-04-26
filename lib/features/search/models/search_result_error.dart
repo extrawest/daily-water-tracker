@@ -4,7 +4,7 @@ part 'search_result_error.g.dart';
 part 'search_result_error.freezed.dart';
 
 @freezed
-class SearchResultError with _$SearchResultError implements Exception {
+abstract class SearchResultError with _$SearchResultError implements Exception {
   factory SearchResultError({
     required String message,
   }) = _SearchResultError;
