@@ -4,7 +4,6 @@ import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
-import 'package:flutter_bloc_project_starter/features/posts/posts.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
@@ -25,7 +24,6 @@ const String splashRoute = '/splash';
 const String loginRoute = '/login';
 const String signUpRoute = '/signup';
 const String pagesRoute = '/pages';
-const String postsRoute = '/posts';
 const String pagesDynamicRoute = ':id';
 const String firstPageRoute = '/pages/1';
 const String openSourceLicensesPageRoute = '/open-source-licenses';
@@ -64,25 +62,6 @@ final goRouter = GoRouter(
         key: state.pageKey,
         child: const SignUpScreen(),
       ),
-    ),
-    GoRoute(
-      path: postsRoute,
-      pageBuilder: (context, state) => _TransitionPage(
-        key: state.pageKey,
-        child: const PostsScreen(),
-      ),
-      routes: <RouteBase>[
-        GoRoute(
-          path: pagesDynamicRoute,
-          // builder: (BuildContext context, GoRouterState state) {
-          //   return const PageWidget();
-          // },
-          pageBuilder: (context, state) => _TransitionPage(
-            key: state.pageKey,
-            child: const PageWidget(),
-          ),
-        ),
-      ],
     ),
     GoRoute(
       path: pagesRoute,

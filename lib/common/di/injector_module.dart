@@ -11,7 +11,6 @@ import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_clien
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
-import '../../features/posts/services/services.dart';
 import '../../network/network.dart';
 import '../../network/refresh_token/dio_token_request_retrier.dart';
 
@@ -40,11 +39,6 @@ class InjectorModule {
     locator.registerFactory<ApiClient>(
       () => ApiClientImpl(
         dio: locator(),
-      ),
-    );
-    locator.registerFactory<PostsApiService>(
-      () => PostsApiServiceImpl(
-        locator(),
       ),
     );
     locator.registerFactory<WebSocketService>(

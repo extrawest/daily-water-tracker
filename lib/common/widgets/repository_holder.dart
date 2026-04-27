@@ -4,9 +4,6 @@ import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_versi
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
-import '../../common/di/injector_module.dart';
-import '../../features/posts/posts.dart';
-
 class RepositoriesHolder extends StatelessWidget {
   final Widget child;
 
@@ -23,11 +20,6 @@ class RepositoriesHolder extends StatelessWidget {
         RepositoryProvider<AppVersionCubit>(
           create: (context) => AppVersionCubit(
             currentAppVersion: GetIt.I.get<Version>(),
-          ),
-        ),
-        RepositoryProvider<PostsRepository>(
-          create: (context) => PostsRepositoryImpl(
-            postsApiService: InjectorModule.locator(),
           ),
         ),
       ],
