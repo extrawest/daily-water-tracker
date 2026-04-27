@@ -1,17 +1,18 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class AuthScaffold extends StatelessWidget {
   final Widget child;
   final String? title;
   final String? subtitle;
+  final Widget? header;
 
   const AuthScaffold({
     super.key,
     required this.child,
     this.title,
     this.subtitle,
+    this.header,
   });
 
   @override
@@ -21,7 +22,11 @@ class AuthScaffold extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: _AuthBackground()),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: appBackground),
+            ),
+          ),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -31,11 +36,12 @@ class AuthScaffold extends StatelessWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: 8),
-                      _Header(
-                        title: title,
-                        subtitle: subtitle,
-                        foreground: scheme.onSurface,
-                      ),
+                      header ??
+                          _Header(
+                            title: title,
+                            subtitle: subtitle,
+                            foreground: scheme.onSurface,
+                          ),
                       const SizedBox(height: 16),
                       Expanded(
                         child: AnimatedOpacity(
@@ -104,68 +110,4 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _AuthBackground extends StatelessWidget {
-  const _AuthBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
-      builder: (context, t, _) {
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(const Color(0xFF4AA3FF), const Color(0xFF2D7CFF), t)!,
-                Color.lerp(const Color(0xFF91D7FF), const Color(0xFF64B5FF), t)!,
-                scheme.surface,
-              ],
-              stops: const [0.0, 0.55, 1.0],
-            ),
-          ),
-          child: CustomPaint(
-            painter: _BubblesPainter(progress: t),
-            child: const SizedBox.expand(),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _BubblesPainter extends CustomPainter {
-  final double progress;
-
-  const _BubblesPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-    final baseAlpha = (0.10 * progress).clamp(0.0, 0.10);
-    final bubbleColor = const Color(0xFFFFFFFF).withValues(alpha: baseAlpha);
-
-    void bubble(double x, double y, double r, double a) {
-      paint.color = bubbleColor.withValues(alpha: (baseAlpha * a).clamp(0.0, 0.12));
-      canvas.drawCircle(
-        Offset(size.width * x, size.height * y),
-        math.min(size.width, size.height) * r,
-        paint,
-      );
-    }
-
-    bubble(0.15, 0.18, 0.09, 1.0);
-    bubble(0.85, 0.22, 0.12, 0.85);
-    bubble(0.28, 0.72, 0.16, 0.55);
-    bubble(0.78, 0.78, 0.10, 0.65);
-  }
-
-  @override
-  bool shouldRepaint(covariant _BubblesPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
+// Background is intentionally a flat color (no gradients / bubbles).
