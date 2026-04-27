@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dart';
 import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
@@ -42,18 +45,39 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         },
         child: AuthScaffold(
-          title: 'Daily Water Tracker',
-          subtitle: 'Sign in to continue and start tracking your daily water.',
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: AuthCard(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
+          header: const Column(
+            children: [
+              Hero(
+                tag: splashLoginHeroTag,
+                child: Image(
+                  image: AssetImage(splashWordmark),
+                  width: 360,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ],
+          ),
+          child: DelayedEntrance(
+            delay: const Duration(milliseconds: 720),
+            duration: const Duration(milliseconds: 420),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Sign in to continue and start tracking your daily water.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  AuthCard(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                      Row(
+                        children: [
                         Container(
                           width: 40,
                           height: 40,
@@ -95,8 +119,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                        ],
+                      ),
                     const SizedBox(height: 18),
                     AuthTextField(
                       controller: _emailController,
@@ -203,7 +227,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-          ),
+          ],
+        ),
+      ),
+    ),
         ),
       ),
     );

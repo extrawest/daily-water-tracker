@@ -8,7 +8,7 @@ import 'package:flutter_bloc_project_starter/features/posts/posts.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
-import 'widgets/widgets.dart';
+import 'widgets/page_widget.dart';
 
 /* * * * * * * * * * * *
 *
@@ -54,6 +54,8 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const LoginScreen(),
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeInOutCubic,
       ),
     ),
     GoRoute(
@@ -119,11 +121,23 @@ final goRouter = GoRouter(
 );
 
 class _TransitionPage extends CustomTransitionPage<dynamic> {
-  _TransitionPage({super.key, required super.child})
+  _TransitionPage({
+    super.key,
+    required super.child,
+    this.duration = const Duration(milliseconds: 300),
+    this.curve = Curves.easeOut,
+  })
       : super(
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
+          transitionDuration: duration,
+          reverseTransitionDuration: duration,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(parent: animation, curve: curve);
+            return FadeTransition(opacity: curved, child: child);
+          },
           // create your own or use an existing one
           // ScaleTransition(scale: animation, child: child),
         );
+
+  final Duration duration;
+  final Curve curve;
 }
