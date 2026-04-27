@@ -56,6 +56,7 @@ dependencies:
   firebase_auth: ^5.5.4
   google_sign_in: ^7.2.0
   flutter_facebook_auth: ^7.1.6
+  sign_in_with_apple: ^7.0.1
   flutter_svg: ^2.1.0
   web_socket_client: ^0.2.1
   flutter_native_splash: ^2.4.6

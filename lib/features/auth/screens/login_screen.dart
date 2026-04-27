@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
@@ -202,13 +203,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     BlocBuilder<LoginCubit, LoginState>(
                       builder: (context, state) {
                         final isLoading = state is LoginLoading;
+                        final showApple = defaultTargetPlatform == TargetPlatform.iOS;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SocialAuthButton(
-                              brand: SocialBrand.google,
-                              onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
-                            ),
+                            if (showApple)
+                              SocialAuthButton(
+                                brand: SocialBrand.apple,
+                                onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithApple(),
+                              )
+                            else
+                              SocialAuthButton(
+                                brand: SocialBrand.google,
+                                onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
+                              ),
                             const SizedBox(height: 10),
                             SocialAuthButton(
                               brand: SocialBrand.facebook,

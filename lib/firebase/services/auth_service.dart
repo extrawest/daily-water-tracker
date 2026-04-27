@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class AuthService {
   final FirebaseAuth _auth;
@@ -105,6 +106,43 @@ class AuthService {
             rawNonce: rawNonce,
           )
         : FacebookAuthProvider.credential(tokenString);
+    return _auth.signInWithCredential(credential);
+  }
+
+  Future<UserCredential> signInWithApple() async {
+    if (!Platform.isIOS) {
+      throw FirebaseAuthException(
+        code: 'apple-sign-in-not-supported',
+        message: 'Apple Sign-In is only available on iOS.',
+      );
+    }
+
+    final rawNonce = _randomNonce();
+    final hashedNonce = _sha256Hex(rawNonce);
+
+    final appleCredential = await SignInWithApple.getAppleIDCredential(
+      scopes: const [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+      nonce: hashedNonce,
+    );
+
+    final idToken = appleCredential.identityToken;
+    if (idToken == null) {
+      throw FirebaseAuthException(
+        code: 'missing-apple-identity-token',
+        message: 'Apple Sign-In did not return an identityToken.',
+      );
+    }
+
+    final provider = OAuthProvider('apple.com');
+    final credential = provider.credential(
+      idToken: idToken,
+      accessToken: appleCredential.authorizationCode,
+      rawNonce: rawNonce,
+    );
+
     return _auth.signInWithCredential(credential);
   }
 

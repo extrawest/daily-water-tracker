@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum SocialBrand { google, facebook }
+enum SocialBrand { google, facebook, apple }
 
 class SocialAuthButton extends StatelessWidget {
   final SocialBrand brand;
@@ -68,6 +68,12 @@ _BrandSpec _specFor(SocialBrand brand) {
         background: Color(0xFF1877F2),
         foreground: Colors.white,
       );
+    case SocialBrand.apple:
+      return const _BrandSpec(
+        label: 'Continue with Apple',
+        background: Colors.black,
+        foreground: Colors.white,
+      );
   }
 }
 
@@ -82,14 +88,17 @@ class _BrandMark extends StatelessWidget {
     final bg = switch (brand) {
       SocialBrand.google => const Color(0xFFF1F3F6),
       SocialBrand.facebook => Colors.white.withValues(alpha: 0.18),
+      SocialBrand.apple => Colors.white.withValues(alpha: 0.18),
     };
     final fg = switch (brand) {
       SocialBrand.google => scheme.onSurface,
       SocialBrand.facebook => Colors.white,
+      SocialBrand.apple => Colors.white,
     };
     final text = switch (brand) {
       SocialBrand.google => 'G',
       SocialBrand.facebook => 'f',
+      SocialBrand.apple => '',
     };
 
     return Container(

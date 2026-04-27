@@ -84,6 +84,32 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
+  Future<void> signInWithApple() async {
+    emit(const LoginLoading());
+    try {
+      await _authService.signInWithApple();
+      emit(const LoginSuccess());
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Apple sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      emit(LoginFailure(_mapAuthError(e)));
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Apple sign-in PlatformException: code=${e.code} message=${e.message}');
+      }
+      emit(LoginFailure('Apple sign-in failed: ${e.message ?? e.code}'));
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Apple sign-in unknown error: $e');
+      }
+      emit(LoginFailure('Apple sign-in failed: $e'));
+    }
+  }
+
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'invalid-email':
@@ -102,6 +128,10 @@ class LoginCubit extends Cubit<LoginState> {
         return 'This email is already used with another sign-in method.';
       case 'missing-google-id-token':
         return 'Google Sign-In misconfigured: missing ID token. Recheck SHA-1/SHA-256 and downloaded config files.';
+      case 'missing-apple-identity-token':
+        return 'Apple Sign-In misconfigured: missing identity token. Ensure Sign in with Apple capability is enabled and Apple provider is configured in Firebase.';
+      case 'apple-sign-in-not-supported':
+        return 'Apple Sign-In is only available on iOS.';
       default:
         return e.message ?? 'Authentication failed.';
     }
