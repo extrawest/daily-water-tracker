@@ -19,6 +19,11 @@ const String icMap = '$_images/ic_map.png';
 ///Svgs
 const String menuIc = '$_svgs/menu.svg';
 
+///Brands
+const String appleMark = '$_images/apple_mark.png';
+const String googleMark = '$_images/google_mark.png';
+const String facebookMark = '$_images/facebook_mark.png';
+
 /// Put there only needed images as it might drastically increase app size. Try to precache images once needed in different functions.
 /// Precache of an image should only be called once.
 Future<void> precacheImages(BuildContext context) async {

@@ -52,7 +52,7 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const LoginScreen(),
-        duration: const Duration(milliseconds: 900),
+        duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOutCubic,
       ),
     ),
@@ -61,6 +61,8 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const SignUpScreen(),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOutCubic,
       ),
     ),
     GoRoute(

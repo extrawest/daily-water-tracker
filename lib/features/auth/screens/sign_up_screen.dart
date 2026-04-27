@@ -1,10 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_state.dart';
 import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 
@@ -45,34 +49,73 @@ class _SignUpScreenState extends State<SignUpScreen> {
           }
         },
         child: AuthScaffold(
-          title: 'Create account',
-          subtitle: 'Register to start tracking your daily water intake.',
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: AuthCard(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: () => context.go(loginRoute),
-                          icon: const Icon(Icons.arrow_back),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            'Sign Up',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
+          header: const Column(
+            children: [
+              Image(
+                image: AssetImage(splashWordmark),
+                width: 360,
+                fit: BoxFit.contain,
+              ),
+            ],
+          ),
+          child: DelayedEntrance(
+            delay: const Duration(milliseconds: 720),
+            duration: const Duration(milliseconds: 420),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              clipBehavior: Clip.none,
+              child: AuthCard(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [brandBlue, Color(0xFF76A9C2)],
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x335689AC),
+                                  blurRadius: 18,
+                                  offset: Offset(0, 10),
                                 ),
+                              ],
+                            ),
+                            child: const Icon(Icons.water_drop, color: Colors.white),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Sign Up',
+                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Create an account to continue',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
                     AuthTextField(
                       controller: _emailController,
                       label: 'Email',
@@ -109,6 +152,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.85),
+                          ),
+                        ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
@@ -143,6 +192,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.85),
+                          ),
+                        ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
@@ -160,8 +215,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         return FilledButton(
                           onPressed: isLoading ? null : () => _onSignUpPressed(context),
                           style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                           ),
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 200),
@@ -181,12 +236,43 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         );
                       },
                     ),
+                    const SizedBox(height: 14),
+                    const AuthDivider(label: 'or'),
+                    const SizedBox(height: 14),
+                    BlocBuilder<SignUpCubit, SignUpState>(
+                      builder: (context, state) {
+                        final isLoading = state is SignUpLoading;
+                        final showApple = defaultTargetPlatform == TargetPlatform.iOS;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (showApple) ...[
+                              SocialAuthButton(
+                                brand: SocialBrand.apple,
+                                onPressed: isLoading ? null : () => context.read<SignUpCubit>().signInWithApple(),
+                              ),
+                              const SizedBox(height: 10),
+                            ],
+                            SocialAuthButton(
+                              brand: SocialBrand.google,
+                              onPressed: isLoading ? null : () => context.read<SignUpCubit>().signInWithGoogle(),
+                            ),
+                            const SizedBox(height: 10),
+                            SocialAuthButton(
+                              brand: SocialBrand.facebook,
+                              onPressed: isLoading ? null : () => context.read<SignUpCubit>().signInWithFacebook(),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                     const SizedBox(height: 6),
                     TextButton(
                       onPressed: () => context.go(loginRoute),
                       child: const Text('Already have an account? Sign In'),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

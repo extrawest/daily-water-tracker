@@ -42,7 +42,7 @@ class AuthScaffold extends StatelessWidget {
                             subtitle: subtitle,
                             foreground: scheme.onSurface,
                           ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Expanded(
                         child: AnimatedOpacity(
                           duration: const Duration(milliseconds: 450),

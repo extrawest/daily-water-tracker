@@ -9,6 +9,7 @@ import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dar
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dart';
 import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 
@@ -63,14 +64,10 @@ class _LoginScreenState extends State<LoginScreen> {
             duration: const Duration(milliseconds: 420),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
+              clipBehavior: Clip.none,
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Sign in to continue and start tracking your daily water.',
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   AuthCard(
                     child: Form(
                       key: _formKey,
@@ -87,11 +84,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFF4AA3FF), Color(0xFF2D7CFF)],
+                              colors: [brandBlue, Color(0xFF76A9C2)],
                             ),
                             boxShadow: const [
                               BoxShadow(
-                                color: Color(0x332D7CFF),
+                                color: Color(0x335689AC),
                                 blurRadius: 18,
                                 offset: Offset(0, 10),
                               ),
@@ -112,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Welcome back',
+                                'Please sign in to continue',
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
                                     ),
@@ -159,6 +156,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.85),
+                          ),
+                        ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
@@ -176,8 +179,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         return FilledButton(
                           onPressed: isLoading ? null : () => _onSignInPressed(context),
                           style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                           ),
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 200),
@@ -207,16 +210,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (showApple)
+                            if (showApple) ...[
                               SocialAuthButton(
                                 brand: SocialBrand.apple,
                                 onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithApple(),
-                              )
-                            else
-                              SocialAuthButton(
-                                brand: SocialBrand.google,
-                                onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
                               ),
+                              const SizedBox(height: 10),
+                            ],
+                            SocialAuthButton(
+                              brand: SocialBrand.google,
+                              onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
+                            ),
                             const SizedBox(height: 10),
                             SocialAuthButton(
                               brand: SocialBrand.facebook,
