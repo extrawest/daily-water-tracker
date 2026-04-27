@@ -9,6 +9,10 @@ const String translationsFolderPath = 'assets/i18n';
 const _images = 'assets/images';
 const _svgs = 'assets/svgs';
 
+const String splashLaunchBackground = 'assets/splash/ios/launch_background_full.png';
+const String splashWordmark = 'assets/splash/wordmark_full.png';
+const String splashWordmarkHero = 'assets/splash/wordmark.png';
+
 /// Images
 const String icMap = '$_images/ic_map.png';
 
@@ -20,6 +24,9 @@ const String menuIc = '$_svgs/menu.svg';
 Future<void> precacheImages(BuildContext context) async {
   Future.wait([
     precacheImage(const AssetImage(icMap), context),
+    precacheImage(const AssetImage(splashLaunchBackground), context),
+    precacheImage(const AssetImage(splashWordmark), context),
+    precacheImage(const AssetImage(splashWordmarkHero), context),
   ]);
 }
 
