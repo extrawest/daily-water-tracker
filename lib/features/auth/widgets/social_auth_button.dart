@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/assets.dart';
 
 enum SocialBrand { google, facebook, apple }
 
@@ -17,19 +18,22 @@ class SocialAuthButton extends StatelessWidget {
     final spec = _specFor(brand);
     final scheme = Theme.of(context).colorScheme;
 
+    final buttonStyle = FilledButton.styleFrom(
+      backgroundColor: spec.background ?? scheme.surface,
+      foregroundColor: spec.foreground ?? scheme.onSurface,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ).copyWith(
+      elevation: const WidgetStatePropertyAll(0),
+      overlayColor: WidgetStatePropertyAll(
+        (spec.foreground ?? scheme.onSurface).withValues(alpha: 0.10),
+      ),
+      side: spec.outline == null ? null : WidgetStatePropertyAll(BorderSide(color: spec.outline!)),
+    );
+
     return FilledButton(
       onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: spec.background ?? scheme.surface,
-        foregroundColor: spec.foreground ?? scheme.onSurface,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ).copyWith(
-        elevation: const WidgetStatePropertyAll(0),
-        overlayColor: WidgetStatePropertyAll(
-          (spec.foreground ?? scheme.onSurface).withValues(alpha: 0.10),
-        ),
-      ),
+      style: buttonStyle,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -46,11 +50,13 @@ class _BrandSpec {
   final String label;
   final Color? background;
   final Color? foreground;
+  final Color? outline;
 
   const _BrandSpec({
     required this.label,
     this.background,
     this.foreground,
+    this.outline,
   });
 }
 
@@ -61,6 +67,7 @@ _BrandSpec _specFor(SocialBrand brand) {
         label: 'Continue with Google',
         background: Colors.white,
         foreground: Color(0xFF1F1F1F),
+        outline: Color(0x140B1A33),
       );
     case SocialBrand.facebook:
       return const _BrandSpec(
@@ -84,38 +91,27 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = switch (brand) {
-      SocialBrand.google => const Color(0xFFF1F3F6),
-      SocialBrand.facebook => Colors.white.withValues(alpha: 0.18),
-      SocialBrand.apple => Colors.white.withValues(alpha: 0.18),
+    final assetPath = switch (brand) {
+      SocialBrand.apple => appleMark,
+      SocialBrand.google => googleMark,
+      SocialBrand.facebook => facebookMark,
     };
-    final fg = switch (brand) {
-      SocialBrand.google => scheme.onSurface,
-      SocialBrand.facebook => Colors.white,
+    final tint = switch (brand) {
       SocialBrand.apple => Colors.white,
-    };
-    final text = switch (brand) {
-      SocialBrand.google => 'G',
-      SocialBrand.facebook => 'f',
-      SocialBrand.apple => '',
+      SocialBrand.google => null,
+      SocialBrand.facebook => null,
     };
 
-    return Container(
-      width: 26,
-      height: 26,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: fg,
-          fontWeight: FontWeight.w900,
-          fontSize: 16,
-          height: 1,
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Center(
+        child: Image.asset(
+          assetPath,
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+          color: tint,
         ),
       ),
     );
