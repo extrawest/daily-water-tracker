@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
@@ -22,7 +24,7 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  bool _showLaunchBackground = true;
+  bool _showLaunchBackground = Platform.isIOS;
   bool _navigating = false;
 
   Future<void> _navigateAfterBackgroundFade(VoidCallback navigate) async {
@@ -30,6 +32,11 @@ class _SplashScreenState extends State<SplashScreen> {
     _navigating = true;
 
     FlutterNativeSplash.remove();
+    if (!Platform.isIOS) {
+      if (mounted) navigate();
+      return;
+    }
+
     if (mounted) setState(() => _showLaunchBackground = false);
     await Future<void>.delayed(_fadeBackgroundDuration);
 
@@ -53,28 +60,34 @@ class _SplashScreenState extends State<SplashScreen> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              AnimatedOpacity(
-                opacity: _showLaunchBackground ? 1 : 0,
-                duration: _fadeBackgroundDuration,
-                curve: Curves.easeOut,
-                child: const Image(
-                  image: AssetImage(splashLaunchBackground),
-                  fit: BoxFit.cover,
+              if (Platform.isIOS)
+                AnimatedOpacity(
+                  opacity: _showLaunchBackground ? 1 : 0,
+                  duration: _fadeBackgroundDuration,
+                  curve: Curves.easeOut,
+                  child: const Image(
+                    image: AssetImage(splashLaunchBackground),
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ),
-              const SafeArea(
+              SafeArea(
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Align(
-                      alignment: Alignment(0, _wordmarkVerticalBias),
-                      child: Hero(
-                        tag: splashLoginHeroTag,
-                        child: Image(
-                          image: AssetImage(splashWordmark),
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+                      alignment: const Alignment(0, _wordmarkVerticalBias),
+                      child: Platform.isIOS
+                          ? const Hero(
+                              tag: splashLoginHeroTag,
+                              child: Image(
+                                image: AssetImage(splashWordmark),
+                                fit: BoxFit.contain,
+                              ),
+                            )
+                          : const Image(
+                              image: AssetImage(splashWordmark),
+                              fit: BoxFit.contain,
+                            ),
                     ),
                   ],
                 ),

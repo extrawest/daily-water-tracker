@@ -6,3 +6,5 @@ flutter_native_splash:
   image: assets/splash/wordmark_full.png
   ios: true
   ios_content_mode: center
+  android: false
+  web: false
