@@ -78,12 +78,18 @@ flutter:
 
   assets:
     - assets/
+    - assets/fonts/
     - assets/launcher/
     - assets/splash/
     - assets/splash/ios/
     - assets/images/
     - assets/svgs/
     - assets/i18n/
+
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-VariableFont_wght.ttf
   
 flutter_gen:
   output: lib/generated/ 

@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 
@@ -30,6 +32,84 @@ class SignUpCubit extends Cubit<SignUpState> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    emit(const SignUpLoading());
+    try {
+      await _authService.signInWithGoogle();
+      emit(const SignUpSuccess());
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Google sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      emit(SignUpFailure(_mapAuthError(e)));
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Google sign-in PlatformException: code=${e.code} message=${e.message}');
+      }
+      emit(SignUpFailure('Google sign-in failed: ${e.message ?? e.code}'));
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Google sign-in unknown error: $e');
+      }
+      emit(SignUpFailure('Google sign-in failed: $e'));
+    }
+  }
+
+  Future<void> signInWithFacebook() async {
+    emit(const SignUpLoading());
+    try {
+      await _authService.signInWithFacebook();
+      emit(const SignUpSuccess());
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Facebook sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      emit(SignUpFailure(_mapAuthError(e)));
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Facebook sign-in PlatformException: code=${e.code} message=${e.message}');
+      }
+      emit(SignUpFailure('Facebook sign-in failed: ${e.message ?? e.code}'));
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Facebook sign-in unknown error: $e');
+      }
+      emit(SignUpFailure('Facebook sign-in failed: $e'));
+    }
+  }
+
+  Future<void> signInWithApple() async {
+    emit(const SignUpLoading());
+    try {
+      await _authService.signInWithApple();
+      emit(const SignUpSuccess());
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Apple sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      emit(SignUpFailure(_mapAuthError(e)));
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Apple sign-in PlatformException: code=${e.code} message=${e.message}');
+      }
+      emit(SignUpFailure('Apple sign-in failed: ${e.message ?? e.code}'));
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('Apple sign-in unknown error: $e');
+      }
+      emit(SignUpFailure('Apple sign-in failed: $e'));
+    }
+  }
+
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'invalid-email':
@@ -44,6 +124,12 @@ class SignUpCubit extends Cubit<SignUpState> {
         return 'Network error. Check your connection.';
       case 'too-many-requests':
         return 'Too many attempts. Try again later.';
+      case 'missing-google-id-token':
+        return 'Google Sign-In misconfigured: missing ID token. Recheck SHA-1/SHA-256 and downloaded config files.';
+      case 'missing-apple-identity-token':
+        return 'Apple Sign-In misconfigured: missing identity token. Ensure Sign in with Apple capability is enabled and Apple provider is configured in Firebase.';
+      case 'apple-sign-in-not-supported':
+        return 'Apple Sign-In is only available on iOS.';
       default:
         return e.message ?? 'Sign up failed.';
     }
