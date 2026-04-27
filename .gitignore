@@ -51,15 +51,15 @@ app.*.map.json
 /android/app/release
 
 # Firebase Android config
-# (keep in VCS so flavors build on CI)
+/android/app/src/dev/google-services.json
+/android/app/src/beta/google-services.json
+/android/app/src/prod/google-services.json
 
 # Firebase IOS config
-# (keep in VCS so iOS builds on CI)
-/ios/firebase_app_id_file.json
 /ios/config/dev/GoogleService-Info.plist
-/ios/config/dev/firebase_app_id_file.json
+/ios/config/beta/GoogleService-Info.plist
 /ios/config/prod/GoogleService-Info.plist
-/ios/config/prod/firebase_app_id_file.json
+/ios/Runner/GoogleService-Info.plist
 
 # Firebase Flutter config
 # (options are generated; keep them in VCS if you use them)
