@@ -1,14 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/loading_indicator.dart';
+import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/splash/cubit/splash_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/splash/cubit/splash_state.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router.dart';
 
-class SplashScreen extends StatelessWidget {
+const splashLoginHeroTag = 'splashLoginHeroTag';
+// Match native LaunchScreen placement
+const _wordmarkVerticalBias = 0.40;
+const _fadeBackgroundDuration = Duration(milliseconds: 220);
+
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  bool _showLaunchBackground = true;
+  bool _navigating = false;
+
+  Future<void> _navigateAfterBackgroundFade(VoidCallback navigate) async {
+    if (_navigating) return;
+    _navigating = true;
+
+    FlutterNativeSplash.remove();
+    if (mounted) setState(() => _showLaunchBackground = false);
+    await Future<void>.delayed(_fadeBackgroundDuration);
+
+    if (mounted) navigate();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,25 +43,43 @@ class SplashScreen extends StatelessWidget {
       child: BlocListener<SplashCubit, SplashState>(
         listener: (context, state) {
           if (state is SplashNavigateToLogin) {
-            context.go(loginRoute);
+            _navigateAfterBackgroundFade(() => context.pushReplacement(loginRoute));
           } else if (state is SplashNavigateToHome) {
-            context.go(homeRoute);
+            _navigateAfterBackgroundFade(() => context.go(homeRoute));
           }
         },
-        child: const Scaffold(
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.water_drop,
-                  size: 80,
-                  color: Colors.blueAccent,
+        child: Scaffold(
+          backgroundColor: appBackground,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              AnimatedOpacity(
+                opacity: _showLaunchBackground ? 1 : 0,
+                duration: _fadeBackgroundDuration,
+                curve: Curves.easeOut,
+                child: const Image(
+                  image: AssetImage(splashLaunchBackground),
+                  fit: BoxFit.cover,
                 ),
-                SizedBox(height: 24),
-                LoadingIndicator(),
-              ],
-            ),
+              ),
+              const SafeArea(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Align(
+                      alignment: Alignment(0, _wordmarkVerticalBias),
+                      child: Hero(
+                        tag: splashLoginHeroTag,
+                        child: Image(
+                          image: AssetImage(splashWordmark),
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

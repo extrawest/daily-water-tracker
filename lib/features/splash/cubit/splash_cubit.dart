@@ -6,8 +6,13 @@ import 'splash_state.dart';
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit() : super(const SplashInitial());
 
+  /// Temporary UX delay so the splash -> login Hero transition is noticeable.
+  /// Set to `Duration.zero` (or remove) once startup work is heavy enough.
+  static const Duration _minSplashDuration = Duration(milliseconds: 1500);
+
   Future<void> initializeApp() async {
     emit(const SplashLoading());
+    final start = DateTime.now();
 
     try {
       // 1) Remote Config checks
@@ -20,12 +25,23 @@ class SplashCubit extends Cubit<SplashState> {
       // 3) User validation checks (Firebase Auth)
       final currentUser = FirebaseAuth.instance.currentUser;
 
+      final elapsed = DateTime.now().difference(start);
+      final remaining = _minSplashDuration - elapsed;
+      if (!remaining.isNegative) {
+        await Future<void>.delayed(remaining);
+      }
+
       if (currentUser != null) {
         emit(const SplashNavigateToHome());
       } else {
         emit(const SplashNavigateToLogin());
       }
     } catch (_) {
+      final elapsed = DateTime.now().difference(start);
+      final remaining = _minSplashDuration - elapsed;
+      if (!remaining.isNegative) {
+        await Future<void>.delayed(remaining);
+      }
       emit(const SplashNavigateToLogin());
     }
   }
