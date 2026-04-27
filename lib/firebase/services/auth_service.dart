@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -7,6 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 class AuthService {
   final FirebaseAuth _auth;
   final String googleServerClientId;
+  static const _facebookProviderId = 'facebook.com';
 
   AuthService({
     required this.googleServerClientId,
@@ -60,16 +63,48 @@ class AuthService {
     return _auth.signInWithCredential(credential);
   }
 
+  static const _nonceChars = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+  static String _randomNonce([int length = 32]) {
+    final random = Random.secure();
+    return List<String>.generate(length, (_) => _nonceChars[random.nextInt(_nonceChars.length)]).join();
+  }
+
+  static String _sha256Hex(String input) => sha256.convert(input.codeUnits).toString();
+
+  static bool _looksLikeJwt(String token) {
+    // Limited Login returns a JWT (3 base64url segments separated by dots).
+    final parts = token.split('.');
+    return parts.length == 3 && parts[0].startsWith('eyJ');
+  }
+
   Future<UserCredential> signInWithFacebook() async {
-    final result = await FacebookAuth.instance.login(permissions: const ['email']);
+    // On iOS, Facebook may return a Limited Login token (JWT). Firebase validates it using the nonce:
+    // - we send sha256(rawNonce) into Facebook
+    // - we send rawNonce into Firebase.
+    final rawNonce = Platform.isIOS ? _randomNonce() : null;
+    final hashedNonce = rawNonce == null ? null : _sha256Hex(rawNonce);
+
+    final result = await FacebookAuth.instance.login(
+      permissions: const ['email'],
+      loginBehavior: Platform.isIOS ? LoginBehavior.webOnly : LoginBehavior.nativeWithFallback,
+      loginTracking: LoginTracking.enabled,
+      nonce: hashedNonce,
+    );
+
     if (result.status != LoginStatus.success || result.accessToken == null) {
       throw FirebaseAuthException(
         code: 'facebook-login-cancelled',
-        message: 'Facebook login was cancelled.',
+        message: result.message ?? 'Facebook login was cancelled.',
       );
     }
 
-    final credential = FacebookAuthProvider.credential(result.accessToken!.tokenString);
+    final tokenString = result.accessToken!.tokenString;
+    final AuthCredential credential = (Platform.isIOS && _looksLikeJwt(tokenString))
+        ? OAuthProvider(_facebookProviderId).credential(
+            idToken: tokenString,
+            rawNonce: rawNonce,
+          )
+        : FacebookAuthProvider.credential(tokenString);
     return _auth.signInWithCredential(credential);
   }
 
