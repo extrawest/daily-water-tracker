@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/assets.dart';
+import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+
+class AppBottomNavBar extends StatelessWidget {
+  const AppBottomNavBar({
+    super.key,
+    required this.currentTab,
+    required this.onSelectTab,
+    required this.onLongPressAdd,
+  });
+
+  final MainTab currentTab;
+  final ValueChanged<MainTab> onSelectTab;
+  final VoidCallback onLongPressAdd;
+
+  // Layout tuned to match the reference:
+  // - pill is short
+  // - "+" is bigger and centered against the pill (equal protrusion top/bottom)
+  static const double _edgeGap = 10;
+  static const double _pillHorizontal = 16;
+  static const double _pillHeight = 62;
+  static const double _pillRadius = 28;
+  static const double _fabSize = 86;
+  static const double _fabRadius = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    const pillBottom = _edgeGap + (AppBottomNavBar._fabSize - AppBottomNavBar._pillHeight) / 2;
+
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        // Reserve space for the biggest element (the "+") + symmetric gaps.
+        height: AppBottomNavBar._fabSize + _edgeGap * 2 + bottomInset,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            Positioned(
+              left: _pillHorizontal,
+              right: _pillHorizontal,
+              bottom: pillBottom,
+              child: _Pill(
+                height: _pillHeight,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _NavItem(
+                        label: 'Statistics',
+                        selected: currentTab == MainTab.statistics,
+                        icon: Icon(
+                          Icons.bar_chart_rounded,
+                          size: 22,
+                          color: _itemColor(context, currentTab == MainTab.statistics),
+                        ),
+                        onTap: () => onSelectTab(MainTab.statistics),
+                      ),
+                    ),
+                    const SizedBox(width: _fabSize + 12),
+                    Expanded(
+                      child: _NavItem(
+                        label: 'Account',
+                        selected: currentTab == MainTab.account,
+                        icon: Image.asset(
+                          icAccountBlack,
+                          width: 22,
+                          height: 22,
+                          color: _itemColor(context, currentTab == MainTab.account),
+                          filterQuality: FilterQuality.high,
+                        ),
+                        onTap: () => onSelectTab(MainTab.account),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              // Keep symmetric gaps above/below and center against the pill.
+              bottom: _edgeGap,
+              child: GestureDetector(
+                onTap: () => onSelectTab(MainTab.home),
+                onLongPress: onLongPressAdd,
+                child: _PlusButton(
+                  selected: currentTab == MainTab.home,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _itemColor(BuildContext context, bool selected) {
+    if (selected) return brandBlue;
+    return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.child, required this.height});
+
+  final Widget child;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F000000),
+            blurRadius: 22,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
+        child: Padding(
+          // Keep pill visually short, but give tab items enough vertical room.
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.label,
+    required this.selected,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Widget icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: selected
+              ? brandBlue
+              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+        );
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
+              const SizedBox(height: 4),
+              Text(label, style: labelStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlusButton extends StatelessWidget {
+  const _PlusButton({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      width: AppBottomNavBar._fabSize,
+      height: AppBottomNavBar._fabSize,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppBottomNavBar._fabRadius),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [brandBlue, Color(0xFF76A9C2)],
+        ),
+        boxShadow: const [
+          // Blue glow (as on the design)
+          BoxShadow(
+            color: Color(0x665689AC),
+            blurRadius: 34,
+            spreadRadius: 2,
+            offset: Offset(0, 18),
+          ),
+          BoxShadow(
+            color: Color(0x335689AC),
+            blurRadius: 18,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: const Icon(Icons.add, color: Colors.white, size: 40),
+    );
+  }
+}
+
