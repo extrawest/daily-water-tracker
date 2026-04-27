@@ -3,23 +3,23 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>770094282712-62mcm5vc882eaiakm53vp0eat4c6voqb.apps.googleusercontent.com</string>
+	<string>940055301437-2505shj1mlqoe4mip0jhs1hnug313g5e.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.770094282712-62mcm5vc882eaiakm53vp0eat4c6voqb</string>
+	<string>com.googleusercontent.apps.940055301437-2505shj1mlqoe4mip0jhs1hnug313g5e</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>770094282712-kub6ii6e57hvuc5jn7scmotd5aqp15qd.apps.googleusercontent.com</string>
+	<string>940055301437-cgl4qgglmml92ldtqkolfs10qhbkcqp6.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyCCN2cXqCOTomTk2kRZUZ-E4Rqaes6oRwE</string>
+	<string>AIzaSyCfLpNoDlpzx0mXlFEO5GBbxjOF-zBnPPk</string>
 	<key>GCM_SENDER_ID</key>
-	<string>770094282712</string>
+	<string>940055301437</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.extrawest.shchypailo.dailywatertracker.dev</string>
+	<string>com.extrawest.shchypailo.dailywatertracker</string>
 	<key>PROJECT_ID</key>
-	<string>daily-water-tracker-dev</string>
+	<string>daily-water-tracker-prod</string>
 	<key>STORAGE_BUCKET</key>
-	<string>daily-water-tracker-dev.firebasestorage.app</string>
+	<string>daily-water-tracker-prod.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:770094282712:ios:316ed3a652e4ff10fd24ad</string>
+	<string>1:940055301437:ios:770f031869c93580140954</string>
 </dict>
 </plist>
