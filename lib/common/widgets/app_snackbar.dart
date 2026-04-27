@@ -1,0 +1,188 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+// ignore: avoid_classes_with_only_static_members
+class AppSnackBar {
+  static OverlayEntry? _currentOverlay;
+  static AnimationController? _animationController;
+  static Timer? _dismissTimer;
+
+  static void showError(BuildContext context, String message) {
+    _show(
+      context,
+      icon: Icons.error_outline,
+      iconColor: Theme.of(context).colorScheme.error,
+      title: 'Error',
+      message: message,
+      background: Theme.of(context).colorScheme.surface,
+      borderColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.35),
+    );
+  }
+
+  static void showInfo(BuildContext context, {required String title, required String message}) {
+    _show(
+      context,
+      icon: Icons.info_outline,
+      iconColor: Theme.of(context).colorScheme.primary,
+      title: title,
+      message: message,
+      background: Theme.of(context).colorScheme.surface,
+      borderColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.28),
+    );
+  }
+
+  static void showSuccess(BuildContext context, {required String title, required String message}) {
+    _show(
+      context,
+      icon: Icons.check_circle_outline,
+      iconColor: const Color(0xFF1B9A59),
+      title: title,
+      message: message,
+      background: Theme.of(context).colorScheme.surface,
+      borderColor: const Color(0xFF1B9A59).withValues(alpha: 0.28),
+    );
+  }
+
+  static void _show(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required Color background,
+    required Color borderColor,
+  }) {
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+
+    _removeCurrentOverlay(immediate: true);
+
+    final overlayState = Overlay.of(context, rootOverlay: true);
+    final nav = Navigator.of(context, rootNavigator: true);
+    final mediaQuery = MediaQuery.of(nav.context);
+    final topPadding = mediaQuery.padding.top;
+
+    final controller = AnimationController(
+      vsync: nav,
+      duration: const Duration(milliseconds: 420),
+      reverseDuration: const Duration(milliseconds: 260),
+    );
+    _animationController = controller;
+
+    final offsetAnimation = Tween<Offset>(
+      begin: const Offset(0, -1.1),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: controller,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    );
+
+    final overlayEntry = OverlayEntry(
+      builder: (context) {
+        final scheme = Theme.of(context).colorScheme;
+
+        return Positioned(
+          top: topPadding + 12,
+          left: 16,
+          right: 16,
+          child: Material(
+            color: Colors.transparent,
+            child: SlideTransition(
+              position: offsetAnimation,
+              child: GestureDetector(
+                onTap: () => _removeCurrentOverlay(),
+                onVerticalDragUpdate: (details) {
+                  if ((details.primaryDelta ?? 0) < -6) _removeCurrentOverlay();
+                },
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: borderColor),
+                    boxShadow: [
+                      BoxShadow(
+                        color: scheme.shadow.withValues(alpha: 0.10),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, right: 12),
+                          child: Icon(icon, color: iconColor, size: 22),
+                        ),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                message,
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: scheme.onSurface.withValues(alpha: 0.80),
+                                      height: 1.15,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    _currentOverlay = overlayEntry;
+    overlayState.insert(overlayEntry);
+    controller.forward();
+
+    _dismissTimer = Timer(const Duration(seconds: 3), () {
+      if (_currentOverlay == overlayEntry) _removeCurrentOverlay();
+    });
+  }
+
+  static void _removeCurrentOverlay({bool immediate = false}) {
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+
+    final entry = _currentOverlay;
+    final controller = _animationController;
+
+    if (entry == null || controller == null) return;
+
+    _currentOverlay = null;
+    _animationController = null;
+
+    if (immediate) {
+      entry.remove();
+      controller.dispose();
+      return;
+    }
+
+    controller.reverse().then((_) {
+      entry.remove();
+      controller.dispose();
+    });
+  }
+}

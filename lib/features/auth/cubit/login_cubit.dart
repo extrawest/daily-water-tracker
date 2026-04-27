@@ -42,6 +42,10 @@ class LoginCubit extends Cubit<LoginState> {
         // ignore: avoid_print
         print('Google sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
       }
+      if (e.code == 'sign-in-cancelled') {
+        emit(const LoginInitial());
+        return;
+      }
       emit(LoginFailure(_mapAuthError(e)));
     } on PlatformException catch (e) {
       if (kDebugMode) {
@@ -67,6 +71,10 @@ class LoginCubit extends Cubit<LoginState> {
       if (kDebugMode) {
         // ignore: avoid_print
         print('Facebook sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+      }
+      if (e.code == 'sign-in-cancelled') {
+        emit(const LoginInitial());
+        return;
       }
       emit(LoginFailure(_mapAuthError(e)));
     } on PlatformException catch (e) {
@@ -94,6 +102,10 @@ class LoginCubit extends Cubit<LoginState> {
         // ignore: avoid_print
         print('Apple sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
       }
+      if (e.code == 'sign-in-cancelled') {
+        emit(const LoginInitial());
+        return;
+      }
       emit(LoginFailure(_mapAuthError(e)));
     } on PlatformException catch (e) {
       if (kDebugMode) {
@@ -112,6 +124,8 @@ class LoginCubit extends Cubit<LoginState> {
 
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
+      case 'sign-in-cancelled':
+        return 'Sign-in cancelled.';
       case 'invalid-email':
         return 'Invalid email format.';
       case 'invalid-credential':
@@ -128,6 +142,8 @@ class LoginCubit extends Cubit<LoginState> {
         return 'This email is already used with another sign-in method.';
       case 'missing-google-id-token':
         return 'Google Sign-In misconfigured: missing ID token. Recheck SHA-1/SHA-256 and downloaded config files.';
+      case 'facebook-login-failed':
+        return 'Facebook sign-in failed. Please try again.';
       case 'missing-apple-identity-token':
         return 'Apple Sign-In misconfigured: missing identity token. Ensure Sign in with Apple capability is enabled and Apple provider is configured in Firebase.';
       case 'apple-sign-in-not-supported':

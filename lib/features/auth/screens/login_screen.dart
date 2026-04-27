@@ -5,6 +5,8 @@ import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dart';
@@ -40,10 +42,17 @@ class _LoginScreenState extends State<LoginScreen> {
       create: (_) => LoginCubit(authService: InjectorModule.locator<AuthService>()),
       child: BlocListener<LoginCubit, LoginState>(
         listener: (context, state) {
+          if (state is LoginLoading) {
+            AppLoader.show(context, message: 'Signing in…');
+          } else {
+            // Hide loader for Success/Failure/Initial.
+            if (AppLoader.isShowing) AppLoader.hide();
+          }
+
           if (state is LoginSuccess) {
             context.go(homeRoute);
           } else if (state is LoginFailure) {
-            _showTopMessage(context, state.message);
+            AppSnackBar.showError(context, state.message);
           }
         },
         child: AuthScaffold(
@@ -166,6 +175,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
                         ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1.2),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1.4),
+                        ),
                         suffixIcon: IconButton(
                           onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
                           icon: Icon(_isPasswordVisible ? Icons.visibility_off : Icons.visibility),
@@ -175,27 +192,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                     BlocBuilder<LoginCubit, LoginState>(
                       builder: (context, state) {
-                        final isLoading = state is LoginLoading;
                         return FilledButton(
-                          onPressed: isLoading ? null : () => _onSignInPressed(context),
+                          onPressed: () => _onSignInPressed(context),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                           ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: isLoading
-                                ? const SizedBox(
-                                    key: ValueKey('loading'),
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Text(
-                                    'Sign In',
-                                    key: ValueKey('label'),
-                                    style: TextStyle(fontWeight: FontWeight.w800),
-                                  ),
+                          child: const Text(
+                            'Sign In',
+                            style: TextStyle(fontWeight: FontWeight.w800),
                           ),
                         );
                       },
@@ -205,7 +210,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 14),
                     BlocBuilder<LoginCubit, LoginState>(
                       builder: (context, state) {
-                        final isLoading = state is LoginLoading;
                         final showApple = defaultTargetPlatform == TargetPlatform.iOS;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,18 +217,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (showApple) ...[
                               SocialAuthButton(
                                 brand: SocialBrand.apple,
-                                onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithApple(),
+                                onPressed: () => context.read<LoginCubit>().signInWithApple(),
                               ),
                               const SizedBox(height: 10),
                             ],
                             SocialAuthButton(
                               brand: SocialBrand.google,
-                              onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithGoogle(),
+                              onPressed: () => context.read<LoginCubit>().signInWithGoogle(),
                             ),
                             const SizedBox(height: 10),
                             SocialAuthButton(
                               brand: SocialBrand.facebook,
-                              onPressed: isLoading ? null : () => context.read<LoginCubit>().signInWithFacebook(),
+                              onPressed: () => context.read<LoginCubit>().signInWithFacebook(),
                             ),
                           ],
                         );
@@ -258,17 +262,4 @@ class _LoginScreenState extends State<LoginScreen> {
         );
   }
 
-  Future<void> _showTopMessage(BuildContext context, String message) async {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.clearMaterialBanners();
-    messenger.showMaterialBanner(
-      MaterialBanner(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.errorContainer,
-        actions: const [SizedBox.shrink()],
-      ),
-    );
-    await Future<void>.delayed(const Duration(seconds: 5));
-    messenger.clearMaterialBanners();
-  }
 }

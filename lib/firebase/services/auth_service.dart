@@ -46,7 +46,15 @@ class AuthService {
       await GoogleSignIn.instance.initialize(serverClientId: googleServerClientId);
     }
 
-    final googleUser = await GoogleSignIn.instance.authenticate();
+    late final GoogleSignInAccount googleUser;
+    try {
+      googleUser = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw FirebaseAuthException(code: 'sign-in-cancelled');
+      }
+      rethrow;
+    }
     final googleAuth = googleUser.authentication;
 
     if (googleAuth.idToken == null) {
@@ -92,10 +100,14 @@ class AuthService {
       nonce: hashedNonce,
     );
 
+    if (result.status == LoginStatus.cancelled) {
+      throw FirebaseAuthException(code: 'sign-in-cancelled');
+    }
+
     if (result.status != LoginStatus.success || result.accessToken == null) {
       throw FirebaseAuthException(
-        code: 'facebook-login-cancelled',
-        message: result.message ?? 'Facebook login was cancelled.',
+        code: 'facebook-login-failed',
+        message: result.message ?? 'Facebook login failed.',
       );
     }
 
@@ -120,13 +132,21 @@ class AuthService {
     final rawNonce = _randomNonce();
     final hashedNonce = _sha256Hex(rawNonce);
 
-    final appleCredential = await SignInWithApple.getAppleIDCredential(
-      scopes: const [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
-      nonce: hashedNonce,
-    );
+    late final AuthorizationCredentialAppleID appleCredential;
+    try {
+      appleCredential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: hashedNonce,
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) {
+        throw FirebaseAuthException(code: 'sign-in-cancelled');
+      }
+      rethrow;
+    }
 
     final idToken = appleCredential.identityToken;
     if (idToken == null) {
