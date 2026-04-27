@@ -8,6 +8,7 @@ const Color greyShadeLight = Color(0xFFE5E5E5);
 const Color greyLight = Color(0x0c000000);
 const Color white = Color(0xffffffff);
 const Color appBackground = Color(0xFFF1F1F1);
+const Color brandBlue = Color(0xFF5689AC);
 
 class TextStyles {
   static const notifierTextLabel = TextStyle(
@@ -28,11 +29,7 @@ ThemeData darkTheme = ThemeData(
     error: cherryRed,
   ),
   scaffoldBackgroundColor: blackShade,
-  textTheme: TextTheme(
-    displayLarge: GoogleFonts.roboto(fontSize: 72.0, fontWeight: FontWeight.bold),
-    titleMedium: GoogleFonts.roboto(fontSize: 22.0, fontStyle: FontStyle.italic),
-    bodySmall: GoogleFonts.roboto(fontSize: 14.0),
-  ),
+  textTheme: GoogleFonts.plusJakartaSansTextTheme(),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: Colors.deepPurple,
     foregroundColor: Colors.white,
@@ -45,21 +42,17 @@ ThemeData darkTheme = ThemeData(
 ThemeData lightTheme = ThemeData(
   useMaterial3: true,
   colorScheme: const ColorScheme.light(
-    primary: Colors.blue,
-    secondary: Colors.blueAccent,
+    primary: brandBlue,
+    secondary: brandBlue,
     onSecondary: Colors.white,
     error: cherryRed,
     surface: appBackground,
     surfaceContainerLowest: appBackground,
   ),
   scaffoldBackgroundColor: appBackground,
-  textTheme: TextTheme(
-    displayLarge: GoogleFonts.roboto(fontSize: 72.0, fontWeight: FontWeight.bold),
-    titleMedium: GoogleFonts.roboto(fontSize: 22.0, fontStyle: FontStyle.italic),
-    bodySmall: GoogleFonts.roboto(fontSize: 14.0),
-  ),
+  textTheme: GoogleFonts.plusJakartaSansTextTheme(),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: Colors.blue,
+    backgroundColor: brandBlue,
     foregroundColor: Colors.white,
   ),
   dividerTheme: DividerThemeData(
