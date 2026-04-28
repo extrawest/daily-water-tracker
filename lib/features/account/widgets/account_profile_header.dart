@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class AccountProfileHeader extends StatelessWidget {
@@ -69,56 +70,44 @@ class AccountProfileHeader extends StatelessWidget {
   }
 
   void _showAvatarActions(BuildContext context, {required bool hasPhoto}) {
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (context) {
-        final textStyle = Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Profile photo', style: textStyle),
-              ),
-              const SizedBox(height: 12),
-              _ActionTile(
-                icon: Icons.photo_library_outlined,
-                title: 'Choose from gallery',
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onChooseFromGallery();
-                },
-              ),
-              _ActionTile(
-                icon: Icons.photo_camera_outlined,
-                title: 'Take a photo',
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onTakePhoto();
-                },
-              ),
-              if (hasPhoto)
-                _ActionTile(
-                  icon: Icons.delete_outline,
-                  title: 'Remove photo',
-                  titleColor: Theme.of(context).colorScheme.error,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    if (onRemovePhoto != null) onRemovePhoto!();
-                  },
-                ),
-            ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AppBottomSheetTitle('Profile photo'),
+          AppBottomSheetAction(
+            icon: Icons.photo_library_outlined,
+            title: 'Choose from gallery',
+            onTap: () {
+              Navigator.of(context).pop();
+              onChooseFromGallery();
+            },
           ),
-        );
-      },
+          const AppBottomSheetDivider(),
+          AppBottomSheetAction(
+            icon: Icons.photo_camera_outlined,
+            title: 'Take a photo',
+            onTap: () {
+              Navigator.of(context).pop();
+              onTakePhoto();
+            },
+          ),
+          if (hasPhoto)
+            ...[
+              const AppBottomSheetDivider(),
+              AppBottomSheetAction(
+                icon: Icons.delete_outline,
+                title: 'Remove photo',
+                titleColor: Theme.of(context).colorScheme.error,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  if (onRemovePhoto != null) onRemovePhoto!();
+                },
+              ),
+            ],
+        ],
+      ),
     );
   }
 }
@@ -242,36 +231,6 @@ class _AvatarPlaceholder extends StatelessWidget {
         size: 36,
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
       ),
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.titleColor,
-  });
-
-  final IconData icon;
-  final String title;
-  final Color? titleColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: titleColor ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65)),
-      title: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: titleColor,
-            ),
-      ),
-      onTap: onTap,
     );
   }
 }
