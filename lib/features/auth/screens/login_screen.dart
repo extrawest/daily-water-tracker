@@ -69,8 +69,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
           child: DelayedEntrance(
-            delay: const Duration(milliseconds: 720),
-            duration: const Duration(milliseconds: 420),
+            delay: const Duration(milliseconds: 220),
+            duration: const Duration(milliseconds: 260),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               clipBehavior: Clip.none,
@@ -97,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             boxShadow: const [
                               BoxShadow(
-                                color: Color(0x335689AC),
+                                color: Color(0x3312A0E6),
                                 blurRadius: 18,
                                 offset: Offset(0, 10),
                               ),
@@ -237,7 +237,25 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 6),
                     TextButton(
                       onPressed: () => context.go(signUpRoute),
-                      child: const Text("Don't have an account? Sign Up"),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Don't have an account? ",
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                            const TextSpan(
+                              text: 'Sign Up',
+                              style: TextStyle(
+                                color: brandBlue,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),

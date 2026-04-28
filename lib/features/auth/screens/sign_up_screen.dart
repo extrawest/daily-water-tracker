@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dart';
@@ -59,16 +60,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
         child: AuthScaffold(
           header: const Column(
             children: [
-              Image(
-                image: AssetImage(splashWordmark),
-                width: 360,
-                fit: BoxFit.contain,
+              Hero(
+                tag: splashLoginHeroTag,
+                child: Image(
+                  image: AssetImage(splashWordmark),
+                  width: 360,
+                  fit: BoxFit.contain,
+                ),
               ),
             ],
           ),
           child: DelayedEntrance(
-            delay: const Duration(milliseconds: 720),
-            duration: const Duration(milliseconds: 420),
+            delay: const Duration(milliseconds: 220),
+            duration: const Duration(milliseconds: 260),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               clipBehavior: Clip.none,
@@ -92,7 +96,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Color(0x335689AC),
+                                  color: Color(0x3312A0E6),
                                   blurRadius: 18,
                                   offset: Offset(0, 10),
                                 ),
@@ -280,7 +284,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 6),
                     TextButton(
                       onPressed: () => context.go(loginRoute),
-                      child: const Text('Already have an account? Sign In'),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Already have an account? ',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                            const TextSpan(
+                              text: 'Sign In',
+                              style: TextStyle(
+                                color: brandBlue,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                     ],
                   ),
