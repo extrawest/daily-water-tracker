@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class StatisticsScreen extends StatelessWidget {
@@ -14,26 +15,20 @@ class StatisticsScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.bar_chart_rounded,
-                    size: 44,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Statistics (stub)',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Will be implemented later.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                        ),
+                  const AppScreenTitle(title: 'Statistics'),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Will be implemented later.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+                            ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 88),
                 ],

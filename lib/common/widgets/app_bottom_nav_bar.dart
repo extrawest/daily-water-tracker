@@ -25,6 +25,11 @@ class AppBottomNavBar extends StatelessWidget {
   static const double _fabSize = 92;
   static const double _fabRadius = 32;
 
+  static double reservedHeight(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return _fabSize + _edgeGap * 2 + bottomInset;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -95,10 +100,6 @@ class AppBottomNavBar extends StatelessWidget {
     );
   }
 
-  Color _itemColor(BuildContext context, bool selected) {
-    if (selected) return brandBlue;
-    return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9);
-  }
 }
 
 class _Pill extends StatelessWidget {
