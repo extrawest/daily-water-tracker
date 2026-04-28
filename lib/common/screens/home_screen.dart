@@ -18,19 +18,28 @@ class HomeScreen extends StatelessWidget {
           return Scaffold(
             body: SafeArea(
               bottom: false,
-              child: IndexedStack(
-                index: state.tab.index,
-                children: const [
-                  StatisticsScreen(),
-                  HomeTabScreen(),
-                  AccountScreen(),
+              child: Stack(
+                children: [
+                  IndexedStack(
+                    index: state.tab.index,
+                    children: const [
+                      StatisticsScreen(),
+                      HomeTabScreen(),
+                      AccountScreen(),
+                    ],
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: AppBottomNavBar(
+                      currentTab: state.tab,
+                      onSelectTab: (tab) => context.read<MainNavCubit>().select(tab),
+                      onLongPressAdd: () => context.read<MainNavCubit>().showAddComingSoon(context),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            bottomNavigationBar: AppBottomNavBar(
-              currentTab: state.tab,
-              onSelectTab: (tab) => context.read<MainNavCubit>().select(tab),
-              onLongPressAdd: () => context.read<MainNavCubit>().showAddComingSoon(context),
             ),
           );
         },

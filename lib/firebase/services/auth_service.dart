@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -42,7 +43,15 @@ class AuthService {
   }
 
   Future<UserCredential> signInWithGoogle() async {
-    if (Platform.isAndroid) {
+    // Ensure Google Sign-In has a client ID on iOS. If `GIDClientID` is missing
+    // from Info.plist (or GoogleService-Info.plist is not present), the plugin
+    // throws "No active configuration".
+    if (Platform.isIOS || Platform.isMacOS) {
+      final clientId = Firebase.app().options.iosClientId;
+      if (clientId != null && clientId.isNotEmpty) {
+        await GoogleSignIn.instance.initialize(clientId: clientId);
+      }
+    } else if (Platform.isAndroid) {
       await GoogleSignIn.instance.initialize(serverClientId: googleServerClientId);
     }
 

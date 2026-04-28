@@ -30,6 +30,16 @@
 		<key>CFBundleURLTypes</key>
 		<array>
 			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLName</key>
+				<string>Google</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.770094282712-62mcm5vc882eaiakm53vp0eat4c6voqb</string>
+				</array>
+			</dict>
+			<dict>
 				<key>CFBundleURLSchemes</key>
 				<array>
 					<string>fb1007327461723111</string>
