@@ -84,7 +84,6 @@ class AccountProfileHeader extends StatelessWidget {
               onChooseFromGallery();
             },
           ),
-          const AppBottomSheetDivider(),
           AppBottomSheetAction(
             icon: Icons.photo_camera_outlined,
             title: 'Take a photo',
@@ -95,7 +94,6 @@ class AccountProfileHeader extends StatelessWidget {
           ),
           if (hasPhoto)
             ...[
-              const AppBottomSheetDivider(),
               AppBottomSheetAction(
                 icon: Icons.delete_outline,
                 title: 'Remove photo',
