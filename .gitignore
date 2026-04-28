@@ -54,12 +54,16 @@ app.*.map.json
 /android/app/src/dev/google-services.json
 /android/app/src/beta/google-services.json
 /android/app/src/prod/google-services.json
+/android/**/google-services.json
+**/google-services.json
 
 # Firebase IOS config
 /ios/config/dev/GoogleService-Info.plist
 /ios/config/beta/GoogleService-Info.plist
 /ios/config/prod/GoogleService-Info.plist
 /ios/Runner/GoogleService-Info.plist
+/ios/**/GoogleService-Info.plist
+**/GoogleService-Info.plist
 
 # Firebase Flutter config
 # (options are generated; keep them in VCS if you use them)
