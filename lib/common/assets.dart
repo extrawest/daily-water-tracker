@@ -11,7 +11,6 @@ const _svgs = 'assets/svgs';
 
 const String splashLaunchBackground = 'assets/splash/ios/launch_background_full.png';
 const String splashWordmark = 'assets/splash/wordmark_full.png';
-const String splashWordmarkHero = 'assets/splash/wordmark.png';
 
 /// Images
 const String icMap = '$_images/ic_map.png';
@@ -35,7 +34,6 @@ Future<void> precacheImages(BuildContext context) async {
     precacheImage(const AssetImage(icMap), context),
     precacheImage(const AssetImage(splashLaunchBackground), context),
     precacheImage(const AssetImage(splashWordmark), context),
-    precacheImage(const AssetImage(splashWordmarkHero), context),
   ]);
 }
 

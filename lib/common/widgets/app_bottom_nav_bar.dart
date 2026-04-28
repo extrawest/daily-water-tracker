@@ -201,13 +201,13 @@ class _PlusButton extends StatelessWidget {
         boxShadow: const [
           // Blue glow (as on the design)
           BoxShadow(
-            color: Color(0x665689AC),
+            color: Color(0x6612A0E6),
             blurRadius: 34,
             spreadRadius: 2,
             offset: Offset(0, 18),
           ),
           BoxShadow(
-            color: Color(0x335689AC),
+            color: Color(0x3312A0E6),
             blurRadius: 18,
             offset: Offset(0, 10),
           ),

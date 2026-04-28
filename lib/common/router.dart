@@ -42,19 +42,14 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: splashRoute,
-      pageBuilder: (context, state) => _TransitionPage(
-        key: state.pageKey,
-        child: const SplashScreen(),
-      ),
+      // Use the default MaterialPage route so Hero transitions work correctly
+      // when navigating from Splash -> Login.
+      builder: (context, state) => const SplashScreen(),
     ),
     GoRoute(
       path: loginRoute,
-      pageBuilder: (context, state) => _TransitionPage(
-        key: state.pageKey,
-        child: const LoginScreen(),
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOutCubic,
-      ),
+      // Keep this as a default MaterialPage to preserve Hero flight animations.
+      builder: (context, state) => const LoginScreen(),
     ),
     GoRoute(
       path: signUpRoute,

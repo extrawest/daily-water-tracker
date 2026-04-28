@@ -8,7 +8,7 @@ const Color greyShadeLight = Color(0xFFE5E5E5);
 const Color greyLight = Color(0x0c000000);
 const Color white = Color(0xffffffff);
 const Color appBackground = Color(0xFFF1F1F1);
-const Color brandBlue = Color(0xFF5689AC);
+const Color brandBlue = Color(0xFF12A0E6);
 
 class TextStyles {
   static const notifierTextLabel = TextStyle(
