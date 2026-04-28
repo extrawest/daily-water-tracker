@@ -22,8 +22,8 @@ class AppBottomNavBar extends StatelessWidget {
   static const double _pillHorizontal = 16;
   static const double _pillHeight = 62;
   static const double _pillRadius = 28;
-  static const double _fabSize = 86;
-  static const double _fabRadius = 30;
+  static const double _fabSize = 92;
+  static const double _fabRadius = 32;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +54,7 @@ class AppBottomNavBar extends StatelessWidget {
                         icon: Icon(
                           Icons.bar_chart_rounded,
                           size: 22,
-                          color: _itemColor(context, currentTab == MainTab.statistics),
+                          color: brandBlue,
                         ),
                         onTap: () => onSelectTab(MainTab.statistics),
                       ),
@@ -68,7 +68,7 @@ class AppBottomNavBar extends StatelessWidget {
                           icAccountBlack,
                           width: 22,
                           height: 22,
-                          color: _itemColor(context, currentTab == MainTab.account),
+                          color: brandBlue,
                           filterQuality: FilterQuality.high,
                         ),
                         onTap: () => onSelectTab(MainTab.account),
@@ -97,7 +97,7 @@ class AppBottomNavBar extends StatelessWidget {
 
   Color _itemColor(BuildContext context, bool selected) {
     if (selected) return brandBlue;
-    return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9);
   }
 }
 
@@ -151,9 +151,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
-          color: selected
-              ? brandBlue
-              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+          color: selected ? brandBlue : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
         );
 
     return Semantics(
@@ -194,26 +192,24 @@ class _PlusButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppBottomNavBar._fabRadius),
         gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [brandBlue, Color(0xFF76A9C2)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF68B5F4), // top
+            Color(0xFF028FE8), // bottom
+          ],
         ),
         boxShadow: const [
-          // Blue glow (as on the design)
           BoxShadow(
-            color: Color(0x6612A0E6),
-            blurRadius: 34,
-            spreadRadius: 2,
-            offset: Offset(0, 18),
-          ),
-          BoxShadow(
-            color: Color(0x3312A0E6),
+            // Shadow should be subtle and mostly below (minimal side glow).
+            color: Color(0x4D028FE8),
             blurRadius: 18,
-            offset: Offset(0, 10),
+            spreadRadius: -8,
+            offset: Offset(0, 12),
           ),
         ],
       ),
-      child: const Icon(Icons.add, color: Colors.white, size: 40),
+      child: const Icon(Icons.add, color: Colors.white, size: 60),
     );
   }
 }
