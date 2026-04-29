@@ -1,20 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/account/screens/account_screen.dart';
+import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/screens/home_tab_screen.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/add_water_bottom_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => MainNavCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => MainNavCubit()),
+        BlocProvider(
+          create: (_) => HomeCubit(
+            firestoreService: InjectorModule.locator<FirestoreService>(),
+          ),
+        ),
+      ],
       child: BlocBuilder<MainNavCubit, MainNavState>(
         builder: (context, state) {
+          final homeCubit = context.read<HomeCubit>();
+
           return Scaffold(
             body: SafeArea(
               bottom: false,
@@ -35,6 +49,18 @@ class HomeScreen extends StatelessWidget {
                     child: AppBottomNavBar(
                       currentTab: state.tab,
                       onSelectTab: (tab) => context.read<MainNavCubit>().select(tab),
+                      onTapAdd: () {
+                        final navCubit = context.read<MainNavCubit>();
+                        if (navCubit.state.tab != MainTab.home) navCubit.select(MainTab.home);
+
+                        showAppBottomSheet<void>(
+                          context: context,
+                          child: BlocProvider.value(
+                            value: homeCubit,
+                            child: const AddWaterBottomSheet(),
+                          ),
+                        );
+                      },
                       onLongPressAdd: () => context.read<MainNavCubit>().showAddComingSoon(context),
                     ),
                   ),

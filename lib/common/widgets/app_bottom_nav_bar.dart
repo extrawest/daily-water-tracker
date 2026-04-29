@@ -8,11 +8,13 @@ class AppBottomNavBar extends StatelessWidget {
     super.key,
     required this.currentTab,
     required this.onSelectTab,
+    required this.onTapAdd,
     required this.onLongPressAdd,
   });
 
   final MainTab currentTab;
   final ValueChanged<MainTab> onSelectTab;
+  final VoidCallback onTapAdd;
   final VoidCallback onLongPressAdd;
 
   // Layout tuned to match the reference:
@@ -56,7 +58,7 @@ class AppBottomNavBar extends StatelessWidget {
                       child: _NavItem(
                         label: 'Statistics',
                         selected: currentTab == MainTab.statistics,
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.bar_chart_rounded,
                           size: 22,
                           color: brandBlue,
@@ -87,7 +89,7 @@ class AppBottomNavBar extends StatelessWidget {
               // Keep symmetric gaps above/below and center against the pill.
               bottom: _edgeGap,
               child: GestureDetector(
-                onTap: () => onSelectTab(MainTab.home),
+                onTap: onTapAdd,
                 onLongPress: onLongPressAdd,
                 child: _PlusButton(
                   selected: currentTab == MainTab.home,
