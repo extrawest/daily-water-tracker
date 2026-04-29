@@ -2,15 +2,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 import 'signup_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
   final AuthService _authService;
+  final FirestoreService _firestoreService;
 
-  SignUpCubit({required AuthService authService})
+  SignUpCubit({
+    required AuthService authService,
+    required FirestoreService firestoreService,
+  })
       : _authService = authService,
+        _firestoreService = firestoreService,
         super(const SignUpInitial());
 
   Future<void> signUp({
@@ -24,6 +31,7 @@ class SignUpCubit extends Cubit<SignUpState> {
         email: email,
         password: password,
       );
+      await _saveDefaultProfile();
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e) {
       emit(SignUpFailure(_mapAuthError(e)));
@@ -36,6 +44,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(const SignUpLoading());
     try {
       await _authService.signInWithGoogle();
+      await _saveDefaultProfile();
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
@@ -66,6 +75,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(const SignUpLoading());
     try {
       await _authService.signInWithFacebook();
+      await _saveDefaultProfile();
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
@@ -96,6 +106,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(const SignUpLoading());
     try {
       await _authService.signInWithApple();
+      await _saveDefaultProfile();
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
@@ -149,6 +160,31 @@ class SignUpCubit extends Cubit<SignUpState> {
       default:
         return e.message ?? 'Sign up failed.';
     }
+  }
+
+  Future<void> _saveDefaultProfile() async {
+    final authUser = _authService.currentUser;
+    if (authUser == null) return;
+
+    final email = (authUser.email ?? '').trim();
+    final fallbackName = _nameFromEmail(email);
+
+    final profile = UserModel(
+      id: authUser.uid,
+      userName: (authUser.displayName ?? '').trim().isNotEmpty ? authUser.displayName!.trim() : fallbackName,
+      email: email,
+      photoId: (authUser.photoURL ?? '').trim().isNotEmpty ? authUser.photoURL : null,
+      dailyWaterLimit: 3000,
+    );
+
+    await _firestoreService.saveUserProfile(profile);
+  }
+
+  String _nameFromEmail(String email) {
+    if (email.isEmpty) return 'User';
+    final at = email.indexOf('@');
+    if (at <= 0) return email;
+    return email.substring(0, at);
   }
 }
 

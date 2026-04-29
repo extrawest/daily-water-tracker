@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 class HomeTabScreen extends StatelessWidget {
   const HomeTabScreen({super.key});
@@ -38,29 +41,48 @@ class HomeTabScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              glassOfWater,
-                              width: 160,
-                              fit: BoxFit.contain,
-                              filterQuality: FilterQuality.high,
+                      child: StreamBuilder<List<WaterRecordModel>>(
+                        stream: InjectorModule.locator<FirestoreService>().getTodayRecords(),
+                        builder: (context, snapshot) {
+                          final records = snapshot.data ?? const <WaterRecordModel>[];
+                          final total = records.fold<int>(0, (sum, e) => sum + e.milliliters);
+
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  glassOfWater,
+                                  width: 160,
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                ),
+                                const SizedBox(height: 14),
+                                if (records.isEmpty)
+                                  Text(
+                                    'No drinks added\ntoday',
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
+                                      height: 1.2,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    'Added ${records.length} record(s)\n$total ml today',
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+                                      height: 1.2,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                              ],
                             ),
-                            const SizedBox(height: 14),
-                            Text(
-                              'No drinks added\ntoday',
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
-                                height: 1.2,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ),
                   ),
