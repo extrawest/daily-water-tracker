@@ -1,5 +1,6 @@
 // import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -31,6 +32,14 @@ class AppBootstrapper {
         await Firebase.initializeApp(options: flutterFlavor.getFirebaseOptions);
       } else {
         await Firebase.initializeApp();
+      }
+
+      // Firebase App Check (debug providers for emulator/simulator).
+      if (!kIsWeb) {
+        await FirebaseAppCheck.instance.activate(
+          androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+          appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
+        );
       }
     } catch (e, st) {
       if (kDebugMode) {

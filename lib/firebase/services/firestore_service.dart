@@ -15,22 +15,25 @@ class FirestoreService {
 
   CollectionReference<Map<String, dynamic>> get _usersCollection => _firestore.collection('users');
 
-  String get _uid {
-    final user = _auth.currentUser;
-    if (user == null) throw StateError('User must be authenticated.');
-    return user.uid;
+  String? get _uidOrNull => _auth.currentUser?.uid;
+
+  DocumentReference<Map<String, dynamic>>? get _userDocOrNull {
+    final uid = _uidOrNull;
+    if (uid == null) return null;
+    return _usersCollection.doc(uid);
   }
 
-  DocumentReference<Map<String, dynamic>> get _userDoc => _usersCollection.doc(_uid);
-
-  CollectionReference<Map<String, dynamic>> get _daysCollection => _userDoc.collection('days');
+  CollectionReference<Map<String, dynamic>>? get _daysCollectionOrNull => _userDocOrNull?.collection('days');
 
   Future<void> saveUserProfile(UserModel user) async {
     await _usersCollection.doc(user.id).set(user.toFirestore(), SetOptions(merge: true));
   }
 
   Future<UserModel?> getUserProfile() async {
-    final snapshot = await _userDoc.get();
+    final doc = _userDocOrNull;
+    if (doc == null) return null;
+
+    final snapshot = await doc.get();
     if (!snapshot.exists) return null;
 
     final data = snapshot.data();
@@ -40,7 +43,10 @@ class FirestoreService {
   }
 
   Stream<UserModel?> watchUserProfile() {
-    return _userDoc.snapshots().map((snapshot) {
+    final doc = _userDocOrNull;
+    if (doc == null) return Stream<UserModel?>.value(null);
+
+    return doc.snapshots().map((snapshot) {
       final data = snapshot.data();
       if (!snapshot.exists || data == null) return null;
       return UserModel.fromFirestore(id: snapshot.id, data: data);
@@ -54,6 +60,9 @@ class FirestoreService {
     bool clearPhotoId = false,
     int? dailyWaterLimit,
   }) async {
+    final doc = _userDocOrNull;
+    if (doc == null) return;
+
     final payload = <String, dynamic>{};
 
     if (userName != null) payload['user_name'] = userName;
@@ -63,7 +72,7 @@ class FirestoreService {
     if (clearPhotoId) payload['photo_id'] = FieldValue.delete();
 
     if (payload.isEmpty) return;
-    await _userDoc.set(payload, SetOptions(merge: true));
+    await doc.set(payload, SetOptions(merge: true));
   }
 
   Future<void> addWaterRecord(int milliliters) async {
@@ -71,21 +80,29 @@ class FirestoreService {
       throw ArgumentError.value(milliliters, 'milliliters', 'Value must be > 0');
     }
 
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      throw StateError('User must be authenticated.');
+    }
+
     final now = DateTime.now();
     final dayDocId = _dayDocId(now);
     final timeKey = now.millisecondsSinceEpoch.toString();
 
-    await _daysCollection.doc(dayDocId).set(
+    await days.doc(dayDocId).set(
       <String, dynamic>{timeKey: milliliters},
       SetOptions(merge: true),
     );
   }
 
   Stream<List<WaterRecordModel>> getTodayRecords() {
+    final days = _daysCollectionOrNull;
+    if (days == null) return Stream<List<WaterRecordModel>>.value(const <WaterRecordModel>[]);
+
     final now = DateTime.now();
     final dayDocId = _dayDocId(now);
 
-    return _daysCollection.doc(dayDocId).snapshots().map((snapshot) {
+    return days.doc(dayDocId).snapshots().map((snapshot) {
       final data = snapshot.data();
       if (data == null || data.isEmpty) return const <WaterRecordModel>[];
 

@@ -60,11 +60,14 @@ class _AccountScreenState extends State<AccountScreen> {
                         stream: InjectorModule.locator<FirestoreService>().watchUserProfile(),
                         builder: (context, snapshot) {
                           final authUser = FirebaseAuth.instance.currentUser;
+                          if (authUser == null) {
+                            return const SizedBox.shrink();
+                          }
                           final profile = snapshot.data;
 
-                          final email = (profile?.email ?? authUser?.email ?? '').trim();
+                          final email = (profile?.email ?? authUser.email ?? '').trim();
                           final displayName = (profile?.userName ?? _displayNameFromUser(authUser)).trim();
-                          final photoId = (profile?.photoId ?? authUser?.photoURL)?.trim();
+                          final photoId = (profile?.photoId ?? authUser.photoURL)?.trim();
 
                           return AccountProfileHeader(
                             displayName: displayName.isEmpty ? 'User' : displayName,
