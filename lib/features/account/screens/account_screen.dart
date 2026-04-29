@@ -14,6 +14,7 @@ import 'package:flutter_bloc_project_starter/features/account/widgets/account_pr
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:go_router/go_router.dart';
 
 class AccountScreen extends StatefulWidget {
@@ -28,10 +29,6 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    final email = (user?.email ?? '').trim();
-    final displayName = _displayNameFromUser(user);
-    final safeEmail = email.isEmpty ? '-' : email;
     final scheme = Theme.of(context).colorScheme;
     final isDark = context.watch<ThemeBloc>().state.themeMode == ThemeMode.dark;
 
@@ -59,34 +56,51 @@ class _AccountScreenState extends State<AccountScreen> {
                       AppBottomNavBar.reservedHeight(context),
                     ),
                     children: [
-                      AccountProfileHeader(
-                        displayName: displayName,
-                        email: safeEmail,
-                        photoUrl: user?.photoURL,
-                        isPhotoLoading: false,
-                        onChooseFromGallery: () {
-                          AppSnackBar.showInfo(
-                            context,
-                            title: 'Coming soon',
-                            message: 'Choose photo from gallery',
+                      StreamBuilder(
+                        stream: InjectorModule.locator<FirestoreService>().watchUserProfile(),
+                        builder: (context, snapshot) {
+                          final authUser = FirebaseAuth.instance.currentUser;
+                          final profile = snapshot.data;
+
+                          final email = (profile?.email ?? authUser?.email ?? '').trim();
+                          final displayName = (profile?.userName ?? _displayNameFromUser(authUser)).trim();
+                          final photoId = (profile?.photoId ?? authUser?.photoURL)?.trim();
+
+                          return AccountProfileHeader(
+                            displayName: displayName.isEmpty ? 'User' : displayName,
+                            email: email.isEmpty ? '-' : email,
+                            photoUrl: (photoId ?? '').isEmpty ? null : photoId,
+                            isPhotoLoading: false,
+                            onChooseFromGallery: () {
+                              AppSnackBar.showInfo(
+                                context,
+                                title: 'Coming soon',
+                                message: 'Choose photo from gallery',
+                              );
+                            },
+                            onTakePhoto: () {
+                              AppSnackBar.showInfo(
+                                context,
+                                title: 'Coming soon',
+                                message: 'Take a photo',
+                              );
+                            },
+                            onRemovePhoto: (photoId ?? '').isEmpty
+                                ? null
+                                : () async {
+                                    await InjectorModule.locator<FirestoreService>().updateUserProfile(
+                                      clearPhotoId: true,
+                                    );
+                                    if (context.mounted) {
+                                      AppSnackBar.showInfo(
+                                        context,
+                                        title: 'Profile updated',
+                                        message: 'Photo removed',
+                                      );
+                                    }
+                                  },
                           );
                         },
-                        onTakePhoto: () {
-                          AppSnackBar.showInfo(
-                            context,
-                            title: 'Coming soon',
-                            message: 'Take a photo',
-                          );
-                        },
-                        onRemovePhoto: (user?.photoURL ?? '').trim().isEmpty
-                            ? null
-                            : () {
-                                AppSnackBar.showInfo(
-                                  context,
-                                  title: 'Coming soon',
-                                  message: 'Remove profile photo',
-                                );
-                              },
                       ),
                       const SizedBox(height: 16),
                       AccountMenuCard(

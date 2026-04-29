@@ -13,6 +13,7 @@ import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_state.da
 import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:go_router/go_router.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -42,7 +43,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SignUpCubit(authService: InjectorModule.locator<AuthService>()),
+      create: (_) => SignUpCubit(
+        authService: InjectorModule.locator<AuthService>(),
+        firestoreService: InjectorModule.locator<FirestoreService>(),
+      ),
       child: BlocListener<SignUpCubit, SignUpState>(
         listener: (context, state) {
           if (state is SignUpLoading) {
