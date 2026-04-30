@@ -51,7 +51,10 @@ class HomeScreen extends StatelessWidget {
                       onSelectTab: (tab) => context.read<MainNavCubit>().select(tab),
                       onTapAdd: () {
                         final navCubit = context.read<MainNavCubit>();
-                        if (navCubit.state.tab != MainTab.home) navCubit.select(MainTab.home);
+                        if (navCubit.state.tab != MainTab.home) {
+                          navCubit.select(MainTab.home);
+                          return;
+                        }
 
                         showAppBottomSheet<void>(
                           context: context,
