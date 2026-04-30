@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
@@ -12,14 +13,26 @@ class HomeCubit extends Cubit<HomeState> {
     required FirestoreService firestoreService,
   })  : _firestoreService = firestoreService,
         super(HomeState.initial()) {
-    _recordsSub = _firestoreService.getTodayRecords().listen((records) {
-      emit(state.copyWith(records: records, isLoading: false));
-    });
+    _recordsSub = _firestoreService.getTodayRecords().listen(
+      (records) {
+        emit(state.copyWith(records: records, isLoading: false, errorCode: null));
+      },
+      onError: (Object error, StackTrace st) {
+        final code = (error is FirebaseException) ? error.code : 'unknown';
+        emit(state.copyWith(isLoading: false, errorCode: code));
+      },
+    );
 
-    _profileSub = _firestoreService.watchUserProfile().listen((profile) {
-      if (profile == null) return;
-      emit(state.copyWith(dailyLimitMl: profile.dailyWaterLimit));
-    });
+    _profileSub = _firestoreService.watchUserProfile().listen(
+      (profile) {
+        if (profile == null) return;
+        emit(state.copyWith(dailyLimitMl: profile.dailyWaterLimit, errorCode: state.errorCode));
+      },
+      onError: (Object error, StackTrace st) {
+        final code = (error is FirebaseException) ? error.code : 'unknown';
+        emit(state.copyWith(isLoading: false, errorCode: code));
+      },
+    );
   }
 
   final FirestoreService _firestoreService;
