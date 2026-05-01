@@ -28,6 +28,13 @@ class HomeDateBar extends StatelessWidget {
   static const double preferredHeight = 66;
 
   static const BorderRadius _barRadius = BorderRadius.all(Radius.circular(22));
+  static const List<BoxShadow> _shadow = <BoxShadow>[
+    BoxShadow(
+      color: Color(0x0C000000),
+      blurRadius: 12,
+      offset: Offset(0, 6),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +47,7 @@ class HomeDateBar extends StatelessWidget {
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: _barRadius,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x10000000),
-              blurRadius: 14,
-              offset: Offset(0, 8),
-            ),
-          ],
+          boxShadow: _shadow,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -242,7 +243,7 @@ class _TaperedVerticalDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SizedBox(
       width: 14,
-      height: 52,
+      height: 58,
       child: CustomPaint(
         painter: _TaperedVerticalDividerPainter(),
       ),
@@ -257,7 +258,7 @@ class _TaperedVerticalDividerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = size.height * 0.78;
+    final h = size.height * 0.99;
     final top = (size.height - h) / 2;
     final rect = Rect.fromLTWH(
       (size.width - _lineWidth) / 2,

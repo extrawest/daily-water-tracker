@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_empty.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:intl/intl.dart';
 
@@ -15,12 +15,12 @@ class HomeTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final reservedBottom = AppBottomNavBar.reservedHeight(context);
     final screenH = MediaQuery.sizeOf(context).height;
     // Keep the card below the nav bar, but avoid leaving a huge empty gap on taller screens.
     final cardMaxH = math.max(450.0, screenH * 0.69);
-    final bottomGap = reservedBottom * 0.35;
+    // Reduce the empty space above the nav bar a bit so the card sits lower.
+    final bottomGap = reservedBottom * 0.20;
     const topBarHeight = HomeDateBar.preferredHeight;
 
     return Scaffold(
@@ -34,12 +34,20 @@ class HomeTabScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: LayoutBuilder(
                 builder: (context, constraints) {
+                  // Keep this aligned with the actual gap widget below.
+                  const gapBetweenBarAndCard = 28.0;
                   final availableForCard =
-                      constraints.maxHeight - topBarHeight - 18 - bottomGap;
-                  final cardH = math.min(
+                      constraints.maxHeight -
+                      topBarHeight -
+                      gapBetweenBarAndCard -
+                      bottomGap;
+                  var cardH = math.min(
                     cardMaxH,
                     math.max(320.0, availableForCard),
                   );
+                  // Make the white card a bit shorter (top & bottom) without affecting
+                  // other screen elements (date bar / bottom nav sizing).
+                  cardH = math.max(300.0, cardH - 28);
 
                   return Column(
                     children: [
@@ -47,7 +55,8 @@ class HomeTabScreen extends StatelessWidget {
                         height: HomeDateBar.preferredHeight,
                         child: Center(child: _TopDateBar()),
                       ),
-                      const SizedBox(height: 14),
+                      // Drop the card slightly so it shrinks “from the top” too.
+                      const SizedBox(height: gapBetweenBarAndCard),
                       SizedBox(
                         height: cardH,
                         child: Container(
@@ -57,9 +66,9 @@ class HomeTabScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: const [
                               BoxShadow(
-                                color: Color(0x10000000),
-                                blurRadius: 14,
-                                offset: Offset(0, 8),
+                                color: Color(0x0C000000),
+                                blurRadius: 12,
+                                offset: Offset(0, 6),
                               ),
                             ],
                           ),
@@ -85,31 +94,10 @@ class HomeTabScreen extends StatelessWidget {
                                 return Padding(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 18,
-                                    vertical: 18,
+                                    vertical: 10,
                                   ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        glassOfWater,
-                                        width: 160,
-                                        fit: BoxFit.contain,
-                                        filterQuality: FilterQuality.high,
-                                      ),
-                                      const SizedBox(height: 14),
-                                      Text(
-                                        emptyTitle,
-                                        textAlign: TextAlign.center,
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface
-                                              .withValues(alpha: 0.35),
-                                          height: 1.2,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                                  child: HomeWaterCardEmpty(
+                                    title: emptyTitle,
                                   ),
                                 );
                               }
