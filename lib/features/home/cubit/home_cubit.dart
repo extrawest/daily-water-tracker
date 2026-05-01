@@ -13,15 +13,7 @@ class HomeCubit extends Cubit<HomeState> {
     required FirestoreService firestoreService,
   })  : _firestoreService = firestoreService,
         super(HomeState.initial()) {
-    _recordsSub = _firestoreService.getTodayRecords().listen(
-      (records) {
-        emit(state.copyWith(records: records, isLoading: false, errorCode: null));
-      },
-      onError: (Object error, StackTrace st) {
-        final code = (error is FirebaseException) ? error.code : 'unknown';
-        emit(state.copyWith(isLoading: false, errorCode: code));
-      },
-    );
+    _listenDayRecords(state.selectedDate);
 
     _profileSub = _firestoreService.watchUserProfile().listen(
       (profile) {
@@ -39,8 +31,49 @@ class HomeCubit extends Cubit<HomeState> {
   StreamSubscription<List<WaterRecordModel>>? _recordsSub;
   StreamSubscription<UserModel?>? _profileSub;
 
+  static DateTime _calendarDay(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static DateTime get _todayCalendar => _calendarDay(DateTime.now());
+
+  /// Selects a calendar day to load records for. Future days are ignored.
+  void selectCalendarDay(DateTime day) {
+    final next = _calendarDay(day);
+    if (next.isAfter(_todayCalendar)) return;
+    if (next == state.selectedDate) return;
+
+    emit(state.copyWith(selectedDate: next, isLoading: true));
+    _listenDayRecords(next);
+  }
+
+  void goToPreviousCalendarDay() {
+    selectCalendarDay(state.selectedDate.subtract(const Duration(days: 1)));
+  }
+
+  void goToNextCalendarDay() {
+    final next = state.selectedDate.add(const Duration(days: 1));
+    if (next.isAfter(_todayCalendar)) return;
+    selectCalendarDay(next);
+  }
+
+  bool get canGoToNextCalendarDay {
+    return state.selectedDate.isBefore(_todayCalendar);
+  }
+
   Future<void> addWaterRecord(int milliliters) async {
     await _firestoreService.addWaterRecord(milliliters);
+  }
+
+  void _listenDayRecords(DateTime day) {
+    _recordsSub?.cancel();
+    _recordsSub = _firestoreService.watchDayRecords(day).listen(
+      (records) {
+        emit(state.copyWith(records: records, isLoading: false));
+      },
+      onError: (Object error, StackTrace st) {
+        final code = (error is FirebaseException) ? error.code : 'unknown';
+        emit(state.copyWith(isLoading: false, errorCode: code));
+      },
+    );
   }
 
   @override
