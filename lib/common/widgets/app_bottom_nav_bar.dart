@@ -35,7 +35,8 @@ class AppBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    const pillBottom = _edgeGap + (AppBottomNavBar._fabSize - AppBottomNavBar._pillHeight) / 2;
+    const pillBottom =
+        _edgeGap + (AppBottomNavBar._fabSize - AppBottomNavBar._pillHeight) / 2;
 
     return SafeArea(
       top: false,
@@ -101,7 +102,6 @@ class AppBottomNavBar extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _Pill extends StatelessWidget {
@@ -119,9 +119,9 @@ class _Pill extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x1F000000),
-            blurRadius: 22,
-            offset: Offset(0, 12),
+            color: Color(0x0C000000),
+            blurRadius: 12,
+            offset: Offset(0, 6),
           ),
         ],
       ),
@@ -153,9 +153,11 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: selected ? brandBlue : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
-        );
+      fontWeight: FontWeight.w700,
+      color: selected
+          ? brandBlue
+          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
+    );
 
     return Semantics(
       button: true,
@@ -172,7 +174,12 @@ class _NavItem extends StatelessWidget {
             children: [
               icon,
               const SizedBox(height: 4),
-              Text(label, style: labelStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                label,
+                style: labelStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         ),
@@ -186,6 +193,33 @@ class _PlusButton extends StatelessWidget {
 
   final bool selected;
 
+  static const List<Color> _fabGradient = [
+    Color(0xFF58ADF5),
+    Color(0xFF0178D9),
+  ];
+
+  /// Blue “spotlight” under the FAB: negative spread keeps it narrower than the button;
+  /// downward offset + blur keep the glow pooled below (design reference).
+  static const List<BoxShadow> _fabShadows = [
+    BoxShadow(
+      color: Color(0x0C000000),
+      blurRadius: 12,
+      offset: Offset(0, 6),
+    ),
+    BoxShadow(
+      color: Color(0xD00178D9),
+      blurRadius: 20,
+      spreadRadius: -19,
+      offset: Offset(0, 15),
+    ),
+    BoxShadow(
+      color: Color(0x660178D9),
+      blurRadius: 34,
+      spreadRadius: -22,
+      offset: Offset(0, 19),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -197,23 +231,11 @@ class _PlusButton extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF68B5F4), // top
-            Color(0xFF028FE8), // bottom
-          ],
+          colors: _fabGradient,
         ),
-        boxShadow: const [
-          BoxShadow(
-            // Shadow should be subtle and mostly below (minimal side glow).
-            color: Color(0x4D028FE8),
-            blurRadius: 18,
-            spreadRadius: -8,
-            offset: Offset(0, 12),
-          ),
-        ],
+        boxShadow: _fabShadows,
       ),
       child: const Icon(Icons.add, color: Colors.white, size: 60),
     );
   }
 }
-
