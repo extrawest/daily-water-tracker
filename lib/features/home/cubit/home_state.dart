@@ -6,12 +6,16 @@ class HomeState {
     required this.dailyLimitMl,
     required this.isLoading,
     required this.errorCode,
+    required this.selectedDate,
   });
 
   final List<WaterRecordModel> records;
   final int dailyLimitMl;
   final bool isLoading;
   final String? errorCode;
+
+  /// Calendar day (local) the user is viewing; time fields should be ignored.
+  final DateTime selectedDate;
 
   int get totalMl => records.fold<int>(0, (sum, r) => sum + r.milliliters);
 
@@ -20,19 +24,25 @@ class HomeState {
     int? dailyLimitMl,
     bool? isLoading,
     String? errorCode,
+    DateTime? selectedDate,
   }) {
     return HomeState(
       records: records ?? this.records,
       dailyLimitMl: dailyLimitMl ?? this.dailyLimitMl,
       isLoading: isLoading ?? this.isLoading,
       errorCode: errorCode ?? this.errorCode,
+      selectedDate: selectedDate ?? this.selectedDate,
     );
   }
 
-  factory HomeState.initial() => const HomeState(
-    records: <WaterRecordModel>[],
-    dailyLimitMl: 3000,
-    isLoading: true,
-    errorCode: null,
-  );
+  factory HomeState.initial() {
+    final now = DateTime.now();
+    return HomeState(
+      records: const <WaterRecordModel>[],
+      dailyLimitMl: 3000,
+      isLoading: true,
+      errorCode: null,
+      selectedDate: DateTime(now.year, now.month, now.day),
+    );
+  }
 }

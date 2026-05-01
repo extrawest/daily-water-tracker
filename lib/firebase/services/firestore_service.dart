@@ -95,12 +95,13 @@ class FirestoreService {
     );
   }
 
-  Stream<List<WaterRecordModel>> getTodayRecords() {
+  /// Real-time updates for a single calendar day (local date parts of [day]).
+  Stream<List<WaterRecordModel>> watchDayRecords(DateTime day) {
     final days = _daysCollectionOrNull;
     if (days == null) return Stream<List<WaterRecordModel>>.value(const <WaterRecordModel>[]);
 
-    final now = DateTime.now();
-    final dayDocId = _dayDocId(now);
+    final calendarDay = DateTime(day.year, day.month, day.day);
+    final dayDocId = _dayDocId(calendarDay);
 
     return days.doc(dayDocId).snapshots().map((snapshot) {
       final data = snapshot.data();
@@ -109,7 +110,7 @@ class FirestoreService {
       final records = <WaterRecordModel>[];
       data.forEach((key, value) {
         if (value is! int) return;
-        final timestamp = _parseTimeKeyForToday(key, now);
+        final timestamp = _parseTimeKeyForDay(key, calendarDay);
         if (timestamp == null) return;
         records.add(WaterRecordModel(timestamp: timestamp, milliliters: value));
       });
@@ -119,7 +120,7 @@ class FirestoreService {
     });
   }
 
-  DateTime? _parseTimeKeyForToday(String key, DateTime today) {
+  DateTime? _parseTimeKeyForDay(String key, DateTime calendarDay) {
     final millis = int.tryParse(key);
     if (millis != null) {
       return DateTime.fromMillisecondsSinceEpoch(millis);
@@ -131,7 +132,7 @@ class FirestoreService {
     final minute = int.tryParse(parts[1]);
     if (hour == null || minute == null) return null;
 
-    return DateTime(today.year, today.month, today.day, hour, minute);
+    return DateTime(calendarDay.year, calendarDay.month, calendarDay.day, hour, minute);
   }
 
   String _dayDocId(DateTime date) {
