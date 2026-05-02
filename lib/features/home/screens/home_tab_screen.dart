@@ -7,8 +7,13 @@ import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_empty.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:intl/intl.dart';
+
+/// One shared line box for label + date-bar chevron (adjust height for optical fit).
+const double _kTodayDrinksLinkRowHeight = 22;
+const double _kTodayDrinksLabelDy = -2.2;
 
 class HomeTabScreen extends StatelessWidget {
   const HomeTabScreen({super.key});
@@ -45,8 +50,6 @@ class HomeTabScreen extends StatelessWidget {
                     cardMaxH,
                     math.max(320.0, availableForCard),
                   );
-                  // Make the white card a bit shorter (top & bottom) without affecting
-                  // other screen elements (date bar / bottom nav sizing).
                   cardH = math.max(300.0, cardH - 28);
 
                   return Column(
@@ -115,130 +118,72 @@ class HomeTabScreen extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          Text(
-                                            'done',
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelMedium
-                                                ?.copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurface
-                                                      .withValues(alpha: 0.45),
-                                                ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            '${state.totalMl}',
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .displaySmall
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            'of ${state.dailyLimitMl} ml',
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurface
-                                                      .withValues(alpha: 0.55),
-                                                ),
-                                          ),
-                                          const SizedBox(height: 14),
-                                          Text(
-                                            "Today's drinks",
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 8),
                                           Expanded(
-                                            child: ListView.separated(
-                                              itemCount: state.records.length,
-                                              separatorBuilder: (_, _) =>
-                                                  Divider(
-                                                    height: 1,
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .outlineVariant
-                                                        .withValues(
-                                                          alpha: 0.22,
-                                                        ),
-                                                  ),
-                                              itemBuilder: (context, index) {
-                                                final r = state.records[index];
-                                                final hh = r.timestamp.hour
-                                                    .toString()
-                                                    .padLeft(2, '0');
-                                                final mm = r.timestamp.minute
-                                                    .toString()
-                                                    .padLeft(2, '0');
-                                                return Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 10,
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                8,
+                                                8,
+                                                8,
+                                                16,
+                                              ),
+                                              child: WaterProgressIndicator(
+                                                currentAmount: state.totalMl,
+                                                goalAmount: state.dailyLimitMl,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 10,
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                SizedBox(
+                                                  height:
+                                                      _kTodayDrinksLinkRowHeight,
+                                                  child: Align(
+                                                    child: Transform.translate(
+                                                      offset: const Offset(
+                                                        0,
+                                                        _kTodayDrinksLabelDy,
                                                       ),
-                                                  child: Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          'Water',
-                                                          style: Theme.of(context)
-                                                              .textTheme
-                                                              .bodyLarge
-                                                              ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                              ),
+                                                      child: Text(
+                                                        "Today's drinks",
+                                                        textHeightBehavior:
+                                                            const TextHeightBehavior(
+                                                          applyHeightToFirstAscent:
+                                                              false,
+                                                          applyHeightToLastDescent:
+                                                              false,
                                                         ),
-                                                      ),
-                                                      Text(
-                                                        '$hh:$mm',
                                                         style: Theme.of(context)
                                                             .textTheme
-                                                            .bodyMedium
+                                                            .titleMedium
                                                             ?.copyWith(
                                                               color:
-                                                                  Theme.of(
-                                                                        context,
-                                                                      )
-                                                                      .colorScheme
-                                                                      .onSurface
-                                                                      .withValues(
-                                                                        alpha:
-                                                                            0.55,
-                                                                      ),
-                                                            ),
-                                                      ),
-                                                      const SizedBox(width: 12),
-                                                      Text(
-                                                        '${r.milliliters} ml',
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
+                                                                  kHomeDateBarInteractiveAccent,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w700,
+                                                              height: 1.0,
                                                             ),
                                                       ),
-                                                    ],
+                                                    ),
                                                   ),
-                                                );
-                                              },
+                                                ),
+                                                const SizedBox(width: 8),
+                                                const SizedBox(
+                                                  height:
+                                                      _kTodayDrinksLinkRowHeight,
+                                                  child: Align(
+                                                    child:
+                                                        HomeDateBarChevronRight(),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ],
