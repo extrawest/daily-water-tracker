@@ -36,13 +36,31 @@ class HomeCubit extends Cubit<HomeState> {
 
   static DateTime get _todayCalendar => _calendarDay(DateTime.now());
 
+  static ({int raw, int effective}) _totalsFromRecords(List<WaterRecordModel> records) {
+    var raw = 0;
+    var effectiveSum = 0.0;
+    for (final r in records) {
+      raw += r.volumeMl;
+      effectiveSum += r.effectiveHydrationMl;
+    }
+    return (raw: raw, effective: effectiveSum.round());
+  }
+
   /// Selects a calendar day to load records for. Future days are ignored.
   void selectCalendarDay(DateTime day) {
     final next = _calendarDay(day);
     if (next.isAfter(_todayCalendar)) return;
     if (next == state.selectedDate) return;
 
-    emit(state.copyWith(selectedDate: next, isLoading: true));
+    emit(
+      state.copyWith(
+        selectedDate: next,
+        isLoading: true,
+        records: const <WaterRecordModel>[],
+        totalRawMl: 0,
+        totalEffectiveMl: 0,
+      ),
+    );
     _listenDayRecords(next);
   }
 
@@ -60,6 +78,7 @@ class HomeCubit extends Cubit<HomeState> {
     return state.selectedDate.isBefore(_todayCalendar);
   }
 
+  /// Persists a drink intake; rethrows so UI can distinguish failure from success.
   Future<void> addWaterRecord({
     required int volumeMl,
     required DrinkType drinkType,
@@ -71,7 +90,15 @@ class HomeCubit extends Cubit<HomeState> {
     _recordsSub?.cancel();
     _recordsSub = _firestoreService.watchDayRecords(day).listen(
       (records) {
-        emit(state.copyWith(records: records, isLoading: false));
+        final totals = _totalsFromRecords(records);
+        emit(
+          state.copyWith(
+            records: records,
+            isLoading: false,
+            totalRawMl: totals.raw,
+            totalEffectiveMl: totals.effective,
+          ),
+        );
       },
       onError: (Object error, StackTrace st) {
         final code = (error is FirebaseException) ? error.code : 'unknown';
@@ -87,4 +114,3 @@ class HomeCubit extends Cubit<HomeState> {
     return super.close();
   }
 }
-
