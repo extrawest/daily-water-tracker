@@ -7,6 +7,8 @@ class HomeState {
     required this.isLoading,
     required this.errorCode,
     required this.selectedDate,
+    required this.totalRawMl,
+    required this.totalEffectiveMl,
   });
 
   final List<WaterRecordModel> records;
@@ -17,13 +19,11 @@ class HomeState {
   /// Calendar day (local) the user is viewing; time fields should be ignored.
   final DateTime selectedDate;
 
-  /// Σ(volume × coefficient), rounded — drives the circular progress vs [dailyLimitMl].
-  int get totalEffectiveMl => records
-      .fold<double>(0, (sum, r) => sum + r.effectiveHydrationMl)
-      .round();
+  /// Σ physical volume (ml), no coefficient.
+  final int totalRawMl;
 
-  /// Physical volume Σ ml (for future “overall volume” / stats screens).
-  int get totalRawMl => records.fold<int>(0, (sum, r) => sum + r.volumeMl);
+  /// Σ(volume × coefficient), rounded — progress ring vs [dailyLimitMl].
+  final int totalEffectiveMl;
 
   HomeState copyWith({
     List<WaterRecordModel>? records,
@@ -31,6 +31,8 @@ class HomeState {
     bool? isLoading,
     String? errorCode,
     DateTime? selectedDate,
+    int? totalRawMl,
+    int? totalEffectiveMl,
   }) {
     return HomeState(
       records: records ?? this.records,
@@ -38,6 +40,8 @@ class HomeState {
       isLoading: isLoading ?? this.isLoading,
       errorCode: errorCode ?? this.errorCode,
       selectedDate: selectedDate ?? this.selectedDate,
+      totalRawMl: totalRawMl ?? this.totalRawMl,
+      totalEffectiveMl: totalEffectiveMl ?? this.totalEffectiveMl,
     );
   }
 
@@ -49,6 +53,8 @@ class HomeState {
       isLoading: true,
       errorCode: null,
       selectedDate: DateTime(now.year, now.month, now.day),
+      totalRawMl: 0,
+      totalEffectiveMl: 0,
     );
   }
 }

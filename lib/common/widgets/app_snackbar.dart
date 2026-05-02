@@ -11,6 +11,7 @@ class AppSnackBar {
   static void showError(BuildContext context, String message) {
     _show(
       context,
+      dismissAfter: const Duration(seconds: 3),
       icon: Icons.error_outline,
       iconColor: Theme.of(context).colorScheme.error,
       title: 'Error',
@@ -23,6 +24,7 @@ class AppSnackBar {
   static void showInfo(BuildContext context, {required String title, required String message}) {
     _show(
       context,
+      dismissAfter: const Duration(seconds: 3),
       icon: Icons.info_outline,
       iconColor: Theme.of(context).colorScheme.primary,
       title: title,
@@ -32,9 +34,16 @@ class AppSnackBar {
     );
   }
 
-  static void showSuccess(BuildContext context, {required String title, required String message}) {
+  /// Success toast stays visible a bit longer so users can read the hydration math.
+  static void showSuccess(
+    BuildContext context, {
+    required String title,
+    required String message,
+    Duration dismissAfter = const Duration(seconds: 4),
+  }) {
     _show(
       context,
+      dismissAfter: dismissAfter,
       icon: Icons.check_circle_outline,
       iconColor: const Color(0xFF1B9A59),
       title: title,
@@ -46,6 +55,7 @@ class AppSnackBar {
 
   static void _show(
     BuildContext context, {
+    required Duration dismissAfter,
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -58,13 +68,41 @@ class AppSnackBar {
 
     _removeCurrentOverlay(immediate: true);
 
-    final overlayState = Overlay.of(context, rootOverlay: true);
-    final nav = Navigator.of(context, rootNavigator: true);
-    final mediaQuery = MediaQuery.of(nav.context);
-    final topPadding = mediaQuery.padding.top;
+    // Do not use [Overlay.of] alone: if [context] is the Overlay's own element,
+    // ancestor lookup fails ("No Overlay widget found"). Prefer the Navigator's
+    // [OverlayState], then [Overlay.maybeOf].
+    final NavigatorState? nav = Navigator.maybeOf(context, rootNavigator: true) ??
+        Navigator.maybeOf(context, rootNavigator: false);
+
+    OverlayState? overlayState = nav?.overlay;
+    overlayState ??= Overlay.maybeOf(context, rootOverlay: true);
+    overlayState ??= Overlay.maybeOf(context, rootOverlay: false);
+
+    if (overlayState == null) {
+      assert(() {
+        debugPrint('AppSnackBar: could not resolve OverlayState');
+        return true;
+      }());
+      return;
+    }
+
+    final NavigatorState? navForTicker = nav ??
+        Navigator.maybeOf(overlayState.context, rootNavigator: true) ??
+        Navigator.maybeOf(overlayState.context, rootNavigator: false);
+
+    if (navForTicker == null) {
+      assert(() {
+        debugPrint('AppSnackBar: could not resolve NavigatorState');
+        return true;
+      }());
+      return;
+    }
+
+    final tickerContext = navForTicker.context;
+    final topPadding = MediaQuery.paddingOf(tickerContext).top;
 
     final controller = AnimationController(
-      vsync: nav,
+      vsync: navForTicker,
       duration: const Duration(milliseconds: 420),
       reverseDuration: const Duration(milliseconds: 260),
     );
@@ -157,7 +195,7 @@ class AppSnackBar {
     overlayState.insert(overlayEntry);
     controller.forward();
 
-    _dismissTimer = Timer(const Duration(seconds: 3), () {
+    _dismissTimer = Timer(dismissAfter, () {
       if (_currentOverlay == overlayEntry) _removeCurrentOverlay();
     });
   }

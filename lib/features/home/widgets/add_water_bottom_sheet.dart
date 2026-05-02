@@ -29,6 +29,15 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     super.dispose();
   }
 
+  /// UX-friendly coefficient string (e.g. `0.8`, `1.0`, `1.35`).
+  static String _formatCoefficient(double c) {
+    final rounded = (c * 100).round() / 100;
+    final s = rounded.toStringAsFixed(2);
+    if (s.endsWith('00')) return rounded.toStringAsFixed(1);
+    if (s.endsWith('0')) return s.substring(0, s.length - 1);
+    return s;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -142,13 +151,35 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
       return;
     }
 
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final drinkType = _drinkType;
+    final coeff = drinkType.defaultCoefficient;
+    final effectiveRounded = (ml * coeff).round();
+
     setState(() => _isSaving = true);
     try {
       await context.read<HomeCubit>().addWaterRecord(
             volumeMl: ml,
-            drinkType: _drinkType,
+            drinkType: drinkType,
           );
-      if (context.mounted) Navigator.of(context).pop();
+
+      if (!context.mounted) return;
+      navigator.pop();
+
+      final title = '${drinkType.displayLabel} added!';
+      final coeffLabel = _formatCoefficient(coeff);
+      final message =
+          '$ml ml × $coeffLabel coeff = $effectiveRounded ml added to your goal.';
+
+      // Sheet [context] is invalid after [pop]; [AppSnackBar] resolves Overlay via Navigator.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!navigator.context.mounted) return;
+        AppSnackBar.showSuccess(
+          navigator.context,
+          title: title,
+          message: message,
+        );
+      });
     } on FirebaseException catch (e, st) {
       debugPrint('AddWaterBottomSheet: FirebaseException: ${e.code} ${e.message}');
       debugPrintStack(stackTrace: st);
