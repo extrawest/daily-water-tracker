@@ -1,10 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 import 'splash_state.dart';
 
 class SplashCubit extends Cubit<SplashState> {
-  SplashCubit() : super(const SplashInitial());
+  SplashCubit({required FirestoreService firestoreService}) : _firestoreService = firestoreService, super(const SplashInitial());
+
+  final FirestoreService _firestoreService;
 
   /// Temporary UX delay so the splash -> login Hero transition is noticeable.
   /// Set to `Duration.zero` (or remove) once startup work is heavy enough.
@@ -24,6 +27,11 @@ class SplashCubit extends Cubit<SplashState> {
 
       // 3) User validation checks (Firebase Auth)
       final currentUser = FirebaseAuth.instance.currentUser;
+
+      if (currentUser != null) {
+        // Materialize `users/{uid}` fields when only sub-collections existed (Firestore “virtual” parent).
+        await _firestoreService.syncUserRootFromAuth();
+      }
 
       final elapsed = DateTime.now().difference(start);
       final remaining = _minSplashDuration - elapsed;

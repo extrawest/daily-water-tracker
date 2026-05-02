@@ -67,12 +67,12 @@ class _AccountScreenState extends State<AccountScreen> {
 
                           final email = (profile?.email ?? authUser.email ?? '').trim();
                           final displayName = (profile?.userName ?? _displayNameFromUser(authUser)).trim();
-                          final photoId = (profile?.photoId ?? authUser.photoURL)?.trim();
+                          final avatarUrl = ((profile?.photoUrl ?? authUser.photoURL) ?? '').trim();
 
                           return AccountProfileHeader(
                             displayName: displayName.isEmpty ? 'User' : displayName,
                             email: email.isEmpty ? '-' : email,
-                            photoUrl: (photoId ?? '').isEmpty ? null : photoId,
+                            photoUrl: avatarUrl.isEmpty ? null : avatarUrl,
                             isPhotoLoading: false,
                             onChooseFromGallery: () {
                               AppSnackBar.showInfo(
@@ -88,11 +88,14 @@ class _AccountScreenState extends State<AccountScreen> {
                                 message: 'Take a photo',
                               );
                             },
-                            onRemovePhoto: (photoId ?? '').isEmpty
+                            onRemovePhoto: ((profile?.photoId ?? '').trim().isEmpty &&
+                                    (profile?.photoUrl ?? '').trim().isEmpty &&
+                                    (authUser.photoURL ?? '').trim().isEmpty)
                                 ? null
                                 : () async {
                                     await InjectorModule.locator<FirestoreService>().updateUserProfile(
                                       clearPhotoId: true,
+                                      clearPhotoUrl: true,
                                     );
                                     if (context.mounted) {
                                       AppSnackBar.showInfo(

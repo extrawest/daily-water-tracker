@@ -26,8 +26,44 @@ class FirestoreService {
 
   CollectionReference<Map<String, dynamic>>? get _daysCollectionOrNull => _userDocOrNull?.collection('days');
 
-  Future<void> saveUserProfile(UserModel user) async {
-    await _usersCollection.doc(user.id).set(user.toFirestore(), SetOptions(merge: true));
+  /// Writes profile fields and optionally sets [last_login] to server time (sign-up / profile save).
+  Future<void> saveUserProfile(UserModel user, {bool setLastLoginNow = true}) async {
+    final payload = user.toFirestore();
+    if (setLastLoginNow) {
+      payload['last_login'] = FieldValue.serverTimestamp();
+    }
+    await _usersCollection.doc(user.id).set(payload, SetOptions(merge: true));
+  }
+
+  /// Merges Auth identity into `users/{uid}` and bumps [last_login].
+  ///
+  /// Use after email/social sign-in and on cold start when a session exists, so the root user
+  /// document is materialized (Firestore allows sub-collections under a “missing” parent doc).
+  Future<void> syncUserRootFromAuth() async {
+    final user = _auth.currentUser;
+    final doc = _userDocOrNull;
+    if (user == null || doc == null) return;
+
+    final email = (user.email ?? '').trim();
+    final displayName = (user.displayName ?? '').trim();
+    final fallbackName = _shortNameFromEmail(email);
+
+    await doc.set(
+      <String, dynamic>{
+        'email': email,
+        'user_name': displayName.isNotEmpty ? displayName : fallbackName,
+        'last_login': FieldValue.serverTimestamp(),
+        if ((user.photoURL ?? '').trim().isNotEmpty) 'photo_url': user.photoURL!.trim(),
+      },
+      SetOptions(merge: true),
+    );
+  }
+
+  static String _shortNameFromEmail(String email) {
+    if (email.isEmpty) return 'User';
+    final at = email.indexOf('@');
+    if (at <= 0) return email;
+    return email.substring(0, at);
   }
 
   Future<UserModel?> getUserProfile() async {
@@ -58,7 +94,11 @@ class FirestoreService {
     String? userName,
     String? email,
     String? photoId,
+    String? photoUrl,
+    String? fcmToken,
     bool clearPhotoId = false,
+    bool clearPhotoUrl = false,
+    bool clearFcmToken = false,
     int? dailyWaterLimit,
   }) async {
     final doc = _userDocOrNull;
@@ -70,7 +110,11 @@ class FirestoreService {
     if (email != null) payload['email'] = email;
     if (dailyWaterLimit != null) payload['daily_water_limit'] = dailyWaterLimit;
     if (photoId != null) payload['photo_id'] = photoId;
+    if (photoUrl != null) payload['photo_url'] = photoUrl;
+    if (fcmToken != null) payload['fcm_token'] = fcmToken;
     if (clearPhotoId) payload['photo_id'] = FieldValue.delete();
+    if (clearPhotoUrl) payload['photo_url'] = FieldValue.delete();
+    if (clearFcmToken) payload['fcm_token'] = FieldValue.delete();
 
     if (payload.isEmpty) return;
     await doc.set(payload, SetOptions(merge: true));

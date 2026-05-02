@@ -13,6 +13,7 @@ import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dar
 import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -39,7 +40,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => LoginCubit(authService: InjectorModule.locator<AuthService>()),
+      create: (_) => LoginCubit(
+        authService: InjectorModule.locator<AuthService>(),
+        firestoreService: InjectorModule.locator<FirestoreService>(),
+      ),
       child: BlocListener<LoginCubit, LoginState>(
         listener: (context, state) {
           if (state is LoginLoading) {
