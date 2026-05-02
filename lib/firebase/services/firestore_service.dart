@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 
@@ -75,9 +76,13 @@ class FirestoreService {
     await doc.set(payload, SetOptions(merge: true));
   }
 
-  Future<void> addWaterRecord(int milliliters) async {
-    if (milliliters <= 0) {
-      throw ArgumentError.value(milliliters, 'milliliters', 'Value must be > 0');
+  /// Persists one intake under the day doc as `<msKey>: { amount, type, coefficient }`.
+  Future<void> addWaterRecord({
+    required int volumeMl,
+    required DrinkType drinkType,
+  }) async {
+    if (volumeMl <= 0) {
+      throw ArgumentError.value(volumeMl, 'volumeMl', 'Value must be > 0');
     }
 
     final days = _daysCollectionOrNull;
@@ -89,8 +94,14 @@ class FirestoreService {
     final dayDocId = _dayDocId(now);
     final timeKey = now.millisecondsSinceEpoch.toString();
 
+    final entry = WaterRecordModel.fromInput(
+      timestamp: now,
+      volumeMl: volumeMl,
+      drinkType: drinkType,
+    );
+
     await days.doc(dayDocId).set(
-      <String, dynamic>{timeKey: milliliters},
+      <String, dynamic>{timeKey: entry.toFirestoreEntryMap()},
       SetOptions(merge: true),
     );
   }
@@ -109,10 +120,13 @@ class FirestoreService {
 
       final records = <WaterRecordModel>[];
       data.forEach((key, value) {
-        if (value is! int) return;
-        final timestamp = _parseTimeKeyForDay(key, calendarDay);
-        if (timestamp == null) return;
-        records.add(WaterRecordModel(timestamp: timestamp, milliliters: value));
+        final record = WaterRecordModel.parseDayField(
+          key: key,
+          value: value,
+          calendarDay: calendarDay,
+          parseTimeKey: _parseTimeKeyForDay,
+        );
+        if (record != null) records.add(record);
       });
 
       records.sort((a, b) => b.timestamp.compareTo(a.timestamp));
@@ -141,4 +155,3 @@ class FirestoreService {
     return '${date.year}-$month-$day';
   }
 }
-

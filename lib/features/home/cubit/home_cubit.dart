@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
+import '../../../firebase/models/drink_type.dart';
 import '../../../firebase/models/user_model.dart';
 import '../../../firebase/models/water_record_model.dart';
 import 'home_state.dart';
@@ -59,8 +60,11 @@ class HomeCubit extends Cubit<HomeState> {
     return state.selectedDate.isBefore(_todayCalendar);
   }
 
-  Future<void> addWaterRecord(int milliliters) async {
-    await _firestoreService.addWaterRecord(milliliters);
+  Future<void> addWaterRecord({
+    required int volumeMl,
+    required DrinkType drinkType,
+  }) async {
+    await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
   }
 
   void _listenDayRecords(DateTime day) {
