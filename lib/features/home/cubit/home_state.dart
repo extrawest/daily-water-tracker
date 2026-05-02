@@ -17,7 +17,13 @@ class HomeState {
   /// Calendar day (local) the user is viewing; time fields should be ignored.
   final DateTime selectedDate;
 
-  int get totalMl => records.fold<int>(0, (sum, r) => sum + r.milliliters);
+  /// Σ(volume × coefficient), rounded — drives the circular progress vs [dailyLimitMl].
+  int get totalEffectiveMl => records
+      .fold<double>(0, (sum, r) => sum + r.effectiveHydrationMl)
+      .round();
+
+  /// Physical volume Σ ml (for future “overall volume” / stats screens).
+  int get totalRawMl => records.fold<int>(0, (sum, r) => sum + r.volumeMl);
 
   HomeState copyWith({
     List<WaterRecordModel>? records,

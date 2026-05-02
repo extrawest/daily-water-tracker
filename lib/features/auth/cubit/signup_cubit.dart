@@ -168,12 +168,13 @@ class SignUpCubit extends Cubit<SignUpState> {
 
     final email = (authUser.email ?? '').trim();
     final fallbackName = _nameFromEmail(email);
+    final photoUrl = (authUser.photoURL ?? '').trim().isNotEmpty ? authUser.photoURL!.trim() : null;
 
     final profile = UserModel(
       id: authUser.uid,
       userName: (authUser.displayName ?? '').trim().isNotEmpty ? authUser.displayName!.trim() : fallbackName,
       email: email,
-      photoId: (authUser.photoURL ?? '').trim().isNotEmpty ? authUser.photoURL : null,
+      photoUrl: photoUrl,
       dailyWaterLimit: 3000,
     );
 

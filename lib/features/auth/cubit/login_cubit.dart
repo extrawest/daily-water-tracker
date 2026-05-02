@@ -3,15 +3,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 import 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
-  final AuthService _authService;
-
-  LoginCubit({required AuthService authService})
-      : _authService = authService,
+  LoginCubit({
+    required AuthService authService,
+    required FirestoreService firestoreService,
+  })  : _authService = authService,
+        _firestoreService = firestoreService,
         super(const LoginInitial());
+
+  final AuthService _authService;
+  final FirestoreService _firestoreService;
 
   Future<void> signIn({
     required String email,
@@ -24,6 +29,7 @@ class LoginCubit extends Cubit<LoginState> {
         email: email,
         password: password,
       );
+      await _firestoreService.syncUserRootFromAuth();
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e) {
       emit(LoginFailure(_mapAuthError(e)));
@@ -36,6 +42,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithGoogle();
+      await _firestoreService.syncUserRootFromAuth();
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
@@ -66,6 +73,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithFacebook();
+      await _firestoreService.syncUserRootFromAuth();
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
@@ -96,6 +104,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithApple();
+      await _firestoreService.syncUserRootFromAuth();
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
@@ -168,4 +177,3 @@ class LoginCubit extends Cubit<LoginState> {
     return 'Google sign-in error: $message';
   }
 }
-

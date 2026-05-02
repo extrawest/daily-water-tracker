@@ -128,7 +128,7 @@ class HomeTabScreen extends StatelessWidget {
                                                 16,
                                               ),
                                               child: WaterProgressIndicator(
-                                                currentAmount: state.totalMl,
+                                                currentAmount: state.totalEffectiveMl,
                                                 goalAmount: state.dailyLimitMl,
                                               ),
                                             ),
