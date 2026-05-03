@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+const String _kBottomNavStatisticsSvg = 'assets/svgs/statistics.svg';
 
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
@@ -59,10 +62,11 @@ class AppBottomNavBar extends StatelessWidget {
                       child: _NavItem(
                         label: 'Statistics',
                         selected: currentTab == MainTab.statistics,
-                        icon: const Icon(
-                          Icons.bar_chart_rounded,
-                          size: 22,
-                          color: brandBlue,
+                        icon: SvgPicture.asset(
+                          _kBottomNavStatisticsSvg,
+                          width: 22,
+                          height: 22,
+                          excludeFromSemantics: true,
                         ),
                         onTap: () => onSelectTab(MainTab.statistics),
                       ),

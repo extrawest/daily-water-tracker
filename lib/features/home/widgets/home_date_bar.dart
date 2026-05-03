@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
 
 /// Design tokens for the home date pill (light reference).
 const Color _kDateBarNavy = Color(0xFF163A5E);
@@ -84,22 +85,19 @@ class HomeDateBar extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    weekdayLine,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  MicroFauxBoldText(
+                                    text: weekdayLine,
                                     style: textTheme.labelMedium?.copyWith(
                                       fontSize: 13,
                                       height: 1.1,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.15,
                                       color: _kDateBarNavy,
                                     ),
                                   ),
                                   const SizedBox(height: 1),
-                                  Text(
-                                    dateLine,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  MicroFauxBoldText(
+                                    text: dateLine,
                                     style: textTheme.titleSmall?.copyWith(
                                       fontSize: 15.5,
                                       height: 1.1,
