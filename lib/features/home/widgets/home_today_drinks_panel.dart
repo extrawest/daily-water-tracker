@@ -1,21 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_info_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-
-/// Asset paths for custom SVG art (`assets/svgs/`).
-const String _kTodayDrinksInfoSvg = 'assets/svgs/info.svg';
-
-String _todayDrinksRowSvgPath(DrinkType type) => switch (type) {
-      DrinkType.water => 'assets/svgs/water.svg',
-      DrinkType.coffee => 'assets/svgs/coffee.svg',
-      DrinkType.greenTea => 'assets/svgs/tea.svg',
-      DrinkType.milk => 'assets/svgs/milk.svg',
-    };
 
 const double _kDrinkRowSvgSize = 28;
 
@@ -84,14 +76,6 @@ class _HorizontalRulePainter {
   static const double lineThickness = 0.72;
 }
 
-String formatCoefficientUi(double c) {
-  final rounded = (c * 100).round() / 100;
-  final s = rounded.toStringAsFixed(2);
-  if (s.endsWith('00')) return rounded.toStringAsFixed(1);
-  if (s.endsWith('0')) return s.substring(0, s.length - 1);
-  return s;
-}
-
 /// Scrollable “Today's drinks” block: header + rows (chronological).
 class HomeTodayDrinksPanel extends StatelessWidget {
   const HomeTodayDrinksPanel({
@@ -135,12 +119,12 @@ class HomeTodayDrinksPanel extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                 icon: SvgPicture.asset(
-                  _kTodayDrinksInfoSvg,
+                  kDrinkListInfoSvg,
                   width: 22,
                   height: 22,
                   excludeFromSemantics: true,
                 ),
-                onPressed: () {},
+                onPressed: () => showHydrationInfoSheet(context),
                 tooltip: 'Info',
               ),
             ],
@@ -219,7 +203,7 @@ class _DrinkRow extends StatelessWidget {
                 width: _kDrinkRowSvgSize,
                 height: _kDrinkRowSvgSize,
                 child: SvgPicture.asset(
-                  _todayDrinksRowSvgPath(record.drinkType),
+                  drinkTypeRowSvgAsset(record.drinkType),
                   excludeFromSemantics: true,
                 ),
               ),
