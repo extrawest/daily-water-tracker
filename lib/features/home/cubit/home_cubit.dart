@@ -14,7 +14,12 @@ class HomeCubit extends Cubit<HomeState> {
     required FirestoreService firestoreService,
   })  : _firestoreService = firestoreService,
         super(HomeState.initial()) {
+    _anchoredToLiveToday = true;
     _listenDayRecords(state.selectedDate);
+    _dayRolloverTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => syncAnchoredTodayIfNeeded(),
+    );
 
     _profileSub = _firestoreService.watchUserProfile().listen(
       (profile) {
@@ -31,6 +36,11 @@ class HomeCubit extends Cubit<HomeState> {
   final FirestoreService _firestoreService;
   StreamSubscription<List<WaterRecordModel>>? _recordsSub;
   StreamSubscription<UserModel?>? _profileSub;
+  Timer? _dayRolloverTimer;
+
+  /// When true, [selectedDate] should track the calendar "today" across midnight.
+  /// Set false when the user opens a past day (arrows or picker); set true when they land on today.
+  bool _anchoredToLiveToday = true;
 
   static DateTime _calendarDay(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -51,6 +61,8 @@ class HomeCubit extends Cubit<HomeState> {
     final next = _calendarDay(day);
     if (next.isAfter(_todayCalendar)) return;
     if (next == state.selectedDate) return;
+
+    _anchoredToLiveToday = next == _todayCalendar;
 
     emit(
       state.copyWith(
@@ -86,6 +98,15 @@ class HomeCubit extends Cubit<HomeState> {
     await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
   }
 
+  /// Advances to the current calendar day when the user follows "today" and the date rolled over
+  /// (e.g. app stayed open or cubit outlived midnight). Safe from a timer or app lifecycle.
+  void syncAnchoredTodayIfNeeded() {
+    if (!_anchoredToLiveToday) return;
+    final today = _todayCalendar;
+    if (state.selectedDate == today) return;
+    selectCalendarDay(today);
+  }
+
   void _listenDayRecords(DateTime day) {
     _recordsSub?.cancel();
     _recordsSub = _firestoreService.watchDayRecords(day).listen(
@@ -109,6 +130,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   @override
   Future<void> close() async {
+    _dayRolloverTimer?.cancel();
     await _recordsSub?.cancel();
     await _profileSub?.cancel();
     return super.close();
