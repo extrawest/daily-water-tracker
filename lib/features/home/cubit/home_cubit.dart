@@ -98,6 +98,30 @@ class HomeCubit extends Cubit<HomeState> {
     await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
   }
 
+  /// Updates one existing intake for the currently selected calendar day.
+  Future<void> updateWaterRecord({
+    required String recordKey,
+    required int volumeMl,
+    required DrinkType drinkType,
+    required DateTime timestamp,
+  }) async {
+    await _firestoreService.updateDayWaterEntry(
+      calendarDay: state.selectedDate,
+      recordKey: recordKey,
+      volumeMl: volumeMl,
+      drinkType: drinkType,
+      timestamp: timestamp,
+    );
+  }
+
+  /// Deletes one intake row for the currently selected calendar day.
+  Future<void> deleteWaterRecord(String recordKey) async {
+    await _firestoreService.deleteDayWaterEntry(
+      calendarDay: state.selectedDate,
+      recordKey: recordKey,
+    );
+  }
+
   /// Advances to the current calendar day when the user follows "today" and the date rolled over
   /// (e.g. app stayed open or cubit outlived midnight). Safe from a timer or app lifecycle.
   void syncAnchoredTodayIfNeeded() {
