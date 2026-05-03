@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
@@ -113,40 +114,12 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
   }
 
   Future<void> _confirmDelete() async {
-    final ok = await showDialog<bool>(
+    final ok = await showAppConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          'Delete entry?',
-          style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                color: WaterProgressIndicator.valueGraphite,
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-        content: Text(
-          'This drink will be removed from your log for this day.',
-          style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                color: WaterProgressIndicator.labelMuted,
-                height: 1.4,
-              ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'Delete',
-              style: TextStyle(
-                color: Theme.of(ctx).colorScheme.error,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+      title: 'Delete entry?',
+      message:
+          'This drink will be removed from your log for this day. This cannot be undone.',
+      icon: Icons.delete_outline_rounded,
     );
     if (ok != true || !mounted) return;
 
