@@ -6,6 +6,7 @@ import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_card.dart';
@@ -257,30 +258,14 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   static Future<void> _confirmDeleteAccount(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Delete account?'),
-          content: const Text(
-            'This action cannot be undone.\n\nFor now this is a placeholder and will be implemented later.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-                foregroundColor: Theme.of(context).colorScheme.onError,
-              ),
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
+      title: 'Delete account?',
+      message:
+          'This will permanently remove your data from this device flow when implemented. '
+          'For now this is a placeholder — nothing is deleted yet.',
+      confirmText: 'Delete account',
+      icon: Icons.person_off_outlined,
     );
 
     if (confirmed == true && context.mounted) {
