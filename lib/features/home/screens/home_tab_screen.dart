@@ -7,13 +7,9 @@ import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_empty.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_flip.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:intl/intl.dart';
-
-/// One shared line box for label + date-bar chevron (adjust height for optical fit).
-const double _kTodayDrinksLinkRowHeight = 22;
-const double _kTodayDrinksLabelDy = -2.2;
 
 class HomeTabScreen extends StatelessWidget {
   const HomeTabScreen({super.key});
@@ -28,9 +24,10 @@ class HomeTabScreen extends StatelessWidget {
     final bottomGap = reservedBottom * 0.20;
     const topBarHeight = HomeDateBar.preferredHeight;
 
-    return Scaffold(
-      backgroundColor: appBackground,
-      body: SafeArea(
+    return _HomeAnchoredTodayLifecycle(
+      child: Scaffold(
+        backgroundColor: appBackground,
+        body: SafeArea(
         bottom: false,
         child: Center(
           child: ConstrainedBox(
@@ -105,93 +102,7 @@ class HomeTabScreen extends StatelessWidget {
                                 );
                               }
 
-                              return LayoutBuilder(
-                                builder: (context, constraints) {
-                                  return SizedBox(
-                                    height: constraints.maxHeight,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 18,
-                                        vertical: 18,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          Expanded(
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                8,
-                                                8,
-                                                8,
-                                                16,
-                                              ),
-                                              child: WaterProgressIndicator(
-                                                currentAmount: state.totalEffectiveMl,
-                                                goalAmount: state.dailyLimitMl,
-                                              ),
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 10,
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                SizedBox(
-                                                  height:
-                                                      _kTodayDrinksLinkRowHeight,
-                                                  child: Align(
-                                                    child: Transform.translate(
-                                                      offset: const Offset(
-                                                        0,
-                                                        _kTodayDrinksLabelDy,
-                                                      ),
-                                                      child: Text(
-                                                        "Today's drinks",
-                                                        textHeightBehavior:
-                                                            const TextHeightBehavior(
-                                                          applyHeightToFirstAscent:
-                                                              false,
-                                                          applyHeightToLastDescent:
-                                                              false,
-                                                        ),
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .titleMedium
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kHomeDateBarInteractiveAccent,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w700,
-                                                              height: 1.0,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                const SizedBox(
-                                                  height:
-                                                      _kTodayDrinksLinkRowHeight,
-                                                  child: Align(
-                                                    child:
-                                                        HomeDateBarChevronRight(),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
+                              return HomeWaterCardFlip(state: state);
                             },
                           ),
                         ),
@@ -205,8 +116,46 @@ class HomeTabScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
+}
+
+/// When the calendar day changes while the user is following "today", [HomeCubit] must refresh
+/// (often missed until interaction because [Timer] may pause in background).
+class _HomeAnchoredTodayLifecycle extends StatefulWidget {
+  const _HomeAnchoredTodayLifecycle({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HomeAnchoredTodayLifecycle> createState() =>
+      _HomeAnchoredTodayLifecycleState();
+}
+
+class _HomeAnchoredTodayLifecycleState extends State<_HomeAnchoredTodayLifecycle>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<HomeCubit>().syncAnchoredTodayIfNeeded();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _TopDateBar extends StatelessWidget {
