@@ -2,34 +2,109 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 
-/// Minimal functional sheet: drink type, preset volumes, manual ml — persists structured day entries.
+const int _kVolumeStep = 50;
+const int _kVolumeMin = 1;
+const int _kVolumeMax = 20000;
+
+const List<int> _kPresetVolumes = <int>[200, 500, 1000];
+
+/// Opens the premium “add drink” sheet (same shell pattern as [showEditWaterRecordSheet]).
+Future<void> showAddWaterBottomSheet(BuildContext context) {
+  final homeCubit = context.read<HomeCubit>();
+  return showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    builder: (ctx) {
+      final maxH = MediaQuery.sizeOf(ctx).height * 0.92;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(ctx).pop(),
+            child: const SizedBox.expand(),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxH),
+              child: BlocProvider.value(
+                value: homeCubit,
+                child: const AddWaterBottomSheet(),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 class AddWaterBottomSheet extends StatefulWidget {
   const AddWaterBottomSheet({super.key});
-
-  static const List<int> _quickVolumes = <int>[200, 300, 500, 1000];
 
   @override
   State<AddWaterBottomSheet> createState() => _AddWaterBottomSheetState();
 }
 
 class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
-  final TextEditingController _volumeController = TextEditingController(text: '200');
+  final TextEditingController _manualMlController = TextEditingController(text: '200');
+  final FocusNode _manualFocus = FocusNode();
 
   DrinkType _drinkType = DrinkType.water;
-  bool _isSaving = false;
+  int _volume = 200;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _manualFocus.addListener(_onManualFocusChange);
+  }
+
+  void _onManualFocusChange() {
+    if (!_manualFocus.hasFocus) _syncManualFieldFromVolume();
+  }
 
   @override
   void dispose() {
-    _volumeController.dispose();
+    _manualFocus.removeListener(_onManualFocusChange);
+    _manualFocus.dispose();
+    _manualMlController.dispose();
     super.dispose();
   }
 
-  /// UX-friendly coefficient string (e.g. `0.8`, `1.0`, `1.35`).
+  void _setVolume(int ml) {
+    final v = ml.clamp(_kVolumeMin, _kVolumeMax);
+    setState(() {
+      _volume = v;
+      _manualMlController.text = '$v';
+      _manualMlController.selection =
+          TextSelection.collapsed(offset: _manualMlController.text.length);
+    });
+  }
+
+  void _nudgeVolume(int delta) {
+    _setVolume(_volume + delta);
+  }
+
+  void _syncManualFieldFromVolume() {
+    final parsed = int.tryParse(_manualMlController.text.trim());
+    if (parsed == null) {
+      _manualMlController.text = '$_volume';
+      return;
+    }
+    _setVolume(parsed);
+  }
+
   static String _formatCoefficient(double c) {
     final rounded = (c * 100).round() / 100;
     final s = rounded.toStringAsFixed(2);
@@ -38,116 +113,15 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     return s;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const AppBottomSheetTitle('Add drink'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-            child: Text(
-              'Type (coef ${_drinkType.defaultCoefficient})',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final t in DrinkType.values)
-                  ChoiceChip(
-                    label: Text(t.displayLabel),
-                    selected: _drinkType == t,
-                    onSelected: _isSaving
-                        ? null
-                        : (selected) {
-                            if (selected) setState(() => _drinkType = t);
-                          },
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
-            child: Text(
-              'Amount (ml)',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final v in AddWaterBottomSheet._quickVolumes)
-                  ChoiceChip(
-                    label: Text('$v ml'),
-                    selected: _volumeController.text == '$v',
-                    onSelected: _isSaving
-                        ? null
-                        : (_) => setState(() => _volumeController.text = '$v'),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-            child: TextField(
-              controller: _volumeController,
-              enabled: !_isSaving,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Custom amount (ml)',
-                hintText: 'e.g. 125',
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-          ),
-          const AppBottomSheetDivider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _isSaving ? null : () => _onAddPressed(context),
-                child: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Add'),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  int? _parseVolumeMl() {
-    final raw = _volumeController.text.trim();
-    if (raw.isEmpty) return null;
-    return int.tryParse(raw);
-  }
-
-  Future<void> _onAddPressed(BuildContext context) async {
-    final ml = _parseVolumeMl();
-    if (ml == null || ml <= 0) {
+  Future<void> _onAdd(BuildContext context) async {
+    _syncManualFieldFromVolume();
+    final ml = _volume;
+    if (ml <= 0) {
       AppSnackBar.showError(context, 'Enter a valid amount in milliliters.');
       return;
     }
-    if (ml > 20000) {
-      AppSnackBar.showError(context, 'Amount too large (max 20000 ml).');
+    if (ml > _kVolumeMax) {
+      AppSnackBar.showError(context, 'Amount too large (max $_kVolumeMax ml).');
       return;
     }
 
@@ -156,7 +130,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     final coeff = drinkType.defaultCoefficient;
     final effectiveRounded = (ml * coeff).round();
 
-    setState(() => _isSaving = true);
+    setState(() => _busy = true);
     try {
       await context.read<HomeCubit>().addWaterRecord(
             volumeMl: ml,
@@ -171,7 +145,6 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
       final message =
           '$ml ml × $coeffLabel coeff = $effectiveRounded ml added to your goal.';
 
-      // Sheet [context] is invalid after [pop]; [AppSnackBar] resolves Overlay via Navigator.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!navigator.context.mounted) return;
         AppSnackBar.showSuccess(
@@ -196,7 +169,251 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
         AppSnackBar.showError(context, 'Unable to add record. Try again.');
       }
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const graphite = WaterProgressIndicator.valueGraphite;
+    const muted = WaterProgressIndicator.labelMuted;
+    final theme = Theme.of(context).textTheme;
+    final coeffLabel = _formatCoefficient(_drinkType.defaultCoefficient);
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      child: Material(
+        color: Colors.white,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const WaterSheetHandle(),
+            AbsorbPointer(
+              absorbing: _busy,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  18,
+                  0,
+                  18,
+                  22 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                physics: const BouncingScrollPhysics(),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Add drink',
+                      textAlign: TextAlign.center,
+                      style: theme.titleLarge?.copyWith(
+                        color: graphite,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+                      decoration: BoxDecoration(
+                        color: kWaterSheetCardBg,
+                        borderRadius: BorderRadius.circular(kWaterSheetCardRadius),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              for (var i = 0; i < DrinkType.values.length; i++) ...[
+                                if (i != 0) const SizedBox(width: 8),
+                                Expanded(
+                                  child: WaterDrinkChoiceChip(
+                                    type: DrinkType.values[i],
+                                    selected: DrinkType.values[i] == _drinkType,
+                                    onTap: () =>
+                                        setState(() => _drinkType = DrinkType.values[i]),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Hydration coefficient ×$coeffLabel',
+                            textAlign: TextAlign.center,
+                            style: theme.labelSmall?.copyWith(
+                              color: muted,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: kWaterSheetCardBg,
+                        borderRadius: BorderRadius.circular(kWaterSheetCardRadius),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            height: 3,
+                            color: waterSheetHydrationLineColor(_drinkType),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    WaterSpringStepButton(
+                                      icon: Icons.remove_rounded,
+                                      enabled: _volume > _kVolumeMin && !_busy,
+                                      onTap: () => _nudgeVolume(-_kVolumeStep),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '$_volume',
+                                          style: const TextStyle(
+                                            fontSize: 52,
+                                            height: 1.0,
+                                            fontWeight: FontWeight.w200,
+                                            letterSpacing: -1.2,
+                                            color: graphite,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'ml',
+                                          style: theme.titleSmall?.copyWith(
+                                            color: muted,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.6,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(width: 16),
+                                    WaterSpringStepButton(
+                                      icon: Icons.add_rounded,
+                                      enabled: _volume < _kVolumeMax && !_busy,
+                                      onTap: () => _nudgeVolume(_kVolumeStep),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Quick presets',
+                                  style: theme.labelMedium?.copyWith(
+                                    color: muted,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    for (final v in _kPresetVolumes)
+                                      WaterCapsuleButton(
+                                        label: '$v ml',
+                                        selected: _volume == v,
+                                        enabled: !_busy,
+                                        onTap: () => _setVolume(v),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 18),
+                                Text(
+                                  'Manual entry',
+                                  textAlign: TextAlign.center,
+                                  style: theme.labelMedium?.copyWith(
+                                    color: muted,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                const SizedBox(height: 10),
+                                TextField(
+                                  controller: _manualMlController,
+                                  focusNode: _manualFocus,
+                                  enabled: !_busy,
+                                  keyboardType: TextInputType.number,
+                                  textAlign: TextAlign.center,
+                                  style: theme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: graphite,
+                                    letterSpacing: -0.2,
+                                  ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(5),
+                                  ],
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    hintText: 'e.g. 175',
+                                    hintStyle: theme.bodyMedium?.copyWith(color: muted),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 14,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide(
+                                        color: muted.withValues(alpha: 0.25),
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide(
+                                        color: muted.withValues(alpha: 0.22),
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: const BorderSide(
+                                        color: WaterProgressIndicator.gradientTailSoft,
+                                        width: 1.6,
+                                      ),
+                                    ),
+                                  ),
+                                  onEditingComplete: () {
+                                    _syncManualFieldFromVolume();
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    WaterGradientCtaButton(
+                      enabled: true,
+                      busy: _busy,
+                      onTap: () => _onAdd(context),
+                      label: 'Add',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

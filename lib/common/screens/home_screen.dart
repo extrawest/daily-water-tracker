@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/account/screens/account_screen.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/screens/home_tab_screen.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/add_water_bottom_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/add_water_bottom_sheet.dart'
+    show showAddWaterBottomSheet;
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
@@ -27,8 +27,6 @@ class HomeScreen extends StatelessWidget {
       ],
       child: BlocBuilder<MainNavCubit, MainNavState>(
         builder: (context, state) {
-          final homeCubit = context.read<HomeCubit>();
-
           return Scaffold(
             body: SafeArea(
               bottom: false,
@@ -56,13 +54,7 @@ class HomeScreen extends StatelessWidget {
                           return;
                         }
 
-                        showAppBottomSheet<void>(
-                          context: context,
-                          child: BlocProvider.value(
-                            value: homeCubit,
-                            child: const AddWaterBottomSheet(),
-                          ),
-                        );
+                        showAddWaterBottomSheet(context);
                       },
                       onLongPressAdd: () => context.read<MainNavCubit>().showAddComingSoon(context),
                     ),
