@@ -8,11 +8,15 @@ import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 /// Legacy (dev-only) shape `{ "<timestamp>": <int ml> }` is still parsed as plain water.
 class WaterRecordModel {
   const WaterRecordModel({
+    required this.recordKey,
     required this.timestamp,
     required this.volumeMl,
     required this.drinkType,
     required this.coefficient,
   });
+
+  /// Firestore map key under `users/.../days/{yyyy-MM-dd}` for this entry.
+  final String recordKey;
 
   /// Event time (includes hours/minutes; date inferred from parent day doc).
   final DateTime timestamp;
@@ -37,13 +41,15 @@ class WaterRecordModel {
     };
   }
 
-  /// Builds a new record using enum defaults for coefficient (normal add flow).
+  /// Builds a new record using enum defaults for coefficient (normal add / edit flow).
   factory WaterRecordModel.fromInput({
+    required String recordKey,
     required DateTime timestamp,
     required int volumeMl,
     required DrinkType drinkType,
   }) {
     return WaterRecordModel(
+      recordKey: recordKey,
       timestamp: timestamp,
       volumeMl: volumeMl,
       drinkType: drinkType,
@@ -63,6 +69,7 @@ class WaterRecordModel {
 
     if (value is int) {
       return WaterRecordModel(
+        recordKey: key,
         timestamp: timestamp,
         volumeMl: value,
         drinkType: DrinkType.water,
@@ -90,6 +97,7 @@ class WaterRecordModel {
     }
 
     return WaterRecordModel(
+      recordKey: key,
       timestamp: timestamp,
       volumeMl: volume,
       drinkType: drinkType,

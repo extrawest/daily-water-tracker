@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/edit_water_record_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_info_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
@@ -146,6 +147,7 @@ class HomeTodayDrinksPanel extends StatelessWidget {
                 timeLabel: timeFormat.format(r.timestamp),
                 coeffLabel: formatCoefficientUi(r.coefficient),
                 mutedColor: _muted.withValues(alpha: 0.95),
+                onOpenEdit: () => showEditWaterRecordSheet(context, record: r),
               );
             },
           ),
@@ -161,12 +163,14 @@ class _DrinkRow extends StatelessWidget {
     required this.timeLabel,
     required this.coeffLabel,
     required this.mutedColor,
+    required this.onOpenEdit,
   });
 
   final WaterRecordModel record;
   final String timeLabel;
   final String coeffLabel;
   final Color mutedColor;
+  final VoidCallback onOpenEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +198,7 @@ class _DrinkRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () {},
+        onTap: onOpenEdit,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Row(

@@ -139,6 +139,7 @@ class FirestoreService {
     final timeKey = now.millisecondsSinceEpoch.toString();
 
     final entry = WaterRecordModel.fromInput(
+      recordKey: timeKey,
       timestamp: now,
       volumeMl: volumeMl,
       drinkType: drinkType,
@@ -148,6 +149,51 @@ class FirestoreService {
       <String, dynamic>{timeKey: entry.toFirestoreEntryMap()},
       SetOptions(merge: true),
     );
+  }
+
+  /// Overwrites one intake field on the day doc (same [recordKey]; snapshot coefficient follows [drinkType]).
+  Future<void> updateDayWaterEntry({
+    required DateTime calendarDay,
+    required String recordKey,
+    required int volumeMl,
+    required DrinkType drinkType,
+    required DateTime timestamp,
+  }) async {
+    if (volumeMl <= 0) {
+      throw ArgumentError.value(volumeMl, 'volumeMl', 'Value must be > 0');
+    }
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      throw StateError('User must be authenticated.');
+    }
+
+    final day = DateTime(calendarDay.year, calendarDay.month, calendarDay.day);
+    final dayDocId = _dayDocId(day);
+    final entry = WaterRecordModel.fromInput(
+      recordKey: recordKey,
+      timestamp: timestamp,
+      volumeMl: volumeMl,
+      drinkType: drinkType,
+    );
+
+    await days.doc(dayDocId).set(
+      <String, dynamic>{recordKey: entry.toFirestoreEntryMap()},
+      SetOptions(merge: true),
+    );
+  }
+
+  /// Removes a single intake key from the day document.
+  Future<void> deleteDayWaterEntry({
+    required DateTime calendarDay,
+    required String recordKey,
+  }) async {
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      throw StateError('User must be authenticated.');
+    }
+    final day = DateTime(calendarDay.year, calendarDay.month, calendarDay.day);
+    final dayDocId = _dayDocId(day);
+    await days.doc(dayDocId).update(<String, dynamic>{recordKey: FieldValue.delete()});
   }
 
   /// Real-time updates for a single calendar day (local date parts of [day]).
