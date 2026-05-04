@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
@@ -8,11 +11,14 @@ class FirestoreService {
   FirestoreService({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
+    required AnalyticsService analytics,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+        _auth = auth ?? FirebaseAuth.instance,
+        _analytics = analytics;
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
+  final AnalyticsService _analytics;
 
   CollectionReference<Map<String, dynamic>> get _usersCollection => _firestore.collection('users');
 
@@ -118,6 +124,17 @@ class FirestoreService {
 
     if (payload.isEmpty) return;
     await doc.set(payload, SetOptions(merge: true));
+
+    final trimmedName = (userName ?? '').trim();
+    if (trimmedName.isNotEmpty) {
+      unawaited(_analytics.logNameUpdated());
+    }
+    if (photoId != null ||
+        photoUrl != null ||
+        clearPhotoId ||
+        clearPhotoUrl) {
+      unawaited(_analytics.logPhotoUpdated());
+    }
   }
 
   /// Persists one intake under the day doc as `<msKey>: { amount, type, coefficient }`.

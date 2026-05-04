@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
+import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
@@ -31,10 +32,12 @@ const String appUpdateRequiredRoute = '/app-update-required-route';
 
 final goRouter = GoRouter(
   initialLocation: splashRoute,
+  observers: <NavigatorObserver>[AnalyticsService.navigatorObserver],
   errorBuilder: (context, state) => ErrorScreen(state.error),
   routes: [
     GoRoute(
       path: homeRoute,
+      name: 'Home',
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const HomeScreen(),
@@ -42,17 +45,20 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: splashRoute,
+      name: 'Splash',
       // Use the default MaterialPage route so Hero transitions work correctly
       // when navigating from Splash -> Login.
       builder: (context, state) => const SplashScreen(),
     ),
     GoRoute(
       path: loginRoute,
+      name: 'Login',
       // Keep this as a default MaterialPage to preserve Hero flight animations.
       builder: (context, state) => const LoginScreen(),
     ),
     GoRoute(
       path: signUpRoute,
+      name: 'SignUp',
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const SignUpScreen(),
@@ -62,6 +68,7 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: pagesRoute,
+      name: 'Pages',
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const PagesListScreen(),
@@ -69,6 +76,7 @@ final goRouter = GoRouter(
       routes: <RouteBase>[
         GoRoute(
           path: pagesDynamicRoute,
+          name: 'PageDetail',
           // builder: (BuildContext context, GoRouterState state) {
           //   return const PageWidget();
           // },
@@ -81,6 +89,7 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: openSourceLicensesPageRoute,
+      name: 'OpenSourceLicenses',
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const OpenSourceLicensesScreen(),
@@ -88,6 +97,7 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: appUpdateRequiredRoute,
+      name: 'AppUpdateRequired',
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const AppUpdateRequiredScreen(),
