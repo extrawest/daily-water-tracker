@@ -36,7 +36,10 @@ class InjectorModule {
     locator.registerLazySingleton<AuthService>(
       () => AuthService(googleServerClientId: credentials.googleServerClientId),
     );
-    locator.registerLazySingleton<FirestoreService>(FirestoreService.new);
+    locator.registerLazySingleton<AnalyticsService>(AnalyticsService.new);
+    locator.registerLazySingleton<FirestoreService>(
+      () => FirestoreService(analytics: locator<AnalyticsService>()),
+    );
 
     locator.registerFactory<ApiClient>(
       () => ApiClientImpl(

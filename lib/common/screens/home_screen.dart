@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
+import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/features/account/screens/account_screen.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
@@ -22,6 +23,7 @@ class HomeScreen extends StatelessWidget {
         BlocProvider(
           create: (_) => HomeCubit(
             firestoreService: InjectorModule.locator<FirestoreService>(),
+            analytics: InjectorModule.locator<AnalyticsService>(),
           ),
         ),
       ],

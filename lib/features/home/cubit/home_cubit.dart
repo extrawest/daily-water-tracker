@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 import '../../../firebase/models/drink_type.dart';
@@ -12,7 +13,9 @@ import 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit({
     required FirestoreService firestoreService,
+    required AnalyticsService analytics,
   })  : _firestoreService = firestoreService,
+        _analytics = analytics,
         super(HomeState.initial()) {
     _anchoredToLiveToday = true;
     _listenDayRecords(state.selectedDate);
@@ -34,6 +37,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   final FirestoreService _firestoreService;
+  final AnalyticsService _analytics;
   StreamSubscription<List<WaterRecordModel>>? _recordsSub;
   StreamSubscription<UserModel?>? _profileSub;
   Timer? _dayRolloverTimer;
@@ -96,6 +100,12 @@ class HomeCubit extends Cubit<HomeState> {
     required DrinkType drinkType,
   }) async {
     await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
+    unawaited(
+      _analytics.logDrinkWater(
+        volumeMl: volumeMl,
+        drinkTypeWire: drinkType.wireName,
+      ),
+    );
   }
 
   /// Updates one existing intake for the currently selected calendar day.
@@ -112,6 +122,12 @@ class HomeCubit extends Cubit<HomeState> {
       drinkType: drinkType,
       timestamp: timestamp,
     );
+    unawaited(
+      _analytics.logWaterRecordUpdated(
+        volumeMl: volumeMl,
+        drinkTypeWire: drinkType.wireName,
+      ),
+    );
   }
 
   /// Deletes one intake row for the currently selected calendar day.
@@ -120,6 +136,7 @@ class HomeCubit extends Cubit<HomeState> {
       calendarDay: state.selectedDate,
       recordKey: recordKey,
     );
+    unawaited(_analytics.logWaterRecordDeleted());
   }
 
   /// Advances to the current calendar day when the user follows "today" and the date rolled over
