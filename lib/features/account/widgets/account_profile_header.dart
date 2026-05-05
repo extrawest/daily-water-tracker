@@ -9,6 +9,7 @@ class AccountProfileHeader extends StatelessWidget {
     required this.email,
     required this.photoUrl,
     required this.isPhotoLoading,
+    required this.isEditable,
     required this.onChooseFromGallery,
     required this.onTakePhoto,
     required this.onRemovePhoto,
@@ -18,6 +19,7 @@ class AccountProfileHeader extends StatelessWidget {
   final String email;
   final String? photoUrl;
   final bool isPhotoLoading;
+  final bool isEditable;
 
   final VoidCallback onChooseFromGallery;
   final VoidCallback onTakePhoto;
@@ -26,17 +28,16 @@ class AccountProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasPhoto = (photoUrl ?? '').trim().isNotEmpty;
+    final canInteract = isEditable && !isPhotoLoading;
 
     return _Card(
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () => _showAvatarActions(context, hasPhoto: hasPhoto),
-            child: _Avatar(
-              photoUrl: photoUrl,
-              isLoading: isPhotoLoading,
-              onEditTap: () => _showAvatarActions(context, hasPhoto: hasPhoto),
-            ),
+          _Avatar(
+            photoUrl: photoUrl,
+            isLoading: isPhotoLoading,
+            isEditable: isEditable,
+            onEditTap: canInteract ? () => _showAvatarActions(context, hasPhoto: hasPhoto) : null,
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -114,12 +115,14 @@ class _Avatar extends StatelessWidget {
   const _Avatar({
     required this.photoUrl,
     required this.isLoading,
+    required this.isEditable,
     required this.onEditTap,
   });
 
   final String? photoUrl;
   final bool isLoading;
-  final VoidCallback onEditTap;
+  final bool isEditable;
+  final VoidCallback? onEditTap;
 
   @override
   Widget build(BuildContext context) {
@@ -131,57 +134,58 @@ class _Avatar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF68B5F4),
-                  Color(0xFF028FE8),
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 18,
-                  offset: const Offset(0, 10),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onEditTap,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF68B5F4),
+                      Color(0xFF028FE8),
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: ClipOval(
-                child: ColoredBox(
-                  color: Colors.white,
-                  child: Stack(
-                    children: [
-                      if (hasPhoto)
-                        Positioned.fill(
-                          child: Image.network(
-                            photoUrl!,
-                            fit: BoxFit.cover,
-                            filterQuality: FilterQuality.high,
-                            errorBuilder: (_, __, ___) => const _AvatarPlaceholder(),
-                          ),
-                        )
-                      else
-                        const Positioned.fill(child: _AvatarPlaceholder()),
-                      if (isLoading)
-                        Positioned.fill(
-                          child: ColoredBox(
-                            color: Colors.white.withValues(alpha: 0.72),
-                            child: const Center(
-                              child: SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2.4),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: ClipOval(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: Stack(
+                        children: [
+                          if (hasPhoto)
+                            Positioned.fill(
+                              child: Image.network(
+                                photoUrl!,
+                                fit: BoxFit.cover,
+                                filterQuality: FilterQuality.high,
+                                errorBuilder: (_, __, ___) => const _AvatarPlaceholder(),
+                              ),
+                            )
+                          else
+                            const Positioned.fill(child: _AvatarPlaceholder()),
+                          if (isLoading)
+                            Positioned.fill(
+                              child: ColoredBox(
+                                color: Colors.white.withValues(alpha: 0.60),
+                                child: const SizedBox.shrink(),
                               ),
                             ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -190,26 +194,28 @@ class _Avatar extends StatelessWidget {
           Positioned(
             right: -2,
             bottom: -2,
-            child: Material(
-              color: Colors.white,
-              shape: const CircleBorder(),
-              elevation: 0,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onEditTap,
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.08),
+            child: isEditable
+                ? Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(),
+                    elevation: 0,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onEditTap,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.black.withValues(alpha: 0.08),
+                          ),
+                        ),
+                        child: const Icon(Icons.photo_camera_outlined, size: 18, color: brandBlue),
+                      ),
                     ),
-                  ),
-                  child: const Icon(Icons.photo_camera_outlined, size: 18, color: brandBlue),
-                ),
-              ),
-            ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),

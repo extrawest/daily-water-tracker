@@ -7,24 +7,45 @@ import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_card.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_item.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_profile_header.dart';
+import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/account/cubit/account_state.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
-class AccountScreen extends StatefulWidget {
+class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
   @override
-  State<AccountScreen> createState() => _AccountScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => AccountCubit(
+        authService: InjectorModule.locator<AuthService>(),
+        firestoreService: InjectorModule.locator<FirestoreService>(),
+        storageService: InjectorModule.locator<StorageService>(),
+      ),
+      child: const _AccountScreenContent(),
+    );
+  }
 }
 
-class _AccountScreenState extends State<AccountScreen> {
+class _AccountScreenContent extends StatefulWidget {
+  const _AccountScreenContent();
+
+  @override
+  State<_AccountScreenContent> createState() => _AccountScreenContentState();
+}
+
+class _AccountScreenContentState extends State<_AccountScreenContent> {
   bool _notificationsEnabled = false;
 
   @override
@@ -32,83 +53,88 @@ class _AccountScreenState extends State<AccountScreen> {
     final scheme = Theme.of(context).colorScheme;
     final isDark = context.watch<ThemeBloc>().state.themeMode == ThemeMode.dark;
 
-    return Scaffold(
-      backgroundColor: appBackground,
-      body: SafeArea(
-        bottom: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 10, 20, 6),
-                  child: AppScreenTitle(title: 'Account', centered: true),
-                ),
-                Expanded(
-                  child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(
-                      20,
-                      0,
-                      20,
-                      AppBottomNavBar.reservedHeight(context),
-                    ),
-                    children: [
-                      StreamBuilder(
-                        stream: InjectorModule.locator<FirestoreService>().watchUserProfile(),
-                        builder: (context, snapshot) {
-                          final authService = InjectorModule.locator<AuthService>();
-                          final authUser = authService.currentUser;
-                          if (authUser == null) {
-                            return const SizedBox.shrink();
-                          }
-                          final profile = snapshot.data;
+    return BlocListener<AccountCubit, AccountState>(
+      listener: (context, state) {
+        if (state is AccountLoading) {
+          AppLoader.show(context, message: 'Updating profile photo…');
+          return;
+        }
 
-                          final email = (profile?.email ?? authUser.email ?? '').trim();
-                          final displayName = (profile?.userName ?? _displayNameFromUser(authUser)).trim();
-                          final avatarUrl = ((profile?.photoUrl ?? authUser.photoURL) ?? '').trim();
+        if (AppLoader.isShowing) AppLoader.hide();
 
-                          return AccountProfileHeader(
-                            displayName: displayName.isEmpty ? 'User' : displayName,
-                            email: email.isEmpty ? '-' : email,
-                            photoUrl: avatarUrl.isEmpty ? null : avatarUrl,
-                            isPhotoLoading: false,
-                            onChooseFromGallery: () {
-                              AppSnackBar.showInfo(
-                                context,
-                                title: 'Coming soon',
-                                message: 'Choose photo from gallery',
-                              );
-                            },
-                            onTakePhoto: () {
-                              AppSnackBar.showInfo(
-                                context,
-                                title: 'Coming soon',
-                                message: 'Take a photo',
-                              );
-                            },
-                            onRemovePhoto: ((profile?.photoId ?? '').trim().isEmpty &&
-                                    (profile?.photoUrl ?? '').trim().isEmpty &&
-                                    (authUser.photoURL ?? '').trim().isEmpty)
-                                ? null
-                                : () async {
-                                    await InjectorModule.locator<FirestoreService>().updateUserProfile(
-                                      clearPhotoId: true,
-                                      clearPhotoUrl: true,
-                                    );
-                                    if (context.mounted) {
-                                      AppSnackBar.showInfo(
-                                        context,
-                                        title: 'Profile updated',
-                                        message: 'Photo removed',
-                                      );
-                                    }
-                                  },
-                          );
-                        },
+        if (state is AccountSuccess) {
+          AppSnackBar.showInfo(context, title: 'Success', message: state.message);
+        } else if (state is AccountError) {
+          AppSnackBar.showError(context, state.error);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: appBackground,
+        body: SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 10, 20, 6),
+                    child: AppScreenTitle(title: 'Account', centered: true),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        0,
+                        20,
+                        AppBottomNavBar.reservedHeight(context),
                       ),
+                      children: [
+                        StreamBuilder(
+                          stream: InjectorModule.locator<FirestoreService>().watchUserProfile(),
+                          builder: (context, snapshot) {
+                            final authService = InjectorModule.locator<AuthService>();
+                            final authUser = authService.currentUser;
+                            if (authUser == null) {
+                              return const SizedBox.shrink();
+                            }
+                            final profile = snapshot.data;
+
+                            final email = (profile?.email ?? authUser.email ?? '').trim();
+                            final displayName = (profile?.userName ?? _displayNameFromUser(authUser)).trim();
+                            final avatarUrl = ((profile?.photoUrl ?? authUser.photoURL) ?? '').trim();
+                            final hasAnyPhoto = avatarUrl.isNotEmpty;
+                            final hasCustomPhoto = (profile?.photoId ?? '').trim().isNotEmpty;
+                            final isEditable = !hasAnyPhoto || hasCustomPhoto;
+
+                            return BlocBuilder<AccountCubit, AccountState>(
+                              builder: (context, state) {
+                                final isPhotoLoading = state is AccountLoading;
+                                
+                                return AccountProfileHeader(
+                                  displayName: displayName.isEmpty ? 'User' : displayName,
+                                  email: email.isEmpty ? '-' : email,
+                                  photoUrl: avatarUrl.isEmpty ? null : avatarUrl,
+                                  isPhotoLoading: isPhotoLoading,
+                                  isEditable: isEditable,
+                                  onChooseFromGallery: () {
+                                    context.read<AccountCubit>().pickAndUploadPhoto(source: ImageSource.gallery);
+                                  },
+                                  onTakePhoto: () {
+                                    context.read<AccountCubit>().pickAndUploadPhoto(source: ImageSource.camera);
+                                  },
+                                  onRemovePhoto: hasCustomPhoto
+                                      ? () {
+                                          context.read<AccountCubit>().removePhoto();
+                                        }
+                                      : null,
+                                );
+                              }
+                            );
+                          },
+                        ),
                       const SizedBox(height: 16),
                       AccountMenuCard(
                         children: [
@@ -226,6 +252,7 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
         ),
       ),
+    )
     );
   }
 

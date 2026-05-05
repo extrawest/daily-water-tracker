@@ -53,13 +53,20 @@ class FirestoreService {
     final email = (user.email ?? '').trim();
     final displayName = (user.displayName ?? '').trim();
     final fallbackName = _shortNameFromEmail(email);
+    final authPhotoUrl = (user.photoURL ?? '').trim();
+
+    // Do not overwrite a custom uploaded photo.
+    // Custom photo is identified by `photo_id` (Storage object path) being present.
+    final snapshot = await doc.get();
+    final data = snapshot.data();
+    final hasCustomPhoto = (data?['photo_id'] as String?)?.trim().isNotEmpty == true;
 
     await doc.set(
       <String, dynamic>{
         'email': email,
         'user_name': displayName.isNotEmpty ? displayName : fallbackName,
         'last_login': FieldValue.serverTimestamp(),
-        if ((user.photoURL ?? '').trim().isNotEmpty) 'photo_url': user.photoURL!.trim(),
+        if (!hasCustomPhoto && authPhotoUrl.isNotEmpty) 'photo_url': authPhotoUrl,
       },
       SetOptions(merge: true),
     );
