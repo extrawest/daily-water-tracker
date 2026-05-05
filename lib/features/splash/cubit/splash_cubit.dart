@@ -1,5 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 import 'splash_state.dart';
@@ -26,7 +27,8 @@ class SplashCubit extends Cubit<SplashState> {
       // TODO: implement in sub-task #10 (Firebase Cloud Messaging / notifications permission).
 
       // 3) User validation checks (Firebase Auth)
-      final currentUser = FirebaseAuth.instance.currentUser;
+      final authService = InjectorModule.locator<AuthService>();
+      final currentUser = authService.currentUser;
 
       if (currentUser != null) {
         // Materialize `users/{uid}` fields when only sub-collections existed (Firestore “virtual” parent).

@@ -1,6 +1,8 @@
 import 'dart:developer' as developer;
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/widgets.dart';
 
 /// Central place for Firebase Analytics: custom events + [navigatorObserver] for screen views.
@@ -8,14 +10,30 @@ import 'package:flutter/widgets.dart';
 /// Events are best-effort (failures are swallowed) so analytics never breaks user flows.
 /// DebugView: enable platform debug mode, then Firebase Console → Analytics → DebugView.
 class AnalyticsService {
-  AnalyticsService({FirebaseAnalytics? analytics})
-      : _analytics = analytics ?? FirebaseAnalytics.instance;
-
   final FirebaseAnalytics _analytics;
+  final FirebaseCrashlytics _crashlytics;
 
-  /// Single observer for [GoRouter] / [Navigator] — do not register twice.
-  static final FirebaseAnalyticsObserver navigatorObserver =
-      FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance);
+  AnalyticsService({
+    required FirebaseAnalytics analytics,
+    required FirebaseCrashlytics crashlytics,
+  })  : _analytics = analytics,
+        _crashlytics = crashlytics;
+
+  void setAnalyticAndCrashlyticsUser({required User? user}) {
+    if (user == null) {
+      _crashlytics.setUserIdentifier(''); 
+      return;
+    }
+    _crashlytics.setUserIdentifier(user.uid);
+    
+    _crashlytics.setCustomKey('email', user.email ?? '');
+    _crashlytics.setCustomKey('display_name', user.displayName ?? '');
+  }
+
+  /// Observers for [GoRouter] / [Navigator] — safely returned
+  static List<NavigatorObserver> navigatorObservers() {
+    return [FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance)];
+  }
 
   Future<void> _safe(String label, Future<void> Function() fn) async {
     try {

@@ -13,7 +13,6 @@ import 'package:flutter_bloc_project_starter/features/account/widgets/account_me
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_item.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_profile_header.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:go_router/go_router.dart';
@@ -60,7 +59,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       StreamBuilder(
                         stream: InjectorModule.locator<FirestoreService>().watchUserProfile(),
                         builder: (context, snapshot) {
-                          final authUser = FirebaseAuth.instance.currentUser;
+                          final authService = InjectorModule.locator<AuthService>();
+                          final authUser = authService.currentUser;
                           if (authUser == null) {
                             return const SizedBox.shrink();
                           }
@@ -136,7 +136,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             showChevron: false,
                             trailing: CupertinoSwitch(
                               value: _notificationsEnabled,
-                              activeColor: brandBlue,
+                              activeTrackColor: brandBlue,
                               onChanged: (v) => setState(() => _notificationsEnabled = v),
                             ),
                             onTap: () => setState(() => _notificationsEnabled = !_notificationsEnabled),
@@ -166,7 +166,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             showChevron: false,
                             trailing: CupertinoSwitch(
                               value: isDark,
-                              activeColor: brandBlue,
+                              activeTrackColor: brandBlue,
                               onChanged: (_) => context.read<ThemeBloc>().switchTheme(),
                             ),
                             onTap: () => context.read<ThemeBloc>().switchTheme(),

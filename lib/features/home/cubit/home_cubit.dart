@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 
 import '../../../firebase/models/drink_type.dart';
 import '../../../firebase/models/user_model.dart';
@@ -30,6 +31,7 @@ class HomeCubit extends Cubit<HomeState> {
         emit(state.copyWith(dailyLimitMl: profile.dailyWaterLimit, errorCode: state.errorCode));
       },
       onError: (Object error, StackTrace st) {
+        recordCrashlyticsError(error, st, st, reason: 'HomeCubit: watchUserProfile error');
         final code = (error is FirebaseException) ? error.code : 'unknown';
         emit(state.copyWith(isLoading: false, errorCode: code));
       },
@@ -99,13 +101,18 @@ class HomeCubit extends Cubit<HomeState> {
     required int volumeMl,
     required DrinkType drinkType,
   }) async {
-    await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
-    unawaited(
-      _analytics.logDrinkWater(
-        volumeMl: volumeMl,
-        drinkTypeWire: drinkType.wireName,
-      ),
-    );
+    try {
+      await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
+      unawaited(
+        _analytics.logDrinkWater(
+          volumeMl: volumeMl,
+          drinkTypeWire: drinkType.wireName,
+        ),
+      );
+    } catch (e, st) {
+      recordCrashlyticsError(e, st, st, reason: 'HomeCubit: addWaterRecord failed');
+      rethrow;
+    }
   }
 
   /// Updates one existing intake for the currently selected calendar day.
@@ -115,28 +122,38 @@ class HomeCubit extends Cubit<HomeState> {
     required DrinkType drinkType,
     required DateTime timestamp,
   }) async {
-    await _firestoreService.updateDayWaterEntry(
-      calendarDay: state.selectedDate,
-      recordKey: recordKey,
-      volumeMl: volumeMl,
-      drinkType: drinkType,
-      timestamp: timestamp,
-    );
-    unawaited(
-      _analytics.logWaterRecordUpdated(
+    try {
+      await _firestoreService.updateDayWaterEntry(
+        calendarDay: state.selectedDate,
+        recordKey: recordKey,
         volumeMl: volumeMl,
-        drinkTypeWire: drinkType.wireName,
-      ),
-    );
+        drinkType: drinkType,
+        timestamp: timestamp,
+      );
+      unawaited(
+        _analytics.logWaterRecordUpdated(
+          volumeMl: volumeMl,
+          drinkTypeWire: drinkType.wireName,
+        ),
+      );
+    } catch (e, st) {
+      recordCrashlyticsError(e, st, st, reason: 'HomeCubit: updateWaterRecord failed');
+      rethrow;
+    }
   }
 
   /// Deletes one intake row for the currently selected calendar day.
   Future<void> deleteWaterRecord(String recordKey) async {
-    await _firestoreService.deleteDayWaterEntry(
-      calendarDay: state.selectedDate,
-      recordKey: recordKey,
-    );
-    unawaited(_analytics.logWaterRecordDeleted());
+    try {
+      await _firestoreService.deleteDayWaterEntry(
+        calendarDay: state.selectedDate,
+        recordKey: recordKey,
+      );
+      unawaited(_analytics.logWaterRecordDeleted());
+    } catch (e, st) {
+      recordCrashlyticsError(e, st, st, reason: 'HomeCubit: deleteWaterRecord failed');
+      rethrow;
+    }
   }
 
   /// Advances to the current calendar day when the user follows "today" and the date rolled over
@@ -163,6 +180,7 @@ class HomeCubit extends Cubit<HomeState> {
         );
       },
       onError: (Object error, StackTrace st) {
+        recordCrashlyticsError(error, st, st, reason: 'HomeCubit: watchDayRecords error');
         final code = (error is FirebaseException) ? error.code : 'unknown';
         emit(state.copyWith(isLoading: false, errorCode: code));
       },

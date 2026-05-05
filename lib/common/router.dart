@@ -32,7 +32,7 @@ const String appUpdateRequiredRoute = '/app-update-required-route';
 
 final goRouter = GoRouter(
   initialLocation: splashRoute,
-  observers: <NavigatorObserver>[AnalyticsService.navigatorObserver],
+  observers: AnalyticsService.navigatorObservers(),
   errorBuilder: (context, state) => ErrorScreen(state.error),
   routes: [
     GoRoute(
