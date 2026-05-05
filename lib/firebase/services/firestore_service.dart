@@ -8,17 +8,17 @@ import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 
 class FirestoreService {
-  FirestoreService({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-    required AnalyticsService analytics,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance,
-        _analytics = analytics;
-
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
   final AnalyticsService _analytics;
+
+  FirestoreService({
+    required FirebaseFirestore firestore,
+    required FirebaseAuth auth,
+    required AnalyticsService analytics,
+  })  : _firestore = firestore,
+        _auth = auth,
+        _analytics = analytics;
 
   CollectionReference<Map<String, dynamic>> get _usersCollection => _firestore.collection('users');
 

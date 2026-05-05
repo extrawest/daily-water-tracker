@@ -15,8 +15,8 @@ class AuthService {
 
   AuthService({
     required this.googleServerClientId,
-    FirebaseAuth? auth,
-  }) : _auth = auth ?? FirebaseAuth.instance;
+    required FirebaseAuth auth,
+  }) : _auth = auth;
 
   User? get currentUser => _auth.currentUser;
 
@@ -127,6 +127,7 @@ class AuthService {
             rawNonce: rawNonce,
           )
         : FacebookAuthProvider.credential(tokenString);
+    
     return _auth.signInWithCredential(credential);
   }
 

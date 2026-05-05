@@ -1,7 +1,11 @@
 // ignore_for_file: avoid_classes_with_only_static_members
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/services/services.dart';
 import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/mixin/app_version_mixin.dart';
@@ -33,12 +37,27 @@ class InjectorModule {
 
     locator.registerSingleton<Dio>(dio);
     locator.registerSingleton<WebSocketClient>(webSocketClient);
+
     locator.registerLazySingleton<AuthService>(
-      () => AuthService(googleServerClientId: credentials.googleServerClientId),
+      () => AuthService(
+        googleServerClientId: credentials.googleServerClientId,
+        auth: FirebaseAuth.instance,
+      ),
     );
-    locator.registerLazySingleton<AnalyticsService>(AnalyticsService.new);
+
+    locator.registerLazySingleton<AnalyticsService>(
+      () => AnalyticsService(
+        analytics: FirebaseAnalytics.instance,
+        crashlytics: FirebaseCrashlytics.instance,
+      ),
+    );
+
     locator.registerLazySingleton<FirestoreService>(
-      () => FirestoreService(analytics: locator<AnalyticsService>()),
+      () => FirestoreService(
+        analytics: locator<AnalyticsService>(),
+        auth: FirebaseAuth.instance,
+        firestore: FirebaseFirestore.instance,
+      ),
     );
 
     locator.registerFactory<ApiClient>(
