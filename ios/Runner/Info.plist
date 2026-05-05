@@ -107,5 +107,9 @@
 		</array>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Allow access to your photo library to update your profile picture.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Allow access to your camera to take a new profile picture.</string>
 	</dict>
 </plist>
