@@ -12,16 +12,26 @@ class DebugCubit extends Cubit<DebugState> {
 
   Future<void> load() async {
     emit(state.copyWith(loadingToken: true));
-    await _messaging.requestPermission();
-    await _messaging.startTokenSync();
-    final token = await _messaging.getToken();
-    emit(
-      state.copyWith(
-        token: token,
-        loadingToken: false,
-        reminderSubscribed: _messaging.isReminderTopicSubscribed,
-      ),
-    );
+    try {
+      // On iOS simulator / missing APNs capability, getToken may be null.
+      // Also avoid leaving UI in an infinite loading state.
+      await _messaging.requestPermission().timeout(const Duration(seconds: 6));
+      await _messaging.startTokenSync();
+      final token = await _messaging.getToken().timeout(
+            const Duration(seconds: 6),
+            onTimeout: () => null,
+          );
+      emit(
+        state.copyWith(
+          token: token,
+          reminderSubscribed: _messaging.isReminderTopicSubscribed,
+        ),
+      );
+    } catch (_) {
+      emit(state.copyWith(token: null));
+    } finally {
+      emit(state.copyWith(loadingToken: false));
+    }
   }
 
   Future<void> subscribeReminder() async {

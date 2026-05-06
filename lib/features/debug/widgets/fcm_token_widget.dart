@@ -9,7 +9,7 @@ class FcmTokenWidget extends StatelessWidget {
   const FcmTokenWidget({super.key});
 
   String _maskToken(String token) {
-    if (token.isEmpty) return 'Not generated';
+    if (token.isEmpty) return 'No token generated';
     if (token.length <= 16) return token;
     return '${token.substring(0, 8)}...${token.substring(token.length - 8)}';
   }
