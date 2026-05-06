@@ -14,6 +14,7 @@ import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart'
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 import 'package:go_router/go_router.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -56,7 +57,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
           }
 
           if (state is SignUpSuccess) {
-            context.go(homeRoute);
+            final pending = InjectorModule.locator<MessagingService>().consumePendingRoute();
+            if ((pending ?? '').trim() == 'account') {
+              context.go(accountRoute);
+            } else {
+              context.go(homeRoute);
+            }
           } else if (state is SignUpFailure) {
             AppSnackBar.showError(context, state.message);
           }

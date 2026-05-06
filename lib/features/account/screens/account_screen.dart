@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
@@ -78,9 +79,27 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
               constraints: const BoxConstraints(maxWidth: 520),
               child: Column(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(20, 10, 20, 6),
-                    child: AppScreenTitle(title: 'Account', centered: true),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+                    child: SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const AppScreenTitle(title: 'Account', centered: true),
+                          Positioned(
+                            right: 0,
+                            child: flutterFlavor.isDev
+                                ? IconButton(
+                                    tooltip: 'Debug',
+                                    onPressed: () => context.push(debugRoute),
+                                    icon: const Icon(Icons.bug_report_outlined),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: ListView(

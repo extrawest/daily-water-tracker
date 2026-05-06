@@ -5,6 +5,8 @@ import 'package:flutter_bloc_project_starter/common/services/analytics_service.d
 import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
+import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen.dart';
+import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
@@ -21,9 +23,11 @@ import 'widgets/page_widget.dart';
 *
 * * * * * * * * * * * */
 const String homeRoute = '/';
+const String accountRoute = '/account';
 const String splashRoute = '/splash';
 const String loginRoute = '/login';
 const String signUpRoute = '/signup';
+const String debugRoute = '/debug';
 const String pagesRoute = '/pages';
 const String pagesDynamicRoute = ':id';
 const String firstPageRoute = '/pages/1';
@@ -41,6 +45,14 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const HomeScreen(),
+      ),
+    ),
+    GoRoute(
+      path: accountRoute,
+      name: 'AccountTab',
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const HomeScreen(initialTab: MainTab.account),
       ),
     ),
     GoRoute(
@@ -64,6 +76,14 @@ final goRouter = GoRouter(
         child: const SignUpScreen(),
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOutCubic,
+      ),
+    ),
+    GoRoute(
+      path: debugRoute,
+      name: 'Debug',
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const DebugScreen(),
       ),
     ),
     GoRoute(

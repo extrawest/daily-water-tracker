@@ -35,7 +35,15 @@ class _SplashScreenState extends State<SplashScreen> {
 
     FlutterNativeSplash.remove();
     if (!Platform.isIOS) {
-      if (mounted) navigate();
+      // Ensure the router has finished its first build before navigating.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Extra microtask deferral avoids go_router match assertions on cold start
+        // when an initial deep link is applied immediately.
+        Future<void>.microtask(() {
+          if (mounted) navigate();
+        });
+      });
       return;
     }
 
@@ -48,15 +56,36 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SplashCubit(
-        firestoreService: InjectorModule.locator<FirestoreService>(),
-      )..initializeApp(),
+      create: (context) {
+        final cubit = SplashCubit(
+          firestoreService: InjectorModule.locator<FirestoreService>(),
+        );
+        // On Android the splash init may complete "immediately" and emit a navigation state
+        // before BlocListener subscribes. Running it post-frame guarantees the listener catches it.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (cubit.isClosed) return;
+          cubit.initializeApp();
+        });
+        return cubit;
+      },
       child: BlocListener<SplashCubit, SplashState>(
         listener: (context, state) {
           if (state is SplashNavigateToLogin) {
-            _navigateAfterBackgroundFade(() => context.pushReplacement(loginRoute));
+            _navigateAfterBackgroundFade(() {
+              // On iOS keep stack-based navigation to preserve the Hero animation.
+              // On Android use `go()` to avoid go_router matching assertions on cold start.
+              if (Platform.isIOS) {
+                // Keep using context-based pushReplacement for Hero transition.
+                context.pushReplacement(loginRoute);
+              } else {
+                // Use global router to avoid context/location races on cold start.
+                goRouter.go(loginRoute);
+              }
+            });
+          } else if (state is SplashNavigateToAccount) {
+            _navigateAfterBackgroundFade(() => goRouter.go(accountRoute));
           } else if (state is SplashNavigateToHome) {
-            _navigateAfterBackgroundFade(() => context.go(homeRoute));
+            _navigateAfterBackgroundFade(() => goRouter.go(homeRoute));
           }
         },
         child: Scaffold(
@@ -80,6 +109,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   children: [
                     Align(
                       alignment: const Alignment(0, _wordmarkVerticalBias),
+                      // iOS: show native-like launch background + Hero wordmark transition.
+                      // Android: keep splash blank (native splash already shown) and navigate ASAP.
                       child: Platform.isIOS
                           ? const Hero(
                               tag: splashLoginHeroTag,
@@ -88,10 +119,7 @@ class _SplashScreenState extends State<SplashScreen> {
                                 fit: BoxFit.contain,
                               ),
                             )
-                          : const Image(
-                              image: AssetImage(splashWordmark),
-                              fit: BoxFit.contain,
-                            ),
+                          : const SizedBox.shrink(),
                     ),
                   ],
                 ),
