@@ -1,5 +1,4 @@
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 
 class HomeState {
   const HomeState({
@@ -10,7 +9,6 @@ class HomeState {
     required this.selectedDate,
     required this.totalRawMl,
     required this.totalEffectiveMl,
-    required this.progressIndicatorType,
   });
 
   final List<WaterRecordModel> records;
@@ -27,8 +25,6 @@ class HomeState {
   /// Σ(volume × coefficient), rounded — progress ring vs [dailyLimitMl].
   final int totalEffectiveMl;
 
-  final ProgressIndicatorType progressIndicatorType;
-
   HomeState copyWith({
     List<WaterRecordModel>? records,
     int? dailyLimitMl,
@@ -37,7 +33,6 @@ class HomeState {
     DateTime? selectedDate,
     int? totalRawMl,
     int? totalEffectiveMl,
-    ProgressIndicatorType? progressIndicatorType,
   }) {
     return HomeState(
       records: records ?? this.records,
@@ -47,8 +42,6 @@ class HomeState {
       selectedDate: selectedDate ?? this.selectedDate,
       totalRawMl: totalRawMl ?? this.totalRawMl,
       totalEffectiveMl: totalEffectiveMl ?? this.totalEffectiveMl,
-      progressIndicatorType:
-          progressIndicatorType ?? this.progressIndicatorType,
     );
   }
 
@@ -62,8 +55,6 @@ class HomeState {
       selectedDate: DateTime(now.year, now.month, now.day),
       totalRawMl: 0,
       totalEffectiveMl: 0,
-      progressIndicatorType:
-          RemoteConfigService.fallbackProgressIndicatorType,
     );
   }
 }
