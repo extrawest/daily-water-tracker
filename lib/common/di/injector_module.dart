@@ -7,6 +7,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_bloc_project_starter/common/services/services.dart';
 import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
@@ -80,6 +82,12 @@ class InjectorModule {
     locator.registerLazySingleton<StorageService>(
       () => StorageService(
         storage: FirebaseStorage.instance,
+      ),
+    );
+
+    locator.registerLazySingleton<RemoteConfigService>(
+      () => RemoteConfigService(
+        remoteConfig: FirebaseRemoteConfig.instance,
       ),
     );
 
