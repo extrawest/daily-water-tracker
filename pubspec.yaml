@@ -68,8 +68,10 @@ dependencies:
   stack_trace: ^1.12.1
   firebase_storage: ^13.3.0
   firebase_messaging: ^16.0.0
+  firebase_remote_config: ^6.4.0
   flutter_local_notifications: ^19.4.0
   image_picker: ^1.2.2
+  percent_indicator: ^4.2.5
 
 dev_dependencies:
   flutter_test:
