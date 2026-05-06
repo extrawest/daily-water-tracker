@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_today_drinks_panel.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/remote_config/cubit/remote_config_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/remote_config/models/issue_disclaimer.dart';
+import 'package:flutter_bloc_project_starter/features/remote_config/widgets/issue_disclaimer_widget.dart';
 
 /// Central white card: animated flip between progress ring and today's drinks list + bottom toggle.
 class HomeWaterCardFlip extends StatefulWidget {
@@ -73,11 +77,7 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
                             )
                           : KeyedSubtree(
                               key: const ValueKey<String>('progress_ring'),
-                              child: WaterProgressIndicator(
-                                currentAmount: state.totalEffectiveMl,
-                                goalAmount: state.dailyLimitMl,
-                                type: state.progressIndicatorType,
-                              ),
+                              child: _HomeProgressWithDisclaimer(state: state),
                             ),
                     ),
                   ),
@@ -133,6 +133,39 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
           ),
         );
       },
+    );
+  }
+}
+
+class _HomeProgressWithDisclaimer extends StatelessWidget {
+  const _HomeProgressWithDisclaimer({
+    required this.state,
+  });
+
+  final HomeState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final issue = context.select((RemoteConfigCubit cubit) =>
+        cubit.state.firstForScreen(IssueDisclaimerType.home));
+    final progressType = context.select(
+      (RemoteConfigCubit cubit) => cubit.state.progressIndicatorType,
+    );
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (issue != null) IssueDisclaimerWidget(disclaimer: issue),
+        Expanded(
+          child: Center(
+            child: WaterProgressIndicator(
+              currentAmount: state.totalEffectiveMl,
+              goalAmount: state.dailyLimitMl,
+              type: progressType,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

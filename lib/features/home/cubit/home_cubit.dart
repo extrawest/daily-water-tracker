@@ -4,7 +4,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 
 import '../../../firebase/models/drink_type.dart';
@@ -16,17 +15,11 @@ class HomeCubit extends Cubit<HomeState> {
   HomeCubit({
     required FirestoreService firestoreService,
     required AnalyticsService analytics,
-    required RemoteConfigService remoteConfig,
   })  : _firestoreService = firestoreService,
         _analytics = analytics,
-        _remoteConfig = remoteConfig,
         super(HomeState.initial()) {
     _anchoredToLiveToday = true;
     _listenDayRecords(state.selectedDate);
-    _remoteConfigSub = _remoteConfig.progressIndicatorTypeStream.listen(
-      (type) => emit(state.copyWith(progressIndicatorType: type)),
-    );
-    unawaited(_remoteConfig.refresh());
     _dayRolloverTimer = Timer.periodic(
       const Duration(minutes: 1),
       (_) => syncAnchoredTodayIfNeeded(),
@@ -47,10 +40,8 @@ class HomeCubit extends Cubit<HomeState> {
 
   final FirestoreService _firestoreService;
   final AnalyticsService _analytics;
-  final RemoteConfigService _remoteConfig;
   StreamSubscription<List<WaterRecordModel>>? _recordsSub;
   StreamSubscription<UserModel?>? _profileSub;
-  StreamSubscription<ProgressIndicatorType>? _remoteConfigSub;
   Timer? _dayRolloverTimer;
 
   /// When true, [selectedDate] should track the calendar "today" across midnight.
@@ -201,7 +192,6 @@ class HomeCubit extends Cubit<HomeState> {
     _dayRolloverTimer?.cancel();
     await _recordsSub?.cancel();
     await _profileSub?.cancel();
-    await _remoteConfigSub?.cancel();
     return super.close();
   }
 }
