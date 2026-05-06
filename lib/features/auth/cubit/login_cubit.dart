@@ -18,6 +18,7 @@ class LoginCubit extends Cubit<LoginState> {
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
+  static const Duration _postLoginSyncTimeout = Duration(seconds: 3);
 
   Future<void> signIn({
     required String email,
@@ -30,7 +31,7 @@ class LoginCubit extends Cubit<LoginState> {
         email: email,
         password: password,
       );
-      await _firestoreService.syncUserRootFromAuth();
+      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signIn: FirebaseAuthException');
@@ -45,7 +46,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithGoogle();
-      await _firestoreService.syncUserRootFromAuth();
+      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
@@ -79,7 +80,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithFacebook();
-      await _firestoreService.syncUserRootFromAuth();
+      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
@@ -113,7 +114,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithApple();
-      await _firestoreService.syncUserRootFromAuth();
+      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {

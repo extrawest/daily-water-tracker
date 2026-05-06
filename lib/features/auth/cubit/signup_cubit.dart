@@ -12,6 +12,7 @@ import 'signup_state.dart';
 class SignUpCubit extends Cubit<SignUpState> {
   final AuthService _authService;
   final FirestoreService _firestoreService;
+  static const Duration _postSignUpSyncTimeout = Duration(seconds: 3);
 
   SignUpCubit({
     required AuthService authService,
@@ -32,7 +33,7 @@ class SignUpCubit extends Cubit<SignUpState> {
         email: email,
         password: password,
       );
-      await _saveDefaultProfile();
+      await _saveDefaultProfile().timeout(_postSignUpSyncTimeout, onTimeout: () => null);
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e, st) {
       recordCrashlyticsError(e, st, st, reason: 'SignUpCubit.signUp: FirebaseAuthException');
@@ -47,7 +48,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(const SignUpLoading());
     try {
       await _authService.signInWithGoogle();
-      await _saveDefaultProfile();
+      await _saveDefaultProfile().timeout(_postSignUpSyncTimeout, onTimeout: () => null);
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
@@ -81,7 +82,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(const SignUpLoading());
     try {
       await _authService.signInWithFacebook();
-      await _saveDefaultProfile();
+      await _saveDefaultProfile().timeout(_postSignUpSyncTimeout, onTimeout: () => null);
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
@@ -115,7 +116,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(const SignUpLoading());
     try {
       await _authService.signInWithApple();
-      await _saveDefaultProfile();
+      await _saveDefaultProfile().timeout(_postSignUpSyncTimeout, onTimeout: () => null);
       emit(const SignUpSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {

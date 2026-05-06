@@ -13,7 +13,7 @@ class AppScreenTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 8),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Align(
         alignment: centered ? Alignment.center : Alignment.centerLeft,
         child: Text(

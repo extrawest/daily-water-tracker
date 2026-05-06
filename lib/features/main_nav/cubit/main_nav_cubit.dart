@@ -15,7 +15,7 @@ class MainNavState extends Equatable {
 }
 
 class MainNavCubit extends Cubit<MainNavState> {
-  MainNavCubit() : super(const MainNavState(tab: MainTab.home));
+  MainNavCubit({MainTab initialTab = MainTab.home}) : super(MainNavState(tab: initialTab));
 
   void select(MainTab tab) => emit(MainNavState(tab: tab));
 

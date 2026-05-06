@@ -13,13 +13,18 @@ import 'package:flutter_bloc_project_starter/features/statistics/screens/statist
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.initialTab = MainTab.home,
+  });
+
+  final MainTab initialTab;
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => MainNavCubit()),
+        BlocProvider(create: (_) => MainNavCubit(initialTab: initialTab)),
         BlocProvider(
           create: (_) => HomeCubit(
             firestoreService: InjectorModule.locator<FirestoreService>(),

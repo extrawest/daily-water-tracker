@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -11,6 +12,10 @@ import 'common/utils/crashlytics.dart';
 import 'common/widgets/global_bloc_provider.dart';
 import 'common/widgets/repository_holder.dart';
 import 'features/auth/listeners/analytics_listeners.dart';
+import 'features/notifications/listeners/messaging_listeners.dart';
+import 'firebase/messaging_background_handler.dart';
+import 'firebase/services/messaging_service.dart';
+import 'common/di/injector_module.dart';
 
 Future<void> main() async {
   await runZonedGuarded<Future<void>>(() async {
@@ -19,7 +24,14 @@ Future<void> main() async {
 
     await AppBootstrapper().bootstrap();
 
-    FlutterNativeSplash.remove();
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+    // Read the initial message BEFORE `runApp` so a pending route is available during Splash.
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      final route = MessagingService.routeFromMessage(initialMessage);
+      InjectorModule.locator<MessagingService>().setPendingRoute(route);
+    }
 
     FlutterError.onError = (details) {
       recordCrashlyticsError(
@@ -49,8 +61,10 @@ Future<void> main() async {
         fallbackLocale: LocalizationService.englishLocale,
         child: const RepositoriesHolder(
           child: GlobalBlocProvider(
-            child: AnalyticsListeners(
-              child: Application(),
+            child: MessagingListeners(
+              child: AnalyticsListeners(
+                child: Application(),
+              ),
             ),
           ),
         ),
