@@ -1,12 +1,18 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
 
-/// Pixel-aligned circular water progress: wide track “groove” + narrower gradient arc.
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
+import 'package:percent_indicator/percent_indicator.dart';
+
+/// Water progress indicator on Home screen.
+///
+/// Type is controlled by Firebase Remote Config (`progress_indicator_type`).
 class WaterProgressIndicator extends StatefulWidget {
   const WaterProgressIndicator({
     super.key,
     required this.currentAmount,
     required this.goalAmount,
+    required this.type,
     this.trackStrokeWidth = 58,
     this.progressStrokeWidth = 35,
     this.animationDuration = const Duration(milliseconds: 1150),
@@ -14,6 +20,7 @@ class WaterProgressIndicator extends StatefulWidget {
 
   final int currentAmount;
   final int goalAmount;
+  final ProgressIndicatorType type;
 
   final double trackStrokeWidth;
   final double progressStrokeWidth;
@@ -33,6 +40,155 @@ class WaterProgressIndicator extends StatefulWidget {
 }
 
 class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
+  int _animationGeneration = 0;
+
+  double _progressRatio() {
+    if (widget.goalAmount <= 0) return 0;
+    return (widget.currentAmount / widget.goalAmount).clamp(0.0, 2.0);
+  }
+
+  @override
+  void didUpdateWidget(WaterProgressIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.currentAmount == oldWidget.currentAmount &&
+        widget.goalAmount == oldWidget.goalAmount &&
+        widget.type == oldWidget.type) {
+      return;
+    }
+    _animationGeneration++;
+  }
+
+  Widget _centerContent() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'done',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.2,
+              fontWeight: FontWeight.w900,
+              color: WaterProgressIndicator.labelMuted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${widget.currentAmount}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 50,
+              height: 1.02,
+              fontWeight: FontWeight.w100,
+              letterSpacing: -0.5,
+              color: WaterProgressIndicator.valueGraphite,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'of ${widget.goalAmount} ml',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              height: 1.25,
+              fontWeight: FontWeight.w900,
+              color: WaterProgressIndicator.labelMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = _progressRatio();
+    final percent = ratio.clamp(0.0, 1.0);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = math.min(constraints.maxWidth, constraints.maxHeight);
+
+        switch (widget.type) {
+          case ProgressIndicatorType.circular:
+            // Preserve the original 1:1 custom look.
+            return _LegacyCircularWaterRing(
+              key: ValueKey<String>('legacy_circular_${_animationGeneration}'),
+              side: side,
+              currentAmount: widget.currentAmount,
+              goalAmount: widget.goalAmount,
+              trackStrokeWidth: widget.trackStrokeWidth,
+              progressStrokeWidth: widget.progressStrokeWidth,
+              animationDuration: widget.animationDuration,
+              center: _centerContent(),
+            );
+          case ProgressIndicatorType.linear:
+            const horizontalPadding = 6.0;
+            final availableWidth =
+                math.max(0.0, constraints.maxWidth - horizontalPadding * 2);
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _centerContent(),
+                  const SizedBox(height: 18),
+                  LinearPercentIndicator(
+                    key: ValueKey<String>('linear_${_animationGeneration}'),
+                    width: availableWidth,
+                    lineHeight: 18,
+                    percent: percent,
+                    animation: true,
+                    animationDuration: widget.animationDuration.inMilliseconds,
+                    backgroundColor: WaterProgressIndicator.trackColor,
+                    linearGradient: const LinearGradient(
+                      colors: [
+                        WaterProgressIndicator.gradientTailSoft,
+                        WaterProgressIndicator.gradientMid,
+                        WaterProgressIndicator.gradientHeadDeep,
+                      ],
+                      stops: [0.0, 0.5, 1.0],
+                    ),
+                    barRadius: const Radius.circular(12),
+                  ),
+                ],
+              ),
+            );
+        }
+      },
+    );
+  }
+}
+
+/// Original custom circular ring (kept to match previous visuals 1:1).
+class _LegacyCircularWaterRing extends StatefulWidget {
+  const _LegacyCircularWaterRing({
+    super.key,
+    required this.side,
+    required this.currentAmount,
+    required this.goalAmount,
+    required this.trackStrokeWidth,
+    required this.progressStrokeWidth,
+    required this.animationDuration,
+    required this.center,
+  });
+
+  final double side;
+  final int currentAmount;
+  final int goalAmount;
+  final double trackStrokeWidth;
+  final double progressStrokeWidth;
+  final Duration animationDuration;
+  final Widget center;
+
+  @override
+  State<_LegacyCircularWaterRing> createState() => _LegacyCircularWaterRingState();
+}
+
+class _LegacyCircularWaterRingState extends State<_LegacyCircularWaterRing> {
   double _tweenBegin = 0;
   double _tweenEnd = 0;
   int _animationGeneration = 0;
@@ -50,10 +206,12 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
   }
 
   @override
-  void didUpdateWidget(WaterProgressIndicator oldWidget) {
+  void didUpdateWidget(covariant _LegacyCircularWaterRing oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.currentAmount == oldWidget.currentAmount &&
-        widget.goalAmount == oldWidget.goalAmount) {
+        widget.goalAmount == oldWidget.goalAmount &&
+        widget.trackStrokeWidth == oldWidget.trackStrokeWidth &&
+        widget.progressStrokeWidth == oldWidget.progressStrokeWidth) {
       return;
     }
     _tweenBegin = _tweenEnd;
@@ -63,85 +221,36 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
 
   @override
   Widget build(BuildContext context) {
-    final maxStroke = math.max(
-      widget.trackStrokeWidth,
-      widget.progressStrokeWidth,
-    );
+    final maxStroke = math.max(widget.trackStrokeWidth, widget.progressStrokeWidth);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final side = math.min(constraints.maxWidth, constraints.maxHeight);
-        return SizedBox(
-          width: side,
-          height: side,
-          child: TweenAnimationBuilder<double>(
-            key: ValueKey<int>(_animationGeneration),
-            duration: widget.animationDuration,
-            curve: Curves.easeInOutCubic,
-            tween: Tween<double>(begin: _tweenBegin, end: _tweenEnd),
-            builder: (context, animatedProgress, child) {
-              return Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  CustomPaint(
-                    size: Size(side, side),
-                    painter: _GrooveWaterRingPainter(
-                      progress: animatedProgress,
-                      trackStrokeWidth: widget.trackStrokeWidth,
-                      progressStrokeWidth: widget.progressStrokeWidth,
-                      layoutMargin: maxStroke / 2,
-                    ),
-                  ),
-                  child!,
-                ],
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'done',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.2,
-                      fontWeight: FontWeight.w900,
-                      color: WaterProgressIndicator.labelMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${widget.currentAmount}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 50,
-                      height: 1.02,
-                      fontWeight: FontWeight.w100,
-                      letterSpacing: -0.5,
-                      color: WaterProgressIndicator.valueGraphite,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'of ${widget.goalAmount} ml',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.25,
-                      fontWeight: FontWeight.w900,
-                      color: WaterProgressIndicator.labelMuted,
-                    ),
-                  ),
-                ],
+    return SizedBox(
+      width: widget.side,
+      height: widget.side,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey<int>(_animationGeneration),
+        duration: widget.animationDuration,
+        curve: Curves.easeInOutCubic,
+        tween: Tween<double>(begin: _tweenBegin, end: _tweenEnd),
+        builder: (context, animatedProgress, child) {
+          return Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              CustomPaint(
+                size: Size(widget.side, widget.side),
+                painter: _GrooveWaterRingPainter(
+                  progress: animatedProgress,
+                  trackStrokeWidth: widget.trackStrokeWidth,
+                  progressStrokeWidth: widget.progressStrokeWidth,
+                  layoutMargin: maxStroke / 2,
+                ),
               ),
-            ),
-          ),
-        );
-      },
+              child!,
+            ],
+          );
+        },
+        child: widget.center,
+      ),
     );
   }
 }

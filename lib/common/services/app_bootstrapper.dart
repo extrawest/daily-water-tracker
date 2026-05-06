@@ -7,6 +7,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 
 import '../di/injector_module.dart';
 import '../utils/utils.dart';
+import '../../firebase/services/remote_config_service.dart';
 import 'localization_service.dart';
 import 'logger.dart';
 import 'theme_box.dart';
@@ -33,6 +34,8 @@ class AppBootstrapper {
     }
 
     await InjectorModule.inject();
+
+    await InjectorModule.locator<RemoteConfigService>().initialize();
 
     await LocalizationService().initialize();
     await ThemeBox().initialize();

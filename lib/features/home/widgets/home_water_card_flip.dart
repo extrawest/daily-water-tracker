@@ -76,6 +76,7 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
                               child: WaterProgressIndicator(
                                 currentAmount: state.totalEffectiveMl,
                                 goalAmount: state.dailyLimitMl,
+                                type: state.progressIndicatorType,
                               ),
                             ),
                     ),
