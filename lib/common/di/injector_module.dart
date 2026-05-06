@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_bloc_project_starter/common/services/services.dart';
 import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_bloc_project_starter/features/app_update/mixin/app_versi
 import 'package:flutter_bloc_project_starter/features/web_socket/services/web_socket_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
@@ -60,6 +63,18 @@ class InjectorModule {
         auth: FirebaseAuth.instance,
         firestore: FirebaseFirestore.instance,
       ),
+    );
+
+    locator.registerLazySingleton<MessagingService>(
+      () => MessagingService(
+        authService: locator<AuthService>(),
+        firestoreService: locator<FirestoreService>(),
+        messaging: FirebaseMessaging.instance,
+      ),
+    );
+
+    locator.registerLazySingleton<LocalNotificationsService>(
+      () => LocalNotificationsService(),
     );
 
     locator.registerLazySingleton<StorageService>(
