@@ -17,6 +17,7 @@ workflows:
         script: |
           flutter --version
           java -version
+          cd android
           ./gradlew -v
       - name: Decode Android Firebase config (PROD)
         script: |
