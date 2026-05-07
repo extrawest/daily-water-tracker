@@ -107,6 +107,9 @@
 		</array>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		<!-- Disable Flutter built-in deeplinking; we handle links via app_links. -->
+		<key>FlutterDeepLinkingEnabled</key>
+		<false/>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Allow access to your photo library to update your profile picture.</string>
 		<key>NSCameraUsageDescription</key>
