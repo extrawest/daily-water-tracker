@@ -1,0 +1,45 @@
+workflows:
+  android-release:
+    name: Android Prod Release
+    instance_type: mac_mini_m1
+    environment:
+      groups:
+        - production # Название твоей группы в Codemagic (убедись, что она так называется)
+      flutter: stable
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: 'master'
+          include: true
+          source: true
+    scripts:
+      - name: Decode Android Firebase config (PROD)
+        script: |
+          mkdir -p android/app/src/prod
+          echo $ANDROID_FIREBASE_SECRET_PROD | base64 --decode > android/app/src/prod/google-services.json
+      - name: Decode iOS Firebase config (PROD)
+        script: |
+          mkdir -p ios/config/prod
+          echo $IOS_FIREBASE_SECRET_PROD | base64 --decode > ios/config/prod/GoogleService-Info.plist
+      - name: Set up keystore
+        script: |
+          echo $CM_KEYSTORE | base64 --decode > /tmp/keystore.keystore
+      - name: Configure Keystore in key.properties
+        script: |
+          cat <<EOF > android/key.properties
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=/tmp/keystore.keystore
+          EOF
+      - name: Build Android Release (PROD Flavor)
+        script: |
+          flutter packages pub get
+          flutter build apk --release \
+            --flavor prod \
+            --build-name=1.0.0 \
+            --build-number=$BUILD_NUMBER
+    artifacts:
+      - build/app/outputs/flutter-apk/app-prod-release.apk
