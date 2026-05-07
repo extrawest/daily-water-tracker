@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/services/credentials_loader.dart';
 import 'package:flutter_bloc_project_starter/features/connectivity/cubit/connectivity_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/deep_links/cubit/deep_link_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/remote_config/cubit/remote_config_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/web_socket/cubit/web_socket_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -35,6 +37,12 @@ class GlobalBlocProvider extends StatelessWidget {
         BlocProvider(
           create: (context) => RemoteConfigCubit(
             remoteConfig: InjectorModule.locator<RemoteConfigService>(),
+          ),
+          lazy: false,
+        ),
+        BlocProvider(
+          create: (context) => DeepLinkCubit(
+            service: InjectorModule.locator<WaterDeepLinkService>(),
           ),
           lazy: false,
         ),

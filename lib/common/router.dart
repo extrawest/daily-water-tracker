@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'screens/screens.dart';
 import 'widgets/page_widget.dart';
 
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 /* * * * * * * * * * * *
 *
 * /home
@@ -28,6 +30,7 @@ const String splashRoute = '/splash';
 const String loginRoute = '/login';
 const String signUpRoute = '/signup';
 const String debugRoute = '/debug';
+const String shareRoute = '/share';
 const String pagesRoute = '/pages';
 const String pagesDynamicRoute = ':id';
 const String firstPageRoute = '/pages/1';
@@ -35,9 +38,23 @@ const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
 
 final goRouter = GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: splashRoute,
   observers: AnalyticsService.navigatorObservers(),
   errorBuilder: (context, state) => ErrorScreen(state.error),
+  redirect: (context, state) {
+    // Defensive: if a full https:// URL slips into the router (cold start),
+    // normalize it to a path-only location so routes can match.
+    final uri = state.uri;
+    if (uri.hasScheme && uri.scheme.startsWith('http')) {
+      final normalized = Uri(
+        path: uri.path.isEmpty ? '/' : uri.path,
+        queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+      );
+      return normalized.toString();
+    }
+    return null;
+  },
   routes: [
     GoRoute(
       path: homeRoute,
@@ -77,6 +94,13 @@ final goRouter = GoRouter(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOutCubic,
       ),
+    ),
+    GoRoute(
+      // Share deep link entrypoint: /share?ml=2500
+      // Actual behavior is handled by app_links + DeepLinkCubit.
+      path: shareRoute,
+      name: 'Share',
+      builder: (context, state) => const SplashScreen(),
     ),
     GoRoute(
       path: debugRoute,

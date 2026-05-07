@@ -8,8 +8,8 @@ class AppSnackBar {
   static AnimationController? _animationController;
   static Timer? _dismissTimer;
 
-  static void showError(BuildContext context, String message) {
-    _show(
+  static bool showError(BuildContext context, String message) {
+    return _show(
       context,
       dismissAfter: const Duration(seconds: 3),
       icon: Icons.error_outline,
@@ -21,8 +21,8 @@ class AppSnackBar {
     );
   }
 
-  static void showInfo(BuildContext context, {required String title, required String message}) {
-    _show(
+  static bool showInfo(BuildContext context, {required String title, required String message}) {
+    return _show(
       context,
       dismissAfter: const Duration(seconds: 3),
       icon: Icons.info_outline,
@@ -35,13 +35,13 @@ class AppSnackBar {
   }
 
   /// Success toast stays visible a bit longer so users can read the hydration math.
-  static void showSuccess(
+  static bool showSuccess(
     BuildContext context, {
     required String title,
     required String message,
     Duration dismissAfter = const Duration(seconds: 4),
   }) {
-    _show(
+    return _show(
       context,
       dismissAfter: dismissAfter,
       icon: Icons.check_circle_outline,
@@ -53,7 +53,7 @@ class AppSnackBar {
     );
   }
 
-  static void _show(
+  static bool _show(
     BuildContext context, {
     required Duration dismissAfter,
     required IconData icon,
@@ -83,7 +83,7 @@ class AppSnackBar {
         debugPrint('AppSnackBar: could not resolve OverlayState');
         return true;
       }());
-      return;
+      return false;
     }
 
     final NavigatorState? navForTicker = nav ??
@@ -95,7 +95,7 @@ class AppSnackBar {
         debugPrint('AppSnackBar: could not resolve NavigatorState');
         return true;
       }());
-      return;
+      return false;
     }
 
     final tickerContext = navForTicker.context;
@@ -198,6 +198,7 @@ class AppSnackBar {
     _dismissTimer = Timer(dismissAfter, () {
       if (_currentOverlay == overlayEntry) _removeCurrentOverlay();
     });
+    return true;
   }
 
   static void _removeCurrentOverlay({bool immediate = false}) {

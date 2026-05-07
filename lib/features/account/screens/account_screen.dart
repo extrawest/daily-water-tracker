@@ -20,8 +20,10 @@ import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
+import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -190,7 +192,7 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                           AccountMenuItem(
                             leadingAsset: icShareMyProgress,
                             title: 'Share today’s progress',
-                            onTap: () => _comingSoon(context, 'Share today’s progress'),
+                            onTap: () => _shareTodayProgress(context),
                           ),
                           _divider(context),
                           AccountMenuItem(
@@ -289,6 +291,44 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
 
   void _comingSoon(BuildContext context, String feature) {
     AppSnackBar.showInfo(context, title: 'Coming soon', message: feature);
+  }
+
+  static Future<void> _shareTodayProgress(BuildContext context) async {
+    final firestore = InjectorModule.locator<FirestoreService>();
+    final deepLinks = InjectorModule.locator<WaterDeepLinkService>();
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    try {
+      AppLoader.show(context, message: 'Preparing share link…');
+      final records = await firestore.watchDayRecords(today).first;
+      final totalMl = records.fold<int>(0, (sum, r) => sum + r.volumeMl);
+
+      if (!context.mounted) return;
+      AppLoader.hide();
+
+      if (totalMl <= 0) {
+        AppSnackBar.showInfo(
+          context,
+          title: 'Nothing to share',
+          message: 'No drinks logged for today yet.',
+        );
+        return;
+      }
+
+      final uri = deepLinks.buildShareProgressUri(ml: totalMl);
+      await SharePlus.instance.share(
+        ShareParams(
+          text: uri.toString(),
+        ),
+      );
+    } catch (e) {
+      if (AppLoader.isShowing) AppLoader.hide();
+      if (context.mounted) {
+        AppSnackBar.showError(context, 'Unable to share progress. Try again.');
+      }
+    }
   }
 
   static String _displayNameFromUser(User? user) {
