@@ -80,7 +80,7 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                     child: SizedBox(
                       height: 44,
                       child: Stack(

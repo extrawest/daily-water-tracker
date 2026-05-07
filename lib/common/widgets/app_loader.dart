@@ -61,10 +61,11 @@ class AppLoader {
                 child: child,
               ),
               child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                   child: ModalBarrier(
                     dismissible: false,
-                    color: scheme.shadow.withValues(alpha: 0.20),
+                    // Slight dim + mild blur to keep context readable.
+                    color: Colors.black.withValues(alpha: 0.38),
                   ),
                 ),
             ),
