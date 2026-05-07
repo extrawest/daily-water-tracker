@@ -6,7 +6,6 @@ import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/features/splash/cubit/splash_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/splash/cubit/splash_state.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
@@ -89,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen> {
           }
         },
         child: Scaffold(
-          backgroundColor: appBackground,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: Stack(
             fit: StackFit.expand,
             children: [
@@ -110,16 +109,14 @@ class _SplashScreenState extends State<SplashScreen> {
                     Align(
                       alignment: const Alignment(0, _wordmarkVerticalBias),
                       // iOS: show native-like launch background + Hero wordmark transition.
-                      // Android: keep splash blank (native splash already shown) and navigate ASAP.
-                      child: Platform.isIOS
-                          ? const Hero(
-                              tag: splashLoginHeroTag,
-                              child: Image(
-                                image: AssetImage(splashWordmark),
-                                fit: BoxFit.contain,
-                              ),
-                            )
-                          : const SizedBox.shrink(),
+                      // Android: also render the wordmark to avoid a blank screen on deep-link cold start.
+                      child: Hero(
+                        tag: splashLoginHeroTag,
+                        child: const Image(
+                          image: AssetImage(splashWordmark),
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                     ),
                   ],
                 ),
