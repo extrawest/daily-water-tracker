@@ -1,1 +1,45 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"daily-water-tracker-prod","appId":"1:940055301437:android:2a4b7e88a79b2726140954","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"daily-water-tracker-prod","appId":"1:940055301437:ios:770f031869c93580140954","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase/dev/firebase_options.dart":{"projectId":"ew-shared-api-endpoints","configurations":{"android":"1:227741499871:android:e520c06797daffa8ae846a","ios":"1:227741499871:ios:f8a11d454646bc8aae846a"}},"lib/firebase_options.dart":{"projectId":"daily-water-tracker-prod","configurations":{"android":"1:940055301437:android:2a4b7e88a79b2726140954","ios":"1:940055301437:ios:770f031869c93580140954"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "daily-water-tracker-prod",
+          "appId": "1:940055301437:android:2a4b7e88a79b2726140954",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "daily-water-tracker-prod",
+          "appId": "1:940055301437:ios:770f031869c93580140954",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase/dev/firebase_options.dart": {
+          "projectId": "ew-shared-api-endpoints",
+          "configurations": {
+            "android": "1:227741499871:android:e520c06797daffa8ae846a",
+            "ios": "1:227741499871:ios:f8a11d454646bc8aae846a"
+          }
+        },
+        "lib/firebase_options.dart": {
+          "projectId": "daily-water-tracker-prod",
+          "configurations": {
+            "android": "1:940055301437:android:2a4b7e88a79b2726140954",
+            "ios": "1:940055301437:ios:770f031869c93580140954"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
