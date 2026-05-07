@@ -17,6 +17,7 @@ const List<int> _kPresetVolumes = <int>[200, 500, 1000];
 /// Opens the premium “add drink” sheet (same shell pattern as [showEditWaterRecordSheet]).
 Future<void> showAddWaterBottomSheet(BuildContext context) {
   final homeCubit = context.read<HomeCubit>();
+  homeCubit.deferProgressUpdates(true);
   return showModalBottomSheet<void>(
     context: context,
     useSafeArea: true,
@@ -46,7 +47,7 @@ Future<void> showAddWaterBottomSheet(BuildContext context) {
         ],
       );
     },
-  );
+  ).whenComplete(() => homeCubit.deferProgressUpdates(false));
 }
 
 class AddWaterBottomSheet extends StatefulWidget {

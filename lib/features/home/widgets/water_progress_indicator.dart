@@ -30,7 +30,7 @@ class WaterProgressIndicator extends StatefulWidget {
 
   static const Color gradientTailSoft = Color(0xFF6AB6FF);
   static const Color gradientMid = Color(0xFF2D86E1);
-  static const Color gradientHeadDeep = Color(0xFF107AF4);
+  static const Color gradientHeadDeep = Color(0xFF006FFF);
 
   static const Color labelMuted = Color(0xFF9EADBD);
   static const Color valueGraphite = Color(0xFF2C3E50);
@@ -40,22 +40,9 @@ class WaterProgressIndicator extends StatefulWidget {
 }
 
 class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
-  int _animationGeneration = 0;
-
   double _progressRatio() {
     if (widget.goalAmount <= 0) return 0;
     return (widget.currentAmount / widget.goalAmount).clamp(0.0, 2.0);
-  }
-
-  @override
-  void didUpdateWidget(WaterProgressIndicator oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.currentAmount == oldWidget.currentAmount &&
-        widget.goalAmount == oldWidget.goalAmount &&
-        widget.type == oldWidget.type) {
-      return;
-    }
-    _animationGeneration++;
   }
 
   Widget _centerContent() {
@@ -116,7 +103,6 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
           case ProgressIndicatorType.circular:
             // Preserve the original 1:1 custom look.
             return _LegacyCircularWaterRing(
-              key: ValueKey<String>('legacy_circular_${_animationGeneration}'),
               side: side,
               currentAmount: widget.currentAmount,
               goalAmount: widget.goalAmount,
@@ -137,12 +123,12 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
                   _centerContent(),
                   const SizedBox(height: 18),
                   LinearPercentIndicator(
-                    key: ValueKey<String>('linear_${_animationGeneration}'),
                     width: availableWidth,
                     lineHeight: 18,
                     percent: percent,
                     animation: true,
                     animationDuration: widget.animationDuration.inMilliseconds,
+                    animateFromLastPercent: true,
                     backgroundColor: WaterProgressIndicator.trackColor,
                     linearGradient: const LinearGradient(
                       colors: [
@@ -166,7 +152,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
 /// Original custom circular ring (kept to match previous visuals 1:1).
 class _LegacyCircularWaterRing extends StatefulWidget {
   const _LegacyCircularWaterRing({
-    super.key,
+    Key? key,
     required this.side,
     required this.currentAmount,
     required this.goalAmount,
@@ -174,7 +160,7 @@ class _LegacyCircularWaterRing extends StatefulWidget {
     required this.progressStrokeWidth,
     required this.animationDuration,
     required this.center,
-  });
+  }) : super(key: key);
 
   final double side;
   final int currentAmount;

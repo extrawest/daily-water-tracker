@@ -44,6 +44,9 @@ class HomeCubit extends Cubit<HomeState> {
   StreamSubscription<UserModel?>? _profileSub;
   Timer? _dayRolloverTimer;
 
+  bool _deferProgressUpdates = false;
+  List<WaterRecordModel>? _pendingRecords;
+
   /// When true, [selectedDate] should track the calendar "today" across midnight.
   /// Set false when the user opens a past day (arrows or picker); set true when they land on today.
   bool _anchoredToLiveToday = true;
@@ -170,14 +173,11 @@ class HomeCubit extends Cubit<HomeState> {
     _recordsSub = _firestoreService.watchDayRecords(day).listen(
       (records) {
         final totals = _totalsFromRecords(records);
-        emit(
-          state.copyWith(
-            records: records,
-            isLoading: false,
-            totalRawMl: totals.raw,
-            totalEffectiveMl: totals.effective,
-          ),
-        );
+        if (_deferProgressUpdates) {
+          _pendingRecords = records;
+          return;
+        }
+        _emitRecords(records: records, totals: totals);
       },
       onError: (Object error, StackTrace st) {
         recordCrashlyticsError(error, st, st, reason: 'HomeCubit: watchDayRecords error');
@@ -185,6 +185,34 @@ class HomeCubit extends Cubit<HomeState> {
         emit(state.copyWith(isLoading: false, errorCode: code));
       },
     );
+  }
+
+  void _emitRecords({
+    required List<WaterRecordModel> records,
+    required ({int raw, int effective}) totals,
+  }) {
+    emit(
+      state.copyWith(
+        records: records,
+        isLoading: false,
+        totalRawMl: totals.raw,
+        totalEffectiveMl: totals.effective,
+      ),
+    );
+  }
+
+  /// Prevents progress UI updates while a modal sheet is animating.
+  /// When switching from `true` → `false`, emits the latest pending snapshot (if any).
+  void deferProgressUpdates(bool defer) {
+    if (_deferProgressUpdates == defer) return;
+    _deferProgressUpdates = defer;
+
+    if (!defer && _pendingRecords != null) {
+      final records = _pendingRecords!;
+      _pendingRecords = null;
+      final totals = _totalsFromRecords(records);
+      _emitRecords(records: records, totals: totals);
+    }
   }
 
   @override
