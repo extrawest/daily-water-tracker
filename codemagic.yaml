@@ -17,8 +17,15 @@ workflows:
         script: |
           flutter --version
           java -version
-          cd android
-          ./gradlew -v
+          ls -la
+          ls -la android || true
+          if [ -f android/gradlew ]; then
+            chmod +x android/gradlew || true
+            cd android
+            ./gradlew -v
+          else
+            echo "android/gradlew not found, skipping Gradle version output"
+          fi
       - name: Decode Android Firebase config (PROD)
         script: |
           mkdir -p android/app/src/prod
