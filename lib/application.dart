@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/models/app_version_status.dart';
+import 'package:flutter_bloc_project_starter/features/deep_links/listeners/deep_link_listeners.dart';
 
 import 'common/router.dart';
 import 'features/theme/theme.dart';
@@ -41,6 +42,11 @@ class _ApplicationState extends State<Application> {
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
+        builder: (context, child) {
+          return DeepLinkListeners(
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       ),
     );
   }
