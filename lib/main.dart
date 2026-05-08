@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,11 @@ import 'firebase/services/messaging_service.dart';
 import 'common/di/injector_module.dart';
 
 Future<void> main() async {
+  // Beacon: proves Dart main started in release builds (shows in logcat).
+  // ignore: avoid_print
+  print('DART_MAIN_STARTED');
+  developer.log('DART_MAIN_STARTED', name: 'app');
+
   await runZonedGuarded<Future<void>>(() async {
     final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
     FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);

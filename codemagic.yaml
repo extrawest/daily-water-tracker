@@ -62,6 +62,8 @@ workflows:
           flutter packages pub get
           flutter build apk --release \
             --flavor prod \
+            --no-shrink \
+            --no-enable-impeller \
             --build-name=1.0.0 \
             --build-number=$BUILD_NUMBER
     artifacts:
