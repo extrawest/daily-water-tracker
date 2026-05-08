@@ -4,7 +4,7 @@ workflows:
     instance_type: mac_mini_m1
     environment:
       groups:
-        - production # Название твоей группы в Codemagic (убедись, что она так называется)
+        - production
       flutter: stable
     triggering:
       events:
