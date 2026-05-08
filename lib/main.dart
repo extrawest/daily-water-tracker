@@ -31,19 +31,37 @@ Future<void> main() async {
     // Failsafe: never keep native splash forever in release builds.
     // If something hangs during bootstrap on some devices/CI builds,
     // we'd rather show the app (even with an error screen) than a dead splash.
-    Timer(const Duration(seconds: 15), () {
+    Timer(const Duration(seconds: 8), () {
+      // ignore: avoid_print
+      print('!!! SPLASH_FAILSAFE_REMOVE !!!');
       FlutterNativeSplash.remove();
     });
 
+    // ignore: avoid_print
+    print('!!! MAIN: calling AppBootstrapper.bootstrap()');
     await AppBootstrapper().bootstrap();
+    // ignore: avoid_print
+    print('!!! MAIN: AppBootstrapper.bootstrap() done');
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
     // Read the initial message BEFORE `runApp` so a pending route is available during Splash.
-    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    if (initialMessage != null) {
-      final route = MessagingService.routeFromMessage(initialMessage);
-      InjectorModule.locator<MessagingService>().setPendingRoute(route);
+    try {
+      // ignore: avoid_print
+      print('!!! MAIN: FirebaseMessaging.getInitialMessage()...');
+      final initialMessage = await FirebaseMessaging.instance
+          .getInitialMessage()
+          .timeout(const Duration(seconds: 3), onTimeout: () => null);
+      // ignore: avoid_print
+      print('!!! MAIN: FirebaseMessaging.getInitialMessage() done, hasMessage=${initialMessage != null}');
+
+      if (initialMessage != null) {
+        final route = MessagingService.routeFromMessage(initialMessage);
+        InjectorModule.locator<MessagingService>().setPendingRoute(route);
+      }
+    } catch (e) {
+      // ignore: avoid_print
+      print('!!! MAIN: FirebaseMessaging.getInitialMessage() failed: $e');
     }
 
     FlutterError.onError = (details) {
@@ -83,6 +101,11 @@ Future<void> main() async {
         ),
       ),
     );
+
+    // Remove native splash as soon as the first Flutter frame is scheduled.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FlutterNativeSplash.remove();
+    });
   }, (e, st) {
     basicRecordCrashlyticsError(e, st, reason: 'runZonedGuarded');
   });
