@@ -2,7 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../../firebase/dev/firebase_options.dart' as generated_options;
+import '../../firebase/dev/firebase_options.dart' as dev_options;
+import '../../firebase/prod/firebase_options.dart' as prod_options;
 
 const _flavorKey = 'FLAVOR';
 
@@ -32,9 +33,11 @@ enum AppFlavor {
   }
 
   FirebaseOptions get getFirebaseOptions {
-    // For now we reuse the single Firebase project configured via FlutterFire CLI.
-    // If you later decide to have separate Firebase projects per flavor,
-    // wire dev/prod options here.
-    return generated_options.DefaultFirebaseOptions.currentPlatform;
+    switch (this) {
+      case AppFlavor.dev:
+        return dev_options.DefaultFirebaseOptions.currentPlatform;
+      case AppFlavor.prod:
+        return prod_options.DefaultFirebaseOptions.currentPlatform;
+    }
   }
 }

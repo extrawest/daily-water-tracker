@@ -17,13 +17,11 @@ class AppBootstrapper {
   Future<void> bootstrap() async {
     flutterFlavor = await AppFlavor.fromAppFlavor();
 
-    if (kIsWeb || defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS) {
-      await Firebase.initializeApp(
-        options: flutterFlavor.getFirebaseOptions,
-      );
-    } else {
-      await Firebase.initializeApp();
-    }
+    // Always initialize with explicit options to avoid relying on platform-specific
+    // config file discovery (e.g., google-services.json placement per flavor in CI).
+    await Firebase.initializeApp(
+      options: flutterFlavor.getFirebaseOptions,
+    );
 
     if (!kIsWeb) {
       await FirebaseAppCheck.instance.activate(
