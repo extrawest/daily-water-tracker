@@ -22,6 +22,13 @@ Future<void> main() async {
     final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
     FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
+    // Failsafe: never keep native splash forever in release builds.
+    // If something hangs during bootstrap on some devices/CI builds,
+    // we'd rather show the app (even with an error screen) than a dead splash.
+    Timer(const Duration(seconds: 15), () {
+      FlutterNativeSplash.remove();
+    });
+
     await AppBootstrapper().bootstrap();
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
