@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer' as developer;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -19,49 +18,19 @@ import 'firebase/services/messaging_service.dart';
 import 'common/di/injector_module.dart';
 
 Future<void> main() async {
-  // Beacon: proves Dart main started in release builds (shows in logcat).
-  // ignore: avoid_print
-  print('DART_MAIN_STARTED');
-  developer.log('DART_MAIN_STARTED', name: 'app');
-
   await runZonedGuarded<Future<void>>(() async {
     final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
     FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-    // Failsafe: never keep native splash forever in release builds.
-    // If something hangs during bootstrap on some devices/CI builds,
-    // we'd rather show the app (even with an error screen) than a dead splash.
-    Timer(const Duration(seconds: 8), () {
-      // ignore: avoid_print
-      print('!!! SPLASH_FAILSAFE_REMOVE !!!');
-      FlutterNativeSplash.remove();
-    });
-
-    // ignore: avoid_print
-    print('!!! MAIN: calling AppBootstrapper.bootstrap()');
     await AppBootstrapper().bootstrap();
-    // ignore: avoid_print
-    print('!!! MAIN: AppBootstrapper.bootstrap() done');
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
     // Read the initial message BEFORE `runApp` so a pending route is available during Splash.
-    try {
-      // ignore: avoid_print
-      print('!!! MAIN: FirebaseMessaging.getInitialMessage()...');
-      final initialMessage = await FirebaseMessaging.instance
-          .getInitialMessage()
-          .timeout(const Duration(seconds: 3), onTimeout: () => null);
-      // ignore: avoid_print
-      print('!!! MAIN: FirebaseMessaging.getInitialMessage() done, hasMessage=${initialMessage != null}');
-
-      if (initialMessage != null) {
-        final route = MessagingService.routeFromMessage(initialMessage);
-        InjectorModule.locator<MessagingService>().setPendingRoute(route);
-      }
-    } catch (e) {
-      // ignore: avoid_print
-      print('!!! MAIN: FirebaseMessaging.getInitialMessage() failed: $e');
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      final route = MessagingService.routeFromMessage(initialMessage);
+      InjectorModule.locator<MessagingService>().setPendingRoute(route);
     }
 
     FlutterError.onError = (details) {
@@ -101,11 +70,6 @@ Future<void> main() async {
         ),
       ),
     );
-
-    // Remove native splash as soon as the first Flutter frame is scheduled.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FlutterNativeSplash.remove();
-    });
   }, (e, st) {
     basicRecordCrashlyticsError(e, st, reason: 'runZonedGuarded');
   });

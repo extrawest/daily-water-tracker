@@ -38,10 +38,6 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <!-- Disable Impeller on devices where it can hang in release builds -->
-            <meta-data
-                android:name="io.flutter.embedding.android.EnableImpeller"
-                android:value="false" />
             <!-- Disable Flutter built-in deeplinking so `app_links` can handle incoming URLs.
                  This prevents go_router from trying to treat full https:// URLs as locations. -->
             <meta-data

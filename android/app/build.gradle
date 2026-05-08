@@ -83,10 +83,6 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
-            // Disable shrinking/minification for stability on low-end devices and
-            // to avoid R8-related reflection issues with Firebase/Play services.
-            minifyEnabled false
-            shrinkResources false
         }
     }
 
