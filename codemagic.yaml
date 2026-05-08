@@ -30,6 +30,16 @@ workflows:
         script: |
           mkdir -p android/app/src/prod
           echo "$ANDROID_FIREBASE_SECRET_PROD" | base64 --decode > android/app/src/prod/google-services.json
+      - name: Decode app credentials config (PROD)
+        script: |
+          # Required for prod flavor: assets/config_production.json
+          # Add CREDENTIALS_PROD_BASE64 as a Secure env var in Codemagic (group: production).
+          if [ -z "${CREDENTIALS_PROD_BASE64:-}" ]; then
+            echo "CREDENTIALS_PROD_BASE64 is not set. Cannot create assets/config_production.json" >&2
+            exit 1
+          fi
+          mkdir -p assets
+          echo "$CREDENTIALS_PROD_BASE64" | base64 --decode > assets/config_production.json
       - name: Extract Firebase App ID (mobilesdk_app_id)
         script: |
           python3 - <<'PY'
