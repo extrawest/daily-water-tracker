@@ -114,7 +114,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         const SizedBox(height: 18),
                         AppGradientButton(
                           label: 'Save',
-                          enabled: !loaded.isSaving && loaded.hasDirtyGoal,
+                          enabled: !loaded.isSaving && loaded.hasUnsavedChanges,
                           busy: loaded.isSaving,
                           onTap: () => context.read<PreferencesCubit>().save(),
                         ),
