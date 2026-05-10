@@ -5,6 +5,7 @@ import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dart';
@@ -282,11 +283,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               brand: SocialBrand.google,
                               onPressed: () => context.read<SignUpCubit>().signInWithGoogle(),
                             ),
-                            const SizedBox(height: 10),
-                            SocialAuthButton(
-                              brand: SocialBrand.facebook,
-                              onPressed: () => context.read<SignUpCubit>().signInWithFacebook(),
-                            ),
+                            if (flutterFlavor.isDev) ...[
+                              const SizedBox(height: 10),
+                              SocialAuthButton(
+                                brand: SocialBrand.facebook,
+                                onPressed: () => context.read<SignUpCubit>().signInWithFacebook(),
+                              ),
+                            ],
                           ],
                         );
                       },
