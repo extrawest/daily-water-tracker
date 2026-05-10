@@ -117,7 +117,14 @@ class FirestoreService {
     bool clearPhotoId = false,
     bool clearPhotoUrl = false,
     bool clearFcmToken = false,
-    int? dailyWaterLimit,
+    int? dailyGoalMl,
+    List<int>? drinkPresets,
+    int? reminderIntervalHours,
+    bool clearReminderIntervalHours = false,
+    String? quietHoursStart,
+    String? quietHoursEnd,
+    bool clearQuietHoursStart = false,
+    bool clearQuietHoursEnd = false,
   }) async {
     final doc = _userDocOrNull;
     if (doc == null) return;
@@ -126,7 +133,26 @@ class FirestoreService {
 
     if (userName != null) payload['user_name'] = userName;
     if (email != null) payload['email'] = email;
-    if (dailyWaterLimit != null) payload['daily_water_limit'] = dailyWaterLimit;
+    if (dailyGoalMl != null) {
+      payload['daily_goal_ml'] = dailyGoalMl;
+      payload['daily_water_limit'] = dailyGoalMl;
+    }
+    if (drinkPresets != null) payload['drink_presets'] = drinkPresets;
+    if (reminderIntervalHours != null) {
+      payload['reminder_interval_hours'] = reminderIntervalHours;
+    } else if (clearReminderIntervalHours) {
+      payload['reminder_interval_hours'] = FieldValue.delete();
+    }
+    if (quietHoursStart != null) {
+      payload['quiet_hours_start'] = quietHoursStart;
+    } else if (clearQuietHoursStart) {
+      payload['quiet_hours_start'] = FieldValue.delete();
+    }
+    if (quietHoursEnd != null) {
+      payload['quiet_hours_end'] = quietHoursEnd;
+    } else if (clearQuietHoursEnd) {
+      payload['quiet_hours_end'] = FieldValue.delete();
+    }
     if (firstName != null) payload['first_name'] = firstName;
     if (lastName != null) payload['last_name'] = lastName;
     if (clearWeightKg) {

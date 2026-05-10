@@ -188,7 +188,7 @@ class SignUpCubit extends Cubit<SignUpState> {
       userName: (authUser.displayName ?? '').trim().isNotEmpty ? authUser.displayName!.trim() : fallbackName,
       email: email,
       photoUrl: photoUrl,
-      dailyWaterLimit: 3000,
+      dailyGoalMl: 3000,
     );
 
     await _firestoreService.saveUserProfile(profile);
