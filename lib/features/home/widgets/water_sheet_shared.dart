@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
@@ -267,6 +268,7 @@ class WaterCapsuleButton extends StatelessWidget {
   }
 }
 
+/// Backwards-compatible wrapper: bottom sheets already use this name.
 class WaterGradientCtaButton extends StatelessWidget {
   const WaterGradientCtaButton({
     super.key,
@@ -283,61 +285,11 @@ class WaterGradientCtaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final canInteract = enabled && !busy;
-
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: canInteract ? onTap : null,
-          borderRadius: BorderRadius.circular(18),
-          child: Ink(
-            height: 54,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(
-                colors: [
-                  WaterProgressIndicator.gradientMid,
-                  WaterProgressIndicator.gradientHeadDeep,
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: WaterProgressIndicator.gradientHeadDeep.withValues(alpha: 0.38),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Center(
-              child: busy
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      label,
-                      style: theme.titleSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.05,
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ),
+    return AppGradientButton(
+      label: label,
+      enabled: enabled,
+      busy: busy,
+      onTap: onTap,
     );
   }
 }
