@@ -106,6 +106,11 @@ class FirestoreService {
   Future<void> updateUserProfile({
     String? userName,
     String? email,
+    String? firstName,
+    String? lastName,
+    int? weightKg,
+    bool clearWeightKg = false,
+    String? gender,
     String? photoId,
     String? photoUrl,
     String? fcmToken,
@@ -122,6 +127,14 @@ class FirestoreService {
     if (userName != null) payload['user_name'] = userName;
     if (email != null) payload['email'] = email;
     if (dailyWaterLimit != null) payload['daily_water_limit'] = dailyWaterLimit;
+    if (firstName != null) payload['first_name'] = firstName;
+    if (lastName != null) payload['last_name'] = lastName;
+    if (clearWeightKg) {
+      payload['weight_kg'] = FieldValue.delete();
+    } else if (weightKg != null) {
+      payload['weight_kg'] = weightKg;
+    }
+    if (gender != null) payload['gender'] = gender;
     if (photoId != null) payload['photo_id'] = photoId;
     if (photoUrl != null) payload['photo_url'] = photoUrl;
     if (fcmToken != null) payload['fcm_token'] = fcmToken;

@@ -1,0 +1,51 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
+
+/// Seeds first/last from Firestore or splits [userName] / OAuth display name.
+(String, String) seedProfileNameFields({
+  required String? firstName,
+  required String? lastName,
+  required String? userName,
+  required String? authDisplayName,
+}) {
+  final fn = (firstName ?? '').trim();
+  final ln = (lastName ?? '').trim();
+  if (fn.isNotEmpty || ln.isNotEmpty) return (fn, ln);
+
+  final full = (userName ?? '').trim().isNotEmpty
+      ? (userName ?? '').trim()
+      : (authDisplayName ?? '').trim();
+  if (full.isEmpty) return ('', '');
+
+  final parts = full
+      .split(RegExp(r'\s+'))
+      .where((p) => p.trim().isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return ('', '');
+  if (parts.length == 1) return (parts.first, '');
+  return (parts.first, parts.sublist(1).join(' '));
+}
+
+String profileAvatarUrl({
+  required User? authUser,
+  required String? profileUrl,
+}) {
+  final p = (profileUrl ?? '').trim();
+  if (p.isNotEmpty) return p;
+  return (authUser?.photoURL ?? '').trim();
+}
+
+String profileMemberSince(User? authUser) {
+  final created = authUser?.metadata.creationTime;
+  if (created == null) return '-';
+  return DateFormat('d MMM, y').format(created);
+}
+
+int profileTotalDays(User? authUser) {
+  final created = authUser?.metadata.creationTime;
+  if (created == null) return 0;
+  final start = DateTime(created.year, created.month, created.day);
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  return today.difference(start).inDays + 1;
+}
