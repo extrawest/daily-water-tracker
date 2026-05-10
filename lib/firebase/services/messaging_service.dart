@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class MessagingService {
   MessagingService({
@@ -27,12 +28,35 @@ class MessagingService {
   static const String dataRouteKey = 'route';
 
   Future<NotificationSettings> requestPermission() {
-    // On Android < 13 this is granted by default; on Android 13+ / iOS it prompts.
-    return _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    return _messaging.requestPermission();
+  }
+
+  /// Runtime POST_NOTIFICATIONS (Android 13+) + FCM/APNs prompt. Call only when user is signed in.
+  Future<void> setupPushNotificationsForSignedInUser() async {
+    if (_authService.currentUser == null) return;
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        await Permission.notification.request();
+      }
+      await requestPermission();
+      await startTokenSync();
+      await syncTokenNow();
+      await subscribeToTopic('reminder');
+    } catch (e, st) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('setupPushNotificationsForSignedInUser: $e\n$st');
+      }
+    }
+  }
+
+  Future<void> teardownPushForSignedOutUser() async {
+    try {
+      if (_reminderTopicSubscribed) {
+        await unsubscribeFromTopic('reminder');
+      }
+    } catch (_) {}
+    await stop();
   }
 
   Future<String?> getToken() => _messaging.getToken();

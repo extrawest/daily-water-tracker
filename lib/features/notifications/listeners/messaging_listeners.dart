@@ -1,18 +1,15 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 
-/// Wires Firebase Messaging to app-level side effects:
-/// - ask notification permission (best-effort)
-/// - persist FCM token to Firestore user profile
-/// - route to Account tab on notification tap (background/terminated)
+/// FCM wiring: permission/token after sign-in, routing from notification taps.
 class MessagingListeners extends StatefulWidget {
   const MessagingListeners({
     super.key,
@@ -48,9 +45,6 @@ class _MessagingListenersState extends State<MessagingListeners> {
       _routeFromMessage(message);
     });
 
-    // Permission + token sync is best-effort. Token is persisted only when user is signed in.
-    _messaging.requestPermission().then((_) => _messaging.startTokenSync());
-
     // Foreground: show a local notification so the user still sees it.
     _foregroundSub = _messaging.onForegroundMessage.listen((message) async {
       await localInit;
@@ -68,16 +62,22 @@ class _MessagingListenersState extends State<MessagingListeners> {
       );
     });
 
-    _authSub = _auth.authStateChanges().listen((user) async {
-      if (user == null) return;
-      await _messaging.requestPermission();
-      await _messaging.startTokenSync();
-      await _messaging.syncTokenNow();
-
-      // Task: subscribe a test user to topic `reminder`.
-      // Safe to call multiple times; Firebase handles duplicates.
-      await _messaging.subscribeToTopic('reminder');
+    _authSub = _auth.authStateChanges().listen((user) {
+      if (user == null) {
+        unawaited(_messaging.teardownPushForSignedOutUser());
+        return;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_runPushSetupAfterUi());
+      });
     });
+  }
+
+  /// Avoid prompting during route transitions; Android needs Activity ready for POST_NOTIFICATIONS.
+  Future<void> _runPushSetupAfterUi() async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
+    await _messaging.setupPushNotificationsForSignedInUser();
   }
 
   void _routeFromMessage(RemoteMessage message) {
