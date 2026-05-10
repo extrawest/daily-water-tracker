@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
+import 'package:flutter_bloc_project_starter/common/utils/system_ui_overlay.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/models/app_version_status.dart';
 import 'package:flutter_bloc_project_starter/features/deep_links/listeners/deep_link_listeners.dart';
@@ -43,8 +45,12 @@ class _ApplicationState extends State<Application> {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         builder: (context, child) {
-          return DeepLinkListeners(
-            child: child ?? const SizedBox.shrink(),
+          final brightness = Theme.of(context).brightness;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppSystemUiOverlay.forBrightness(brightness),
+            child: DeepLinkListeners(
+              child: child ?? const SizedBox.shrink(),
+            ),
           );
         },
       ),
