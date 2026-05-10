@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 
 sealed class PreferencesState extends Equatable {
@@ -18,6 +19,12 @@ class PreferencesLoaded extends PreferencesState {
     required this.dailyGoalMlDraft,
     required this.useWeightBasedGoal,
     required this.goalDraftDirty,
+    required this.drinkPresetsDraft,
+    required this.presetsDraftDirty,
+    required this.reminderIntervalDraft,
+    required this.quietHoursStartDraft,
+    required this.quietHoursEndDraft,
+    required this.reminderDraftDirty,
     required this.isSaving,
     this.errorMessage,
     this.snackMessage,
@@ -29,13 +36,42 @@ class PreferencesLoaded extends PreferencesState {
   final int dailyGoalMlDraft;
   final bool useWeightBasedGoal;
   final bool goalDraftDirty;
+
+  /// Three quick-add volumes (ml).
+  final List<int> drinkPresetsDraft;
+  final bool presetsDraftDirty;
+
+  /// `null` or treat as off when saving — UI “Off”.
+  final int? reminderIntervalDraft;
+  final String? quietHoursStartDraft;
+  final String? quietHoursEndDraft;
+  final bool reminderDraftDirty;
+
   final bool isSaving;
   final String? errorMessage;
-
-  /// One-shot info for [AppSnackBar] (e.g. weight missing); cleared after shown.
   final String? snackMessage;
 
-  bool get hasDirtyGoal => goalDraftDirty || dailyGoalMlDraft != profile.dailyGoalMl;
+  bool get hasUnsavedChanges {
+    if (dailyGoalMlDraft != profile.dailyGoalMl) return true;
+    final a = normalizeDrinkPresetsMl(drinkPresetsDraft);
+    final b = normalizeDrinkPresetsMl(profile.drinkPresets);
+    if (a[0] != b[0] || a[1] != b[1] || a[2] != b[2]) return true;
+    if (_normalizedReminder(reminderIntervalDraft) !=
+        _normalizedReminder(profile.reminderIntervalHours)) {
+      return true;
+    }
+    final reminderOn = _normalizedReminder(reminderIntervalDraft) != null;
+    if (reminderOn) {
+      if ((quietHoursStartDraft ?? '') != (profile.quietHoursStart ?? '')) return true;
+      if ((quietHoursEndDraft ?? '') != (profile.quietHoursEnd ?? '')) return true;
+    }
+    return false;
+  }
+
+  static int? _normalizedReminder(int? h) {
+    if (h == null || h <= 0) return null;
+    return h;
+  }
 
   @override
   List<Object?> get props => [
@@ -43,6 +79,12 @@ class PreferencesLoaded extends PreferencesState {
         dailyGoalMlDraft,
         useWeightBasedGoal,
         goalDraftDirty,
+        drinkPresetsDraft,
+        presetsDraftDirty,
+        reminderIntervalDraft,
+        quietHoursStartDraft,
+        quietHoursEndDraft,
+        reminderDraftDirty,
         isSaving,
         errorMessage,
         snackMessage,
@@ -53,6 +95,12 @@ class PreferencesLoaded extends PreferencesState {
     int? dailyGoalMlDraft,
     bool? useWeightBasedGoal,
     bool? goalDraftDirty,
+    List<int>? drinkPresetsDraft,
+    bool? presetsDraftDirty,
+    Object? reminderIntervalDraft = _noChange,
+    Object? quietHoursStartDraft = _noChange,
+    Object? quietHoursEndDraft = _noChange,
+    bool? reminderDraftDirty,
     bool? isSaving,
     Object? errorMessage = _noChange,
     Object? snackMessage = _noChange,
@@ -62,6 +110,18 @@ class PreferencesLoaded extends PreferencesState {
       dailyGoalMlDraft: dailyGoalMlDraft ?? this.dailyGoalMlDraft,
       useWeightBasedGoal: useWeightBasedGoal ?? this.useWeightBasedGoal,
       goalDraftDirty: goalDraftDirty ?? this.goalDraftDirty,
+      drinkPresetsDraft: drinkPresetsDraft ?? this.drinkPresetsDraft,
+      presetsDraftDirty: presetsDraftDirty ?? this.presetsDraftDirty,
+      reminderIntervalDraft: identical(reminderIntervalDraft, _noChange)
+          ? this.reminderIntervalDraft
+          : reminderIntervalDraft as int?,
+      quietHoursStartDraft: identical(quietHoursStartDraft, _noChange)
+          ? this.quietHoursStartDraft
+          : quietHoursStartDraft as String?,
+      quietHoursEndDraft: identical(quietHoursEndDraft, _noChange)
+          ? this.quietHoursEndDraft
+          : quietHoursEndDraft as String?,
+      reminderDraftDirty: reminderDraftDirty ?? this.reminderDraftDirty,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: identical(errorMessage, _noChange)
           ? this.errorMessage
