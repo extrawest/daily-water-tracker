@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
@@ -19,9 +22,6 @@ class AppBottomNavBar extends StatelessWidget {
   final VoidCallback onTapAdd;
   final VoidCallback onLongPressAdd;
 
-  // Layout tuned to match the reference:
-  // - pill is short
-  // - "+" is bigger and centered against the pill (equal protrusion top/bottom)
   static const double _edgeGap = 10;
   static const double _pillHorizontal = 16;
   static const double _pillHeight = 62;
@@ -34,16 +34,30 @@ class AppBottomNavBar extends StatelessWidget {
     return _fabSize + _edgeGap * 2 + bottomInset;
   }
 
+  /// Top of pill measured from the overlay stack bottom — matches [HomeTabScreen] layout.
+  static double pillTopOffsetFromOverlayBottom(BuildContext context) =>
+      _pillAnchorBottom(context) + _pillHeight;
+
+  static double _pillAnchorBottom(BuildContext context) =>
+      math.max(0.0, _pillAnchorBase - _navDownPx(context));
+
+  static const double _pillAnchorBase =
+      _edgeGap + (_fabSize - _pillHeight) / 2;
+
+  /// Subtle shift toward the physical bottom on iOS (SafeArea sits high vs Android).
+  static double _navDownPx(BuildContext context) {
+    if (kIsWeb) return 0;
+    return defaultTargetPlatform == TargetPlatform.iOS ? 10 : 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    const pillBottom =
-        _edgeGap + (AppBottomNavBar._fabSize - AppBottomNavBar._pillHeight) / 2;
+    final down = _navDownPx(context);
 
     return SafeArea(
       top: false,
       child: SizedBox(
-        // Reserve space for the biggest element (the "+") + symmetric gaps.
         height: AppBottomNavBar._fabSize + _edgeGap * 2 + bottomInset,
         child: Stack(
           clipBehavior: Clip.none,
@@ -52,7 +66,7 @@ class AppBottomNavBar extends StatelessWidget {
             Positioned(
               left: _pillHorizontal,
               right: _pillHorizontal,
-              bottom: pillBottom,
+              bottom: _pillAnchorBottom(context),
               child: _Pill(
                 height: _pillHeight,
                 child: Row(
@@ -91,8 +105,7 @@ class AppBottomNavBar extends StatelessWidget {
               ),
             ),
             Positioned(
-              // Keep symmetric gaps above/below and center against the pill.
-              bottom: _edgeGap,
+              bottom: math.max(0.0, _edgeGap - down),
               child: GestureDetector(
                 onTap: onTapAdd,
                 onLongPress: onLongPressAdd,
@@ -132,7 +145,6 @@ class _Pill extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
         child: Padding(
-          // Keep pill visually short, but give tab items enough vertical room.
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           child: child,
         ),
@@ -202,8 +214,6 @@ class _PlusButton extends StatelessWidget {
     Color(0xFF0178D9),
   ];
 
-  /// Blue “spotlight” under the FAB: negative spread keeps it narrower than the button;
-  /// downward offset + blur keep the glow pooled below (design reference).
   static const List<BoxShadow> _fabShadows = [
     BoxShadow(
       color: Color(0x0C000000),

@@ -16,113 +16,123 @@ class HomeTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reservedBottom = AppBottomNavBar.reservedHeight(context);
+    // Optional global tweak; keep 0 if nav geometry is enough.
+    const bottomLayoutFudgePx = 25.0;
+    final pillTopOffset = AppBottomNavBar.pillTopOffsetFromOverlayBottom(
+          context,
+        ) +
+        bottomLayoutFudgePx;
     final screenH = MediaQuery.sizeOf(context).height;
-    // Keep the card below the nav bar, but avoid leaving a huge empty gap on taller screens.
     final cardMaxH = math.max(450.0, screenH * 0.69);
-    // Reduce the empty space above the nav bar a bit so the card sits lower.
-    final bottomGap = reservedBottom * 0.20;
     const topBarHeight = HomeDateBar.preferredHeight;
+    const minCardH = 300.0;
+    const minSymmetricGap = 28.0;
 
     return _HomeAnchoredTodayLifecycle(
       child: Scaffold(
         backgroundColor: appBackground,
         body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  // Keep this aligned with the actual gap widget below.
-                  const gapBetweenBarAndCard = 28.0;
-                  final availableForCard =
-                      constraints.maxHeight -
-                      topBarHeight -
-                      gapBetweenBarAndCard -
-                      bottomGap;
-                  var cardH = math.min(
-                    cardMaxH,
-                    math.max(320.0, availableForCard),
-                  );
-                  cardH = math.max(300.0, cardH - 28);
+          bottom: false,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final slot =
+                        constraints.maxHeight - topBarHeight - pillTopOffset;
+                    final safeSlot = math.max(0.0, slot);
 
-                  return Column(
-                    children: [
-                      const SizedBox(
-                        height: HomeDateBar.preferredHeight,
-                        child: Center(child: _TopDateBar()),
-                      ),
-                      // Drop the card slightly so it shrinks “from the top” too.
-                      const SizedBox(height: gapBetweenBarAndCard),
-                      SizedBox(
-                        height: cardH,
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(22),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0C000000),
-                                blurRadius: 12,
-                                offset: Offset(0, 6),
+                    final rawCardH = safeSlot - 2 * minSymmetricGap;
+                    var cardH = math.min(
+                      cardMaxH,
+                      math.max(minCardH, rawCardH),
+                    );
+                    var gap = (safeSlot - cardH) / 2;
+                    if (gap < 0) {
+                      cardH = safeSlot.clamp(0.0, cardMaxH);
+                      gap = (safeSlot - cardH) / 2;
+                    }
+
+                    return SizedBox(
+                      height: constraints.maxHeight,
+                      child: Column(
+                        children: [
+                          const SizedBox(
+                            height: topBarHeight,
+                            child: Center(child: _TopDateBar()),
+                          ),
+                          SizedBox(height: gap),
+                          SizedBox(
+                            height: cardH,
+                            child: Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(22),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x0C000000),
+                                    blurRadius: 12,
+                                    offset: Offset(0, 6),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: BlocBuilder<HomeCubit, HomeState>(
-                            builder: (context, state) {
-                              if (state.isLoading) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
-                                );
-                              }
+                              child: BlocBuilder<HomeCubit, HomeState>(
+                                builder: (context, state) {
+                                  if (state.isLoading) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(),
+                                    );
+                                  }
 
-                              if (state.records.isEmpty) {
-                                final today = DateTime(
-                                  DateTime.now().year,
-                                  DateTime.now().month,
-                                  DateTime.now().day,
-                                );
-                                final isViewingToday =
-                                    state.selectedDate == today;
-                                final emptyTitle = isViewingToday
-                                    ? 'No drinks added\ntoday'
-                                    : 'No drinks added\nfor this day';
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 10,
-                                  ),
-                                  child: HomeWaterCardEmpty(
-                                    title: emptyTitle,
-                                  ),
-                                );
-                              }
+                                  if (state.records.isEmpty) {
+                                    final today = DateTime(
+                                      DateTime.now().year,
+                                      DateTime.now().month,
+                                      DateTime.now().day,
+                                    );
+                                    final isViewingToday =
+                                        state.selectedDate == today;
+                                    final emptyTitle = isViewingToday
+                                        ? 'No drinks added\ntoday'
+                                        : 'No drinks added\nfor this day';
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 18,
+                                        vertical: 10,
+                                      ),
+                                      child: HomeWaterCardEmpty(
+                                        title: emptyTitle,
+                                      ),
+                                    );
+                                  }
 
-                              return HomeWaterCardFlip(state: state);
-                            },
+                                  return HomeWaterCardFlip(state: state);
+                                },
+                              ),
+                            ),
                           ),
-                        ),
+                          SizedBox(height: gap),
+                          SizedBox(height: pillTopOffset),
+                        ],
                       ),
-                      SizedBox(height: bottomGap),
-                    ],
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }
 
-/// When the calendar day changes while the user is following "today", [HomeCubit] must refresh
-/// (often missed until interaction because [Timer] may pause in background).
+/// Refresh cubit when app resumes — timers don’t run reliably in background.
 class _HomeAnchoredTodayLifecycle extends StatefulWidget {
   const _HomeAnchoredTodayLifecycle({required this.child});
 
