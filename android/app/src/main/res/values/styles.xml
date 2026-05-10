@@ -15,5 +15,9 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <!-- Keep launch background until Flutter paints first frame to avoid white flashes -->
         <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- Transparent system bars so Flutter controls appearance via SystemUiOverlayStyle -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 </resources>
