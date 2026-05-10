@@ -87,6 +87,8 @@ class UserModel {
     };
   }
 
+  static const Object _unset = Object();
+
   UserModel copyWith({
     String? id,
     String? userName,
@@ -101,9 +103,9 @@ class UserModel {
     String? fcmToken,
     DateTime? lastLogin,
     List<int>? drinkPresets,
-    int? reminderIntervalHours,
-    String? quietHoursStart,
-    String? quietHoursEnd,
+    Object? reminderIntervalHours = _unset,
+    Object? quietHoursStart = _unset,
+    Object? quietHoursEnd = _unset,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -119,9 +121,15 @@ class UserModel {
       fcmToken: fcmToken ?? this.fcmToken,
       lastLogin: lastLogin ?? this.lastLogin,
       drinkPresets: drinkPresets ?? this.drinkPresets,
-      reminderIntervalHours: reminderIntervalHours ?? this.reminderIntervalHours,
-      quietHoursStart: quietHoursStart ?? this.quietHoursStart,
-      quietHoursEnd: quietHoursEnd ?? this.quietHoursEnd,
+      reminderIntervalHours: identical(reminderIntervalHours, _unset)
+          ? this.reminderIntervalHours
+          : reminderIntervalHours as int?,
+      quietHoursStart: identical(quietHoursStart, _unset)
+          ? this.quietHoursStart
+          : quietHoursStart as String?,
+      quietHoursEnd: identical(quietHoursEnd, _unset)
+          ? this.quietHoursEnd
+          : quietHoursEnd as String?,
     );
   }
 
@@ -146,10 +154,17 @@ class UserModel {
       fcmToken: data['fcm_token'] as String?,
       lastLogin: _readDateTime(data['last_login']),
       drinkPresets: _readDrinkPresets(data['drink_presets']),
-      reminderIntervalHours: data['reminder_interval_hours'] as int?,
+      reminderIntervalHours: _readReminderHours(data['reminder_interval_hours']),
       quietHoursStart: _trimOrNull(data['quiet_hours_start'] as String?),
       quietHoursEnd: _trimOrNull(data['quiet_hours_end'] as String?),
     );
+  }
+
+  static int? _readReminderHours(Object? raw) {
+    if (raw == null) return null;
+    final n = raw is int ? raw : (raw is num ? raw.round() : null);
+    if (n == null || n <= 0) return null;
+    return n;
   }
 
   static List<int> _readDrinkPresets(Object? raw) {
