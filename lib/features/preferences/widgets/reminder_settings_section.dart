@@ -1,43 +1,226 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/utils/quiet_hours_format.dart';
 import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Placeholder for reminder / FCM settings (Step 3).
+/// Reminder interval + optional quiet hours (saved with main Preferences Save).
 class ReminderSettingsSection extends StatelessWidget {
   const ReminderSettingsSection({super.key});
+
+  static int? _dropdownValue(int? raw) {
+    if (raw == null || raw <= 0) return null;
+    if (raw >= 1 && raw <= 4) return raw;
+    return null;
+  }
+
+  static Future<void> _pickStart(BuildContext context, PreferencesLoaded loaded) async {
+    final cubit = context.read<PreferencesCubit>();
+    final initial = parseQuietHours(
+      loaded.quietHoursStartDraft ?? loaded.profile.quietHoursStart,
+      const TimeOfDay(hour: 22, minute: 0),
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) {
+        return Theme(
+          data: Theme.of(ctx).copyWith(
+            colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: brandBlue),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+    );
+    if (picked != null && context.mounted) {
+      cubit.setQuietHoursStart(formatQuietHours(picked));
+    }
+  }
+
+  static Future<void> _pickEnd(BuildContext context, PreferencesLoaded loaded) async {
+    final cubit = context.read<PreferencesCubit>();
+    final initial = parseQuietHours(
+      loaded.quietHoursEndDraft ?? loaded.profile.quietHoursEnd,
+      const TimeOfDay(hour: 8, minute: 0),
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) {
+        return Theme(
+          data: Theme.of(ctx).copyWith(
+            colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: brandBlue),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+    );
+    if (picked != null && context.mounted) {
+      cubit.setQuietHoursEnd(formatQuietHours(picked));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ProfileSectionCard(
-      title: 'Reminders',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Stay on track with hydration reminders',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-            ),
+
+    return BlocBuilder<PreferencesCubit, PreferencesState>(
+      builder: (context, state) {
+        if (state is! PreferencesLoaded) {
+          return const SizedBox.shrink();
+        }
+
+        final ddValue = _dropdownValue(state.reminderIntervalDraft);
+        final remindersOn = ddValue != null;
+
+        final startLabel =
+            state.quietHoursStartDraft ?? state.profile.quietHoursStart ?? '22:00';
+        final endLabel = state.quietHoursEndDraft ?? state.profile.quietHoursEnd ?? '08:00';
+
+        return ProfileSectionCard(
+          title: 'Reminders',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Stay on track with hydration reminders',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+              const SizedBox(height: 14),
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: 'Reminder interval',
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  filled: true,
+                  fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.outlineVariant.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: brandBlue, width: 1.4),
+                  ),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int?>(
+                    value: ddValue,
+                    isExpanded: true,
+                    items: [
+                      DropdownMenuItem<int?>(
+                        child: Text('Off'),
+                      ),
+                      DropdownMenuItem<int?>(
+                        value: 1,
+                        child: Text('Every 1 hour'),
+                      ),
+                      DropdownMenuItem<int?>(
+                        value: 2,
+                        child: Text('Every 2 hours'),
+                      ),
+                      DropdownMenuItem<int?>(
+                        value: 3,
+                        child: Text('Every 3 hours'),
+                      ),
+                      DropdownMenuItem<int?>(
+                        value: 4,
+                        child: Text('Every 4 hours'),
+                      ),
+                    ],
+                    onChanged: (v) =>
+                        context.read<PreferencesCubit>().setReminderInterval(v),
+                  ),
+                ),
+              ),
+              if (remindersOn) ...[
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Quiet hours (Do not disturb)',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuietTimeCard(
+                        label: 'From',
+                        value: startLabel,
+                        onTap: () => _pickStart(context, state),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _QuietTimeCard(
+                        label: 'To',
+                        value: endLabel,
+                        onTap: () => _pickEnd(context, state),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: 20),
-          Center(
-            child: Icon(
-              Icons.notifications_outlined,
-              size: 44,
-              color: brandBlue.withValues(alpha: 0.35),
-            ),
+        );
+      },
+    );
+  }
+}
+
+class _QuietTimeCard extends StatelessWidget {
+  const _QuietTimeCard({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Coming soon',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.38),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
