@@ -12,8 +12,6 @@ const int _kVolumeStep = 50;
 const int _kVolumeMin = 1;
 const int _kVolumeMax = 20000;
 
-const List<int> _kPresetVolumes = <int>[200, 500, 1000];
-
 /// Opens the premium “add drink” sheet (same shell pattern as [showEditWaterRecordSheet]).
 Future<void> showAddWaterBottomSheet(BuildContext context) {
   final homeCubit = context.read<HomeCubit>();
@@ -64,11 +62,25 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
   DrinkType _drinkType = DrinkType.water;
   int _volume = 200;
   bool _busy = false;
+  bool _seededVolumeFromPresets = false;
 
   @override
   void initState() {
     super.initState();
     _manualFocus.addListener(_onManualFocusChange);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seededVolumeFromPresets) return;
+    final presets = context.read<HomeCubit>().state.drinkPresetsMl;
+    if (presets.isEmpty) return;
+    _seededVolumeFromPresets = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _setVolume(presets.first);
+    });
   }
 
   void _onManualFocusChange() {
@@ -180,6 +192,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     const muted = WaterProgressIndicator.labelMuted;
     final theme = Theme.of(context).textTheme;
     final coeffLabel = _formatCoefficient(_drinkType.defaultCoefficient);
+    final presetVolumes = context.watch<HomeCubit>().state.drinkPresetsMl;
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -325,7 +338,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                   spacing: 10,
                                   runSpacing: 10,
                                   children: [
-                                    for (final v in _kPresetVolumes)
+                                    for (final v in presetVolumes)
                                       WaterCapsuleButton(
                                         label: '$v ml',
                                         selected: _volume == v,

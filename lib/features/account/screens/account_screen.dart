@@ -168,7 +168,7 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                           AccountMenuItem(
                             leadingAsset: icUserPreferences,
                             title: 'Daily goal / preferences',
-                            onTap: () => _comingSoon(context, 'Daily goal / preferences'),
+                            onTap: () => context.push(preferencesRoute),
                           ),
                           _divider(context),
                           AccountMenuItem(
