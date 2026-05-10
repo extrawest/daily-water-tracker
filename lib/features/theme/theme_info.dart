@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/utils/system_ui_overlay.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 const Color redLight = Color(0xFFE44125);
@@ -20,6 +21,9 @@ class TextStyles {
 
 ThemeData darkTheme = ThemeData(
   useMaterial3: true,
+  appBarTheme: const AppBarTheme(
+    systemOverlayStyle: AppSystemUiOverlay.dark,
+  ),
   colorScheme: ColorScheme.dark(
     primary: Colors.grey.shade200,
     secondary: Colors.deepPurple,
@@ -41,6 +45,9 @@ ThemeData darkTheme = ThemeData(
 
 ThemeData lightTheme = ThemeData(
   useMaterial3: true,
+  appBarTheme: const AppBarTheme(
+    systemOverlayStyle: AppSystemUiOverlay.light,
+  ),
   colorScheme: const ColorScheme.light(
     primary: brandBlue,
     secondary: brandBlue,

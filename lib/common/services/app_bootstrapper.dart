@@ -1,9 +1,9 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 
 import '../di/injector_module.dart';
 import '../utils/utils.dart';
@@ -33,6 +33,12 @@ class AppBootstrapper {
     }
 
     await InjectorModule.inject();
+
+    // Android: draw behind status/navigation bars so Flutter scaffold color is continuous
+    // (avoids OEM default scrim differing from Material scaffold background on devices).
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
 
     await LocalizationService().initialize();
     await ThemeBox().initialize();
