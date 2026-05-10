@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
+import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 import '../../../firebase/models/drink_type.dart';
 import '../../../firebase/models/user_model.dart';
@@ -28,7 +29,13 @@ class HomeCubit extends Cubit<HomeState> {
     _profileSub = _firestoreService.watchUserProfile().listen(
       (profile) {
         if (profile == null) return;
-        emit(state.copyWith(dailyLimitMl: profile.dailyWaterLimit, errorCode: state.errorCode));
+        emit(
+          state.copyWith(
+            dailyLimitMl: profile.dailyWaterLimit,
+            drinkPresetsMl: normalizeDrinkPresetsMl(profile.drinkPresets),
+            errorCode: state.errorCode,
+          ),
+        );
       },
       onError: (Object error, StackTrace st) {
         recordCrashlyticsError(error, st, st, reason: 'HomeCubit: watchUserProfile error');
