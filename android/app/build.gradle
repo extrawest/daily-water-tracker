@@ -60,12 +60,7 @@ android {
 
     signingConfigs {
         release {
-            if (System.getenv("CI") != null) {
-                storeFile file(System.getenv("CM_KEYSTORE_PATH"))
-                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("CM_KEY_ALIAS")
-                keyPassword System.getenv("CM_KEY_PASSWORD")
-            } else {
+            if (keystorePropertiesFile.exists()) {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
 
@@ -75,6 +70,12 @@ android {
                 }
 
                 storePassword keystoreProperties['storePassword']
+            } else if (System.getenv("CI") != null) {
+                // Fallback for CI if key.properties is not generated for some reason.
+                storeFile file(System.getenv("CM_KEYSTORE_PATH"))
+                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CM_KEY_ALIAS")
+                keyPassword System.getenv("CM_KEY_PASSWORD")
             }
         }
     }

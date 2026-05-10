@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
 
 import '../di/injector_module.dart';
+import '../utils/crashlytics.dart';
 import '../utils/utils.dart';
 import 'localization_service.dart';
 import 'logger.dart';
@@ -17,19 +18,20 @@ class AppBootstrapper {
   Future<void> bootstrap() async {
     flutterFlavor = await AppFlavor.fromAppFlavor();
 
-    if (kIsWeb || defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS) {
-      await Firebase.initializeApp(
-        options: flutterFlavor.getFirebaseOptions,
-      );
-    } else {
-      await Firebase.initializeApp();
-    }
+    // Always initialize with explicit options to avoid relying on platform-specific
+    // config file discovery (e.g., google-services.json placement per flavor in CI).
+    await Firebase.initializeApp(
+      options: flutterFlavor.getFirebaseOptions,
+    );
 
-    if (!kIsWeb) {
+    // AppCheck should not brick the app on startup.
+    try {
       await FirebaseAppCheck.instance.activate(
         providerAndroid: kDebugMode ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
         providerApple: kDebugMode ? const AppleDebugProvider() : const AppleDeviceCheckProvider(),
       );
+    } catch (e, st) {
+      await basicRecordCrashlyticsError(e, st, reason: 'FirebaseAppCheck.activate failed');
     }
 
     await InjectorModule.inject();
@@ -39,7 +41,6 @@ class AppBootstrapper {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
-
     await LocalizationService().initialize();
     await ThemeBox().initialize();
     await LoggerBootstrapper().setupLogger();
