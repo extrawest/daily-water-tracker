@@ -5,9 +5,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/utils/local_notification_route_actions.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 
 /// FCM wiring: permission/token after sign-in, routing from notification taps.
 class MessagingListeners extends StatefulWidget {
@@ -35,9 +37,19 @@ class _MessagingListenersState extends State<MessagingListeners> {
   void initState() {
     super.initState();
 
-    final localInit = _localNotifications.initialize(onNotificationTap: (route) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
       if (!mounted) return;
-      _routeByName(route);
+      await ReminderSchedulerService.ensureTimeZonesInitialized();
+      await _localNotifications.ensureAndroidSchedulingPermissions();
+      await _localNotifications.requestIosNotificationPermissions();
+      if (mounted && _auth.currentUser != null) {
+        await InjectorModule.locator<ReminderSchedulerService>().rescheduleReminders();
+      }
+
+      final coldRoute = await _localNotifications.consumeLaunchNotificationRoute();
+      if (!mounted || coldRoute == null) return;
+      await routeFromLocalNotificationTap(coldRoute);
     });
 
     // When user taps a notification while app is in background.
@@ -47,7 +59,6 @@ class _MessagingListenersState extends State<MessagingListeners> {
 
     // Foreground: show a local notification so the user still sees it.
     _foregroundSub = _messaging.onForegroundMessage.listen((message) async {
-      await localInit;
       final title = message.notification?.title;
       final body = message.notification?.body;
       if ((title ?? '').trim().isEmpty && (body ?? '').trim().isEmpty && message.data.isEmpty) {
@@ -65,10 +76,12 @@ class _MessagingListenersState extends State<MessagingListeners> {
     _authSub = _auth.authStateChanges().listen((user) {
       if (user == null) {
         unawaited(_messaging.teardownPushForSignedOutUser());
+        unawaited(InjectorModule.locator<ReminderSchedulerService>().cancelAllScheduled());
         return;
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         unawaited(_runPushSetupAfterUi());
+        unawaited(InjectorModule.locator<ReminderSchedulerService>().rescheduleReminders());
       });
     });
   }
@@ -93,16 +106,7 @@ class _MessagingListenersState extends State<MessagingListeners> {
   }
 
   void _routeByName(String? route) {
-    switch ((route ?? '').trim()) {
-      case 'account':
-      case '':
-        goRouter.go(accountRoute);
-        return;
-      default:
-        // Unknown route: fall back to Account (training requirement).
-        goRouter.go(accountRoute);
-        return;
-    }
+    unawaited(routeFromLocalNotificationTap(route));
   }
 
   @override
@@ -116,4 +120,3 @@ class _MessagingListenersState extends State<MessagingListeners> {
   @override
   Widget build(BuildContext context) => widget.child;
 }
-

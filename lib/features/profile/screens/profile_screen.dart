@@ -1,0 +1,248 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
+import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
+import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_state.dart';
+import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
+import 'package:flutter_bloc_project_starter/features/profile/utils/profile_screen_helpers.dart';
+import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_avatar_card.dart';
+import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_personal_details_section.dart';
+import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_physical_section.dart';
+import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
+import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_stat_tiles.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
+  final _weight = TextEditingController();
+  final _email = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _firstNameFocus = FocusNode();
+  final _lastNameFocus = FocusNode();
+  final _weightFocus = FocusNode();
+
+  ProfileGender? _gender;
+  bool _didSeedControllers = false;
+  bool _wasSaving = false;
+  bool _autoValidate = false;
+
+  @override
+  void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    _weight.dispose();
+    _email.dispose();
+    _firstNameFocus.dispose();
+    _lastNameFocus.dispose();
+    _weightFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ProfileCubit(
+        authService: InjectorModule.locator<AuthService>(),
+        firestoreService: InjectorModule.locator<FirestoreService>(),
+        storageService: InjectorModule.locator<StorageService>(),
+      )..initialize(),
+      child: BlocConsumer<ProfileCubit, ProfileState>(
+        listener: _onProfileState,
+        builder: (context, state) {
+          final loaded = state is ProfileLoaded ? state : null;
+          final authUser = InjectorModule.locator<AuthService>().currentUser;
+          final isFormValid = _isFormValid();
+
+          return Scaffold(
+            backgroundColor: appBackground,
+            appBar: AppBar(
+              backgroundColor: appBackground,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              surfaceTintColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              centerTitle: true,
+              title: const Text(
+                'My Profile',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+            body: SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                    children: [
+                      if (loaded == null) ...[
+                        const SizedBox(height: 40),
+                        const Center(child: CircularProgressIndicator()),
+                      ] else ...[
+                        ProfileAvatarCard(
+                          authUser: authUser,
+                          photoUrl: profileAvatarUrl(
+                            authUser: authUser,
+                            profileUrl: loaded.profile.photoUrl,
+                          ),
+                          isEditable: loaded.isPhotoEditable,
+                          isLoading: loaded.isPhotoLoading,
+                          onPickPhoto: loaded.isPhotoEditable
+                              ? () => context
+                                    .read<ProfileCubit>()
+                                    .pickAndUploadPhoto()
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        ProfilePersonalDetailsSection(
+                          formKey: _formKey,
+                          autovalidateMode: _nameFieldsNeedAttention()
+                              ? AutovalidateMode.always
+                              : (_autoValidate
+                                    ? AutovalidateMode.onUserInteraction
+                                    : AutovalidateMode.disabled),
+                          firstName: _firstName,
+                          lastName: _lastName,
+                          email: _email,
+                          firstNameFocus: _firstNameFocus,
+                          lastNameFocus: _lastNameFocus,
+                          onNamesChanged: () => setState(() {}),
+                          onFirstSubmitted: (_) =>
+                              _lastNameFocus.requestFocus(),
+                          onLastSubmitted: (_) => _weightFocus.requestFocus(),
+                        ),
+                        const SizedBox(height: 14),
+                        ProfilePhysicalSection(
+                          weightController: _weight,
+                          weightFocus: _weightFocus,
+                          gender: _gender,
+                          onWeightChanged: () => setState(() {}),
+                          onGenderChanged: (v) => setState(() => _gender = v),
+                        ),
+                        const SizedBox(height: 14),
+                        ProfileSectionCard(
+                          title: 'Profile stats',
+                          child: ProfileStatTiles(
+                            memberSince: profileMemberSince(authUser),
+                            totalDays: profileTotalDays(authUser).toString(),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        AppGradientButton(
+                          label: 'Save',
+                          enabled: !loaded.isSaving && isFormValid,
+                          busy: loaded.isSaving,
+                          onTap: () => _onSavePressed(context),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _onProfileState(BuildContext context, ProfileState state) {
+    if (state is! ProfileLoaded) return;
+
+    final justFinishedSaving = _wasSaving && !state.isSaving;
+    _wasSaving = state.isSaving;
+
+    if (state.isSaving) {
+      AppLoader.show(context, message: 'Saving…');
+    } else if (AppLoader.isShowing) {
+      AppLoader.hide();
+    }
+    if (state.errorMessage != null) {
+      AppSnackBar.showError(context, state.errorMessage!);
+    }
+    if (justFinishedSaving && state.errorMessage == null && mounted) {
+      Navigator.of(context).pop();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final snackContext = rootNavigatorKey.currentContext;
+        if (snackContext == null) return;
+        AppSnackBar.showSuccess(
+          snackContext,
+          title: 'Saved',
+          message: 'Profile details saved.',
+          dismissAfter: const Duration(seconds: 3),
+        );
+      });
+    }
+
+    if (!_didSeedControllers) {
+      final authUser = InjectorModule.locator<AuthService>().currentUser;
+      final seeded = seedProfileNameFields(
+        firstName: state.profile.firstName,
+        lastName: state.profile.lastName,
+        userName: state.profile.userName,
+        authDisplayName: authUser?.displayName,
+      );
+      _firstName.text = seeded.$1;
+      _lastName.text = seeded.$2;
+      final w = state.profile.weightKg;
+      _weight.text = w == null ? '' : w.toString();
+      _email.text = state.profile.email.trim();
+      _gender = ProfileGender.fromWire(state.profile.gender);
+      _didSeedControllers = true;
+    }
+  }
+
+  void _onSavePressed(BuildContext context) {
+    final valid = _formKey.currentState?.validate() ?? false;
+    if (!valid) {
+      setState(() => _autoValidate = true);
+      return;
+    }
+
+    final weightText = _weight.text.trim();
+    final clearWeight = weightText.isEmpty;
+    final weight = clearWeight ? null : int.tryParse(weightText);
+    context.read<ProfileCubit>().saveProfile(
+      firstName: _firstName.text,
+      lastName: _lastName.text,
+      weightKg: weight,
+      clearWeightKg: clearWeight,
+      gender: _gender,
+    );
+  }
+
+  bool _nameFieldsNeedAttention() {
+    if (!_didSeedControllers) return false;
+    return _firstName.text.trim().isEmpty || _lastName.text.trim().isEmpty;
+  }
+
+  bool _isFormValid() {
+    final fn = _firstName.text.trim();
+    final ln = _lastName.text.trim();
+    if (fn.isEmpty || ln.isEmpty) return false;
+
+    final w = _weight.text.trim();
+    if (w.isNotEmpty) {
+      final parsed = int.tryParse(w);
+      if (parsed == null) return false;
+      if (parsed <= 0 || parsed > 600) return false;
+    }
+    return true;
+  }
+}

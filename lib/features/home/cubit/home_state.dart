@@ -1,9 +1,11 @@
+import 'package:flutter_bloc_project_starter/common/constants/hydration_defaults.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 
 class HomeState {
   const HomeState({
     required this.records,
     required this.dailyLimitMl,
+    required this.drinkPresetsMl,
     required this.isLoading,
     required this.errorCode,
     required this.selectedDate,
@@ -13,6 +15,7 @@ class HomeState {
 
   final List<WaterRecordModel> records;
   final int dailyLimitMl;
+  final List<int> drinkPresetsMl;
   final bool isLoading;
   final String? errorCode;
 
@@ -28,6 +31,7 @@ class HomeState {
   HomeState copyWith({
     List<WaterRecordModel>? records,
     int? dailyLimitMl,
+    List<int>? drinkPresetsMl,
     bool? isLoading,
     String? errorCode,
     DateTime? selectedDate,
@@ -37,6 +41,7 @@ class HomeState {
     return HomeState(
       records: records ?? this.records,
       dailyLimitMl: dailyLimitMl ?? this.dailyLimitMl,
+      drinkPresetsMl: drinkPresetsMl ?? this.drinkPresetsMl,
       isLoading: isLoading ?? this.isLoading,
       errorCode: errorCode ?? this.errorCode,
       selectedDate: selectedDate ?? this.selectedDate,
@@ -50,6 +55,7 @@ class HomeState {
     return HomeState(
       records: const <WaterRecordModel>[],
       dailyLimitMl: 3000,
+      drinkPresetsMl: List<int>.from(kDefaultDrinkPresetsMl),
       isLoading: true,
       errorCode: null,
       selectedDate: DateTime(now.year, now.month, now.day),

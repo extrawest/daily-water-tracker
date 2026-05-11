@@ -7,6 +7,8 @@ import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.
 import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
 import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/screens/preferences_screen.dart';
+import 'package:flutter_bloc_project_starter/features/profile/screens/profile_screen.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
@@ -30,6 +32,8 @@ const String splashRoute = '/splash';
 const String loginRoute = '/login';
 const String signUpRoute = '/signup';
 const String debugRoute = '/debug';
+const String profileRoute = '/profile';
+const String preferencesRoute = '/preferences';
 const String shareRoute = '/share';
 const String pagesRoute = '/pages';
 const String pagesDynamicRoute = ':id';
@@ -108,6 +112,26 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const DebugScreen(),
+      ),
+    ),
+    GoRoute(
+      path: profileRoute,
+      name: 'Profile',
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const ProfileScreen(),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      ),
+    ),
+    GoRoute(
+      path: preferencesRoute,
+      name: 'Preferences',
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const PreferencesScreen(),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
       ),
     ),
     GoRoute(

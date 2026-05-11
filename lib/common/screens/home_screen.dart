@@ -11,6 +11,7 @@ import 'package:flutter_bloc_project_starter/features/home/widgets/add_water_bot
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -29,6 +30,7 @@ class HomeScreen extends StatelessWidget {
           create: (_) => HomeCubit(
             firestoreService: InjectorModule.locator<FirestoreService>(),
             analytics: InjectorModule.locator<AnalyticsService>(),
+            reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
           ),
         ),
       ],

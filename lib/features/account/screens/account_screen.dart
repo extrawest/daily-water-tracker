@@ -11,16 +11,16 @@ import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.d
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
+import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/account/cubit/account_state.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_card.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_item.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_profile_header.dart';
-import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/account/cubit/account_state.dart';
+import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -162,13 +162,13 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                           AccountMenuItem(
                             leadingAsset: icUserProfile,
                             title: 'My Profile',
-                            onTap: () => _comingSoon(context, 'My Profile'),
+                            onTap: () => context.push(profileRoute),
                           ),
                           _divider(context),
                           AccountMenuItem(
                             leadingAsset: icUserPreferences,
                             title: 'Daily goal / preferences',
-                            onTap: () => _comingSoon(context, 'Daily goal / preferences'),
+                            onTap: () => context.push(preferencesRoute),
                           ),
                           _divider(context),
                           AccountMenuItem(

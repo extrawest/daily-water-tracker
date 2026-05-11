@@ -11,13 +11,14 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_bloc_project_starter/common/services/services.dart';
 import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/mixin/app_version_mixin.dart';
+import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
 import 'package:flutter_bloc_project_starter/features/web_socket/services/web_socket_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
@@ -78,6 +79,15 @@ class InjectorModule {
 
     locator.registerLazySingleton<LocalNotificationsService>(
       () => LocalNotificationsService(),
+    );
+
+    locator.registerLazySingleton<ReminderSchedulerService>(
+      () => ReminderSchedulerService(
+        authService: locator<AuthService>(),
+        firestoreService: locator<FirestoreService>(),
+        localNotifications: locator<LocalNotificationsService>(),
+        isDevBuild: () => flutterFlavor.isDev,
+      ),
     );
 
     locator.registerLazySingleton<StorageService>(

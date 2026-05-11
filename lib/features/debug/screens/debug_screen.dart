@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_cubit.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 
 import '../widgets/debug_section_card.dart';
 import '../widgets/fcm_token_widget.dart';
+import '../widgets/reminders_debug_panel.dart';
 import '../widgets/topic_subscription_widget.dart';
-
 
 class DebugScreen extends StatefulWidget {
   const DebugScreen({super.key});
@@ -21,8 +22,7 @@ class _DebugScreenState extends State<DebugScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-      DebugCubit(messaging: InjectorModule.locator<MessagingService>())
-        ..load(),
+          DebugCubit(messaging: InjectorModule.locator<MessagingService>())..load(),
       child: const _DebugScreenContent(),
     );
   }
@@ -54,16 +54,17 @@ class _DebugScreenContent extends StatelessWidget {
             child: ListView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              children: const [
-                // Token
-                _SectionHeader(title: 'DEVICE ID'),
-                DebugSectionCard(child: FcmTokenWidget()),
-
-                SizedBox(height: 24),
-
-                // Subscriptions
-                _SectionHeader(title: 'SUBSCRIPTIONS'),
-                DebugSectionCard(child: TopicSubscriptionWidget()),
+              children: [
+                const _SectionHeader(title: 'DEVICE ID'),
+                const DebugSectionCard(child: FcmTokenWidget()),
+                const SizedBox(height: 24),
+                const _SectionHeader(title: 'SUBSCRIPTIONS'),
+                const DebugSectionCard(child: TopicSubscriptionWidget()),
+                if (flutterFlavor.isDev) ...[
+                  const SizedBox(height: 24),
+                  const _SectionHeader(title: 'REMINDERS STATUS'),
+                  const DebugSectionCard(child: RemindersDebugPanel()),
+                ],
               ],
             ),
           ),
