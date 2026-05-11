@@ -5,9 +5,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/week_hydration_summary.dart';
+import 'package:intl/intl.dart';
 
 class FirestoreService {
   final FirebaseFirestore _firestore;
@@ -325,6 +327,12 @@ class FirestoreService {
   /// Aggregates hydration for the last [dayCount] calendar days (including today), using the same
   /// effective-ml rules as the home progress ring. Requires an authenticated user.
   Future<WeekHydrationSummary> fetchWeekHydrationSummary({int dayCount = 7}) async {
+    final data = await fetchStatisticsWeekData(dayCount: dayCount);
+    return data.summary;
+  }
+
+  /// Summary tiles + per-day totals for bar chart (oldest day first).
+  Future<StatisticsWeekData> fetchStatisticsWeekData({int dayCount = 7}) async {
     if (dayCount <= 0) {
       throw ArgumentError.value(dayCount, 'dayCount', 'Must be positive');
     }
@@ -339,31 +347,122 @@ class FirestoreService {
       throw StateError('User profile not found.');
     }
 
+    final snap = await days.get();
+    return _buildStatisticsWeekData(profile: profile, daysSnapshot: snap, dayCount: dayCount);
+  }
+
+  /// Live updates when `users/{uid}` profile or `days` sub-collection documents change.
+  Stream<StatisticsWeekData> watchStatisticsWeekData({int dayCount = 7}) {
+    final daysCol = _daysCollectionOrNull;
+    final userDoc = _userDocOrNull;
+    if (daysCol == null || userDoc == null) {
+      return const Stream.empty();
+    }
+
+    UserModel? profile;
+    QuerySnapshot<Map<String, dynamic>>? daysSnap;
+
+    late final StreamController<StatisticsWeekData> controller;
+
+    void emit() {
+      if (profile == null || daysSnap == null) return;
+      try {
+        controller.add(
+          _buildStatisticsWeekData(profile: profile!, daysSnapshot: daysSnap!, dayCount: dayCount),
+        );
+      } catch (e, st) {
+        controller.addError(e, st);
+      }
+    }
+
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? subUser;
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? subDays;
+
+    controller = StreamController<StatisticsWeekData>(
+      onListen: () {
+        subUser = userDoc.snapshots().listen(
+          (snap) {
+            final data = snap.data();
+            if (!snap.exists || data == null) return;
+            profile = UserModel.fromFirestore(id: snap.id, data: data);
+            emit();
+          },
+          onError: controller.addError,
+        );
+        subDays = daysCol.snapshots().listen(
+          (snap) {
+            daysSnap = snap;
+            emit();
+          },
+          onError: controller.addError,
+        );
+      },
+      onCancel: () async {
+        await subUser?.cancel();
+        await subDays?.cancel();
+      },
+    );
+
+    return controller.stream;
+  }
+
+  StatisticsWeekData _buildStatisticsWeekData({
+    required UserModel profile,
+    required QuerySnapshot<Map<String, dynamic>> daysSnapshot,
+    required int dayCount,
+  }) {
     final goalMl = profile.dailyGoalMl;
     final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
 
+    final byDocId = <String, Map<String, dynamic>>{
+      for (final d in daysSnapshot.docs) d.id: d.data(),
+    };
+
     var sumEffective = 0.0;
     var goalsMet = 0;
+    final dayBars = <StatisticsDayBar>[];
 
-    for (var i = 0; i < dayCount; i++) {
-      final calendarDay = today.subtract(Duration(days: i));
+    for (var k = dayCount - 1; k >= 0; k--) {
+      final calendarDay = today.subtract(Duration(days: k));
       final dayDocId = _dayDocId(calendarDay);
-      final snapshot = await days.doc(dayDocId).get();
-      final records = _recordsFromDaySnapshot(snapshot.data(), calendarDay);
+      final raw = byDocId[dayDocId];
+      final records = _recordsFromDaySnapshot(raw, calendarDay);
       final dayTotal = _effectiveHydrationTotalMl(records);
       sumEffective += dayTotal;
       if (goalMl > 0 && dayTotal.round() >= goalMl) {
         goalsMet++;
       }
+
+      final weekdayShort = DateFormat('EEE', 'en').format(calendarDay);
+      final axisLabel =
+          weekdayShort.isNotEmpty ? weekdayShort.substring(0, 1).toUpperCase() : '?';
+
+      dayBars.add(
+        StatisticsDayBar(
+          date: calendarDay,
+          axisLabel: axisLabel,
+          totalMl: dayTotal.round(),
+          goalMl: goalMl,
+        ),
+      );
     }
 
     final weeklyAverageMl = (sumEffective / dayCount).round();
+    final weeklyAverageGoalPercent = goalMl > 0
+        ? ((weeklyAverageMl / goalMl) * 100).round().clamp(0, 100)
+        : 0;
 
-    return WeekHydrationSummary(
+    final summary = WeekHydrationSummary(
       weeklyAverageMl: weeklyAverageMl,
       goalsMetDays: goalsMet,
       periodDays: dayCount,
       dailyGoalMl: goalMl,
+    );
+
+    return StatisticsWeekData(
+      summary: summary,
+      dayBars: dayBars,
+      weeklyAverageGoalPercent: weeklyAverageGoalPercent,
     );
   }
 

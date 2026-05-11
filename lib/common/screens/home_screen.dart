@@ -37,7 +37,7 @@ class HomeScreen extends StatelessWidget {
         BlocProvider(
           create: (_) => StatisticsCubit(
             firestoreService: InjectorModule.locator<FirestoreService>(),
-          )..load(),
+          ),
         ),
       ],
       child: BlocBuilder<MainNavCubit, MainNavState>(

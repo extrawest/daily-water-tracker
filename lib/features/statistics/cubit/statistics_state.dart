@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/week_hydration_summary.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 
 sealed class StatisticsState extends Equatable {
   const StatisticsState();
@@ -17,12 +17,12 @@ final class StatisticsLoading extends StatisticsState {
 }
 
 final class StatisticsLoaded extends StatisticsState {
-  const StatisticsLoaded({required this.summary});
+  const StatisticsLoaded({required this.weekData});
 
-  final WeekHydrationSummary summary;
+  final StatisticsWeekData weekData;
 
   @override
-  List<Object?> get props => [summary];
+  List<Object?> get props => [weekData];
 }
 
 final class StatisticsFailure extends StatisticsState {
