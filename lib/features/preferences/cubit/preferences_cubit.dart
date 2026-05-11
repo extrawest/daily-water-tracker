@@ -7,6 +7,7 @@ import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.da
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 
 import 'preferences_state.dart';
 
@@ -14,12 +15,15 @@ class PreferencesCubit extends Cubit<PreferencesState> {
   PreferencesCubit({
     required AuthService authService,
     required FirestoreService firestoreService,
+    required ReminderSchedulerService reminderScheduler,
   })  : _authService = authService,
         _firestoreService = firestoreService,
+        _reminderScheduler = reminderScheduler,
         super(const PreferencesLoading());
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
+  final ReminderSchedulerService _reminderScheduler;
 
   StreamSubscription<UserModel?>? _profileSub;
 
@@ -232,6 +236,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           clearQuietHoursStart: true,
           clearQuietHoursEnd: true,
         );
+        unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
         emit(
           current.copyWith(
             isSaving: false,
@@ -256,6 +261,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           quietHoursStart: start,
           quietHoursEnd: end,
         );
+        unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
         emit(
           current.copyWith(
             isSaving: false,

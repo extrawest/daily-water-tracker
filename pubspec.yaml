@@ -70,6 +70,8 @@ dependencies:
   firebase_messaging: ^16.0.0
   firebase_remote_config: ^6.4.0
   flutter_local_notifications: ^19.4.0
+  flutter_timezone: ^4.1.0
+  timezone: ^0.10.0
   image_picker: ^1.2.2
   percent_indicator: ^4.2.5
   app_links: ^6.4.0

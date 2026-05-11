@@ -6,6 +6,7 @@ import 'package:flutter_bloc_project_starter/common/services/analytics_service.d
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 
 import '../../../firebase/models/drink_type.dart';
 import '../../../firebase/models/user_model.dart';
@@ -16,8 +17,10 @@ class HomeCubit extends Cubit<HomeState> {
   HomeCubit({
     required FirestoreService firestoreService,
     required AnalyticsService analytics,
+    required ReminderSchedulerService reminderScheduler,
   })  : _firestoreService = firestoreService,
         _analytics = analytics,
+        _reminderScheduler = reminderScheduler,
         super(HomeState.initial()) {
     _anchoredToLiveToday = true;
     _listenDayRecords(state.selectedDate);
@@ -48,6 +51,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   final FirestoreService _firestoreService;
   final AnalyticsService _analytics;
+  final ReminderSchedulerService _reminderScheduler;
   StreamSubscription<List<WaterRecordModel>>? _recordsSub;
   StreamSubscription<UserModel?>? _profileSub;
   Timer? _dayRolloverTimer;
@@ -114,6 +118,7 @@ class HomeCubit extends Cubit<HomeState> {
   }) async {
     try {
       await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
+      unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
       unawaited(
         _analytics.logDrinkWater(
           volumeMl: volumeMl,

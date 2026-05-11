@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
+import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
+import 'package:flutter_bloc_project_starter/common/utils/utils.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
 
-import '../di/injector_module.dart';
-import '../utils/crashlytics.dart';
-import '../utils/utils.dart';
 import 'localization_service.dart';
 import 'logger.dart';
 import 'theme_box.dart';
@@ -35,6 +39,11 @@ class AppBootstrapper {
     }
 
     await InjectorModule.inject();
+
+    await ReminderSchedulerService.ensureTimeZonesInitialized();
+    if (InjectorModule.locator<AuthService>().currentUser != null) {
+      unawaited(InjectorModule.locator<ReminderSchedulerService>().rescheduleReminders());
+    }
 
     // Android: draw behind status/navigation bars so Flutter scaffold color is continuous
     // (avoids OEM default scrim differing from Material scaffold background on devices).

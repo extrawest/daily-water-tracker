@@ -13,6 +13,7 @@ import 'package:flutter_bloc_project_starter/features/preferences/widgets/remind
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({super.key});
@@ -30,6 +31,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       create: (_) => PreferencesCubit(
         authService: InjectorModule.locator<AuthService>(),
         firestoreService: InjectorModule.locator<FirestoreService>(),
+        reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
       )..initialize(),
       child: BlocConsumer<PreferencesCubit, PreferencesState>(
         listener: (context, state) {
