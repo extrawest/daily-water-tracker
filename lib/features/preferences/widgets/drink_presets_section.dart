@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/presets_info_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 /// Three compact ml inputs for home quick-add presets (saved with main Preferences Save).
@@ -72,8 +74,12 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
           context.read<PreferencesCubit>().setDrinkPreset(index, value);
         }
 
-        return ProfileSectionCard(
+        return PreferencesSectionShell(
           title: 'Drink presets',
+          onInfoTap: () => showPreferencesInfoSheet(
+            context,
+            body: const PresetsInfoSheet(),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

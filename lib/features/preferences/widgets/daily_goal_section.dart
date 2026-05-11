@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/goal_info_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 /// Daily hydration goal: prominent value, slider (500–5000 ml, step 50), weight-based toggle.
@@ -25,8 +27,12 @@ class DailyGoalSection extends StatelessWidget {
     final clamped = dailyGoalMl.clamp(kDailyGoalMinMl, kDailyGoalMaxMl);
     const divisions = (kDailyGoalMaxMl - kDailyGoalMinMl) ~/ kDailyGoalStepMl;
 
-    return ProfileSectionCard(
+    return PreferencesSectionShell(
       title: 'Daily hydration goal',
+      onInfoTap: () => showPreferencesInfoSheet(
+        context,
+        body: const GoalInfoSheet(),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -17,6 +17,7 @@ const String icMap = '$_images/ic_map.png';
 
 ///Svgs
 const String menuIc = '$_svgs/menu.svg';
+const String icInfoSvg = '$_svgs/info.svg';
 
 ///Brands
 const String appleMark = '$_images/apple_mark.png';
