@@ -17,6 +17,7 @@ import 'package:flutter_bloc_project_starter/features/account/widgets/account_me
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_item.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_profile_header.dart';
 import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
+import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
@@ -173,8 +174,8 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                           _divider(context),
                           AccountMenuItem(
                             leadingAsset: icUserHistory,
-                            title: 'Statistics',
-                            onTap: () => context.push(statisticsRoute),
+                            title: 'History',
+                            onTap: () => context.push(historyRoute, extra: context.read<HomeCubit>()),
                           ),
                           _divider(context),
                           AccountMenuItem(
