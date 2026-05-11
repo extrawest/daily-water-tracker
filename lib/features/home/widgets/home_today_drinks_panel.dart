@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/edit_water_record_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_drink_row.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_info_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-
-const double _kDrinkRowSvgSize = 28;
 
 /// Horizontal divider matching the date-bar tapered rule palette (`#AEBDCA` family):
 /// slightly thinner, softer “bloom” at the sides, and more transparent than the date pill rule.
@@ -142,124 +141,24 @@ class HomeTodayDrinksPanel extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final r = sorted[index];
-              return _DrinkRow(
+              return HydrationDrinkRow(
                 record: r,
                 timeLabel: timeFormat.format(r.timestamp),
                 coeffLabel: formatCoefficientUi(r.coefficient),
                 mutedColor: _muted.withValues(alpha: 0.95),
-                onOpenEdit: () => showEditWaterRecordSheet(context, record: r),
+                onTap: () => showEditWaterRecordSheet(context, record: r),
+                trailing: const SizedBox(
+                  height: 22,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: HomeDateBarChevronRight(),
+                  ),
+                ),
               );
             },
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DrinkRow extends StatelessWidget {
-  const _DrinkRow({
-    required this.record,
-    required this.timeLabel,
-    required this.coeffLabel,
-    required this.mutedColor,
-    required this.onOpenEdit,
-  });
-
-  final WaterRecordModel record;
-  final String timeLabel;
-  final String coeffLabel;
-  final Color mutedColor;
-  final VoidCallback onOpenEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.15,
-        );
-    final subtitleStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: mutedColor,
-          height: 1.2,
-          fontWeight: FontWeight.w900,
-        );
-    final volumeStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.1,
-        );
-    final coeffStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: mutedColor,
-          height: 1.15,
-          fontWeight: FontWeight.w900,
-        );
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onOpenEdit,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          child: Row(
-            children: [
-              SizedBox(
-                width: _kDrinkRowSvgSize,
-                height: _kDrinkRowSvgSize,
-                child: SvgPicture.asset(
-                  drinkTypeRowSvgAsset(record.drinkType),
-                  excludeFromSemantics: true,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      record.drinkType.displayLabel,
-                      style: titleStyle?.copyWith(color: scheme.onSurface),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      timeLabel,
-                      style: subtitleStyle,
-                      maxLines: 1,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${record.volumeMl} ml',
-                    style: volumeStyle?.copyWith(color: scheme.onSurface),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'coefficient $coeffLabel',
-                    style: coeffStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(width: 16),
-              const SizedBox(
-                height: 22,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: HomeDateBarChevronRight(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

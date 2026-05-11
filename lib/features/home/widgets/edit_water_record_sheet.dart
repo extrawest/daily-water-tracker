@@ -1,26 +1,32 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
+import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 
 const int _kVolumeStep = 50;
 const int _kVolumeMin = 1;
 const int _kVolumeMax = 15000;
 
-/// Bottom sheet: change drink type and volume; persists to Firestore via [HomeCubit].
+/// Bottom sheet: change drink type and volume; persists to Firestore.
 ///
-/// [HomeCubit] must be taken from the caller context (e.g. under [HomeScreen]) — modal routes
-/// do not inherit providers from the tab below, so we inject the same instance with [BlocProvider.value].
+/// Pass [homeCubit] when available (e.g. [HomeScreen]) so home state stays in sync; otherwise
+/// uses [FirestoreService] directly (e.g. History route without a cubit in scope).
 Future<void> showEditWaterRecordSheet(
   BuildContext context, {
   required WaterRecordModel record,
+  HomeCubit? homeCubit,
 }) {
-  final homeCubit = context.read<HomeCubit>();
+  final hc = homeCubit ?? _tryReadHomeCubit(context);
   return showModalBottomSheet<void>(
     context: context,
     useSafeArea: true,
@@ -29,6 +35,10 @@ Future<void> showEditWaterRecordSheet(
     barrierColor: Colors.black.withValues(alpha: 0.45),
     builder: (ctx) {
       final maxH = MediaQuery.sizeOf(ctx).height * 0.92;
+      final sheet = EditWaterRecordSheet(
+        record: record,
+        homeCubit: hc,
+      );
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -41,13 +51,7 @@ Future<void> showEditWaterRecordSheet(
             alignment: Alignment.bottomCenter,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxH),
-              child: BlocProvider.value(
-                value: homeCubit,
-                child: EditWaterRecordSheet(
-                  record: record,
-                  homeCubit: homeCubit,
-                ),
-              ),
+              child: hc != null ? BlocProvider.value(value: hc, child: sheet) : sheet,
             ),
           ),
         ],
@@ -56,15 +60,23 @@ Future<void> showEditWaterRecordSheet(
   );
 }
 
+HomeCubit? _tryReadHomeCubit(BuildContext context) {
+  try {
+    return context.read<HomeCubit>();
+  } catch (_) {
+    return null;
+  }
+}
+
 class EditWaterRecordSheet extends StatefulWidget {
   const EditWaterRecordSheet({
     super.key,
     required this.record,
-    required this.homeCubit,
+    this.homeCubit,
   });
 
   final WaterRecordModel record;
-  final HomeCubit homeCubit;
+  final HomeCubit? homeCubit;
 
   @override
   State<EditWaterRecordSheet> createState() => _EditWaterRecordSheetState();
@@ -85,16 +97,37 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
   bool get _dirty =>
       _drink != widget.record.drinkType || _volume != widget.record.volumeMl;
 
+  DateTime get _calendarDay =>
+      DateTime(widget.record.timestamp.year, widget.record.timestamp.month, widget.record.timestamp.day);
+
   Future<void> _save() async {
     if (!_dirty || _busy) return;
     setState(() => _busy = true);
     try {
-      await widget.homeCubit.updateWaterRecord(
-        recordKey: widget.record.recordKey,
-        volumeMl: _volume,
-        drinkType: _drink,
-        timestamp: widget.record.timestamp,
-      );
+      final hc = widget.homeCubit;
+      if (hc != null) {
+        await hc.updateWaterRecord(
+          recordKey: widget.record.recordKey,
+          volumeMl: _volume,
+          drinkType: _drink,
+          timestamp: widget.record.timestamp,
+          calendarDay: _calendarDay,
+        );
+      } else {
+        await InjectorModule.locator<FirestoreService>().updateDayWaterEntry(
+          calendarDay: _calendarDay,
+          recordKey: widget.record.recordKey,
+          volumeMl: _volume,
+          drinkType: _drink,
+          timestamp: widget.record.timestamp,
+        );
+        unawaited(
+          InjectorModule.locator<AnalyticsService>().logWaterRecordUpdated(
+            volumeMl: _volume,
+            drinkTypeWire: _drink.wireName,
+          ),
+        );
+      }
       if (mounted) Navigator.of(context).pop();
     } on FirebaseException catch (e) {
       if (mounted) {
@@ -125,7 +158,16 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
 
     setState(() => _busy = true);
     try {
-      await widget.homeCubit.deleteWaterRecord(widget.record.recordKey);
+      final hc = widget.homeCubit;
+      if (hc != null) {
+        await hc.deleteWaterRecord(widget.record.recordKey, calendarDay: _calendarDay);
+      } else {
+        await InjectorModule.locator<FirestoreService>().deleteDayWaterEntry(
+          calendarDay: _calendarDay,
+          recordKey: widget.record.recordKey,
+        );
+        unawaited(InjectorModule.locator<AnalyticsService>().logWaterRecordDeleted());
+      }
       if (mounted) Navigator.of(context).pop();
     } on FirebaseException catch (e) {
       if (mounted) {

@@ -131,16 +131,17 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  /// Updates one existing intake for the currently selected calendar day.
+  /// Updates one existing intake for [calendarDay], or the currently selected day when omitted.
   Future<void> updateWaterRecord({
     required String recordKey,
     required int volumeMl,
     required DrinkType drinkType,
     required DateTime timestamp,
+    DateTime? calendarDay,
   }) async {
     try {
       await _firestoreService.updateDayWaterEntry(
-        calendarDay: state.selectedDate,
+        calendarDay: calendarDay ?? state.selectedDate,
         recordKey: recordKey,
         volumeMl: volumeMl,
         drinkType: drinkType,
@@ -158,11 +159,11 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  /// Deletes one intake row for the currently selected calendar day.
-  Future<void> deleteWaterRecord(String recordKey) async {
+  /// Deletes one intake row for [calendarDay], or the currently selected day when omitted.
+  Future<void> deleteWaterRecord(String recordKey, {DateTime? calendarDay}) async {
     try {
       await _firestoreService.deleteDayWaterEntry(
-        calendarDay: state.selectedDate,
+        calendarDay: calendarDay ?? state.selectedDate,
         recordKey: recordKey,
       );
       unawaited(_analytics.logWaterRecordDeleted());

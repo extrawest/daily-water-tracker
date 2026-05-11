@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
@@ -322,6 +323,41 @@ class FirestoreService {
       sum += r.effectiveHydrationMl;
     }
     return sum;
+  }
+
+  /// All drink entries across every day document, newest first (by event time).
+  Stream<List<HydrationLogEntry>> watchHydrationLog() {
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      return Stream<List<HydrationLogEntry>>.value(const <HydrationLogEntry>[]);
+    }
+
+    return days.snapshots().map((snapshot) {
+      final out = <HydrationLogEntry>[];
+      for (final doc in snapshot.docs) {
+        final calendarDay = _calendarDayFromDayDocId(doc.id);
+        if (calendarDay == null) continue;
+        final records = _recordsFromDaySnapshot(doc.data(), calendarDay);
+        for (final r in records) {
+          out.add(HydrationLogEntry(record: r, calendarDay: calendarDay));
+        }
+      }
+      out.sort((a, b) => b.record.timestamp.compareTo(a.record.timestamp));
+      return out;
+    });
+  }
+
+  DateTime? _calendarDayFromDayDocId(String docId) {
+    try {
+      final parts = docId.split('-');
+      if (parts.length != 3) return null;
+      final y = int.parse(parts[0]);
+      final m = int.parse(parts[1]);
+      final d = int.parse(parts[2]);
+      return DateTime(y, m, d);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Aggregates hydration for the last [dayCount] calendar days (including today), using the same

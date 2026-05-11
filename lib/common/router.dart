@@ -8,6 +8,9 @@ import 'package:flutter_bloc_project_starter/features/app_update/screens/app_upd
 import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
 import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen.dart';
+import 'package:flutter_bloc_project_starter/features/history/cubit/history_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/history/screens/history_screen.dart';
+import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/screens/preferences_screen.dart';
 import 'package:flutter_bloc_project_starter/features/profile/screens/profile_screen.dart';
@@ -46,6 +49,7 @@ const String firstPageRoute = '/pages/1';
 const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
 const String statisticsRoute = '/statistics';
+const String historyRoute = '/history';
 
 final goRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
@@ -144,6 +148,24 @@ final goRouter = GoRouter(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
       ),
+    ),
+    GoRoute(
+      path: historyRoute,
+      name: 'History',
+      pageBuilder: (context, state) {
+        final homeCubit = state.extra as HomeCubit?;
+        return _TransitionPage(
+          key: state.pageKey,
+          child: BlocProvider(
+            create: (_) => HistoryCubit(
+              firestoreService: InjectorModule.locator<FirestoreService>(),
+            ),
+            child: HistoryScreen(homeCubit: homeCubit),
+          ),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      },
     ),
     GoRoute(
       path: preferencesRoute,
