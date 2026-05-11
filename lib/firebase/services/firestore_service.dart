@@ -122,6 +122,8 @@ class FirestoreService {
     List<int>? drinkPresets,
     int? reminderIntervalHours,
     bool clearReminderIntervalHours = false,
+    int? reminderIntervalMinutes,
+    bool clearReminderIntervalMinutes = false,
     String? quietHoursStart,
     String? quietHoursEnd,
     bool clearQuietHoursStart = false,
@@ -147,6 +149,11 @@ class FirestoreService {
       payload['reminder_interval_hours'] = reminderIntervalHours;
     } else if (clearReminderIntervalHours) {
       payload['reminder_interval_hours'] = FieldValue.delete();
+    }
+    if (reminderIntervalMinutes != null) {
+      payload['reminder_interval_minutes'] = reminderIntervalMinutes;
+    } else if (clearReminderIntervalMinutes) {
+      payload['reminder_interval_minutes'] = FieldValue.delete();
     }
     if (quietHoursStart != null) {
       payload['quiet_hours_start'] = quietHoursStart;

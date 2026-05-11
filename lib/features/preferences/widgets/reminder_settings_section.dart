@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/utils/quiet_hours_format.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/reminders_info_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
@@ -12,10 +14,18 @@ import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 class ReminderSettingsSection extends StatelessWidget {
   const ReminderSettingsSection({super.key});
 
-  static int? _dropdownValue(int? raw) {
+  static int? _hourlyDropdownValue(int? raw) {
     if (raw == null || raw <= 0) return null;
     if (raw >= 1 && raw <= 4) return raw;
     return null;
+  }
+
+  static int? _dropdownValue(PreferencesLoaded state) {
+    if (flutterFlavor.isDev &&
+        state.reminderIntervalMinutesDraft == kDebugReminderIntervalMinutes) {
+      return kReminderDropdownDebugThreeMinutes;
+    }
+    return _hourlyDropdownValue(state.reminderIntervalDraft);
   }
 
   static Future<void> _pickStart(BuildContext context, PreferencesLoaded loaded) async {
@@ -74,7 +84,7 @@ class ReminderSettingsSection extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final ddValue = _dropdownValue(state.reminderIntervalDraft);
+        final ddValue = _dropdownValue(state);
         final remindersOn = ddValue != null;
 
         final startLabel =
@@ -124,25 +134,31 @@ class ReminderSettingsSection extends StatelessWidget {
                     value: ddValue,
                     isExpanded: true,
                     items: [
-                      DropdownMenuItem<int?>(
+                      const DropdownMenuItem<int?>(
+                        value: null,
                         child: Text('Off'),
                       ),
-                      DropdownMenuItem<int?>(
+                      const DropdownMenuItem<int?>(
                         value: 1,
                         child: Text('Every 1 hour'),
                       ),
-                      DropdownMenuItem<int?>(
+                      const DropdownMenuItem<int?>(
                         value: 2,
                         child: Text('Every 2 hours'),
                       ),
-                      DropdownMenuItem<int?>(
+                      const DropdownMenuItem<int?>(
                         value: 3,
                         child: Text('Every 3 hours'),
                       ),
-                      DropdownMenuItem<int?>(
+                      const DropdownMenuItem<int?>(
                         value: 4,
                         child: Text('Every 4 hours'),
                       ),
+                      if (flutterFlavor.isDev)
+                        const DropdownMenuItem<int?>(
+                          value: kReminderDropdownDebugThreeMinutes,
+                          child: Text('Every 3 minutes (DEBUG)'),
+                        ),
                     ],
                     onChanged: (v) =>
                         context.read<PreferencesCubit>().setReminderInterval(v),

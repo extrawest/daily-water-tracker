@@ -86,6 +86,7 @@ class InjectorModule {
         authService: locator<AuthService>(),
         firestoreService: locator<FirestoreService>(),
         localNotifications: locator<LocalNotificationsService>(),
+        isDevBuild: () => flutterFlavor.isDev,
       ),
     );
 

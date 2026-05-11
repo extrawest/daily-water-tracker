@@ -22,6 +22,7 @@ class UserModel {
     this.lastLogin,
     this.drinkPresets = kDefaultDrinkPresetsMl,
     this.reminderIntervalHours,
+    this.reminderIntervalMinutes,
     this.quietHoursStart,
     this.quietHoursEnd,
   });
@@ -67,6 +68,9 @@ class UserModel {
   /// Optional reminder interval (hours); null = not configured.
   final int? reminderIntervalHours;
 
+  /// Optional short interval in minutes (DEV QA: e.g. 3). Ignored by prod scheduler.
+  final int? reminderIntervalMinutes;
+
   /// Optional quiet window local times e.g. `"22:00"`.
   final String? quietHoursStart;
   final String? quietHoursEnd;
@@ -87,6 +91,7 @@ class UserModel {
       if (photoUrl != null) 'photo_url': photoUrl,
       if (fcmToken != null) 'fcm_token': fcmToken,
       if (reminderIntervalHours != null) 'reminder_interval_hours': reminderIntervalHours,
+      if (reminderIntervalMinutes != null) 'reminder_interval_minutes': reminderIntervalMinutes,
       if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,
       if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,
     };
@@ -110,6 +115,7 @@ class UserModel {
     DateTime? lastLogin,
     List<int>? drinkPresets,
     Object? reminderIntervalHours = _unset,
+    Object? reminderIntervalMinutes = _unset,
     Object? quietHoursStart = _unset,
     Object? quietHoursEnd = _unset,
   }) {
@@ -131,6 +137,9 @@ class UserModel {
       reminderIntervalHours: identical(reminderIntervalHours, _unset)
           ? this.reminderIntervalHours
           : reminderIntervalHours as int?,
+      reminderIntervalMinutes: identical(reminderIntervalMinutes, _unset)
+          ? this.reminderIntervalMinutes
+          : reminderIntervalMinutes as int?,
       quietHoursStart: identical(quietHoursStart, _unset)
           ? this.quietHoursStart
           : quietHoursStart as String?,
@@ -163,12 +172,20 @@ class UserModel {
       lastLogin: _readDateTime(data['last_login']),
       drinkPresets: _readDrinkPresets(data['drink_presets']),
       reminderIntervalHours: _readReminderHours(data['reminder_interval_hours']),
+      reminderIntervalMinutes: _readReminderMinutes(data['reminder_interval_minutes']),
       quietHoursStart: _trimOrNull(data['quiet_hours_start'] as String?),
       quietHoursEnd: _trimOrNull(data['quiet_hours_end'] as String?),
     );
   }
 
   static int? _readReminderHours(Object? raw) {
+    if (raw == null) return null;
+    final n = raw is int ? raw : (raw is num ? raw.round() : null);
+    if (n == null || n <= 0) return null;
+    return n;
+  }
+
+  static int? _readReminderMinutes(Object? raw) {
     if (raw == null) return null;
     final n = raw is int ? raw : (raw is num ? raw.round() : null);
     if (n == null || n <= 0) return null;

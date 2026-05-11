@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
@@ -61,18 +63,21 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
         final reminderBlock = !prev.reminderDraftDirty && !prev.isSaving
             ? (
-                _reminderUi(profile.reminderIntervalHours),
+                _hoursDraftFromProfile(profile),
+                _minutesDraftFromProfile(profile),
                 profile.quietHoursStart,
                 profile.quietHoursEnd,
               )
             : (
                 prev.reminderIntervalDraft,
+                prev.reminderIntervalMinutesDraft,
                 prev.quietHoursStartDraft,
                 prev.quietHoursEndDraft,
               );
-        final reminderD = reminderBlock.$1;
-        final quietS = reminderBlock.$2;
-        final quietE = reminderBlock.$3;
+        final reminderH = reminderBlock.$1;
+        final reminderMin = reminderBlock.$2;
+        final quietS = reminderBlock.$3;
+        final quietE = reminderBlock.$4;
 
         emit(
           prev.copyWith(
@@ -83,7 +88,8 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             goalDraftDirty: goalDirty,
             drinkPresetsDraft: presets,
             presetsDraftDirty: prev.presetsDraftDirty,
-            reminderIntervalDraft: reminderD,
+            reminderIntervalDraft: reminderH,
+            reminderIntervalMinutesDraft: reminderMin,
             quietHoursStartDraft: quietS,
             quietHoursEndDraft: quietE,
             reminderDraftDirty: prev.reminderDraftDirty,
@@ -100,7 +106,8 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             goalDraftDirty: false,
             drinkPresetsDraft: normalizeDrinkPresetsMl(profile.drinkPresets),
             presetsDraftDirty: false,
-            reminderIntervalDraft: _reminderUi(profile.reminderIntervalHours),
+            reminderIntervalDraft: _hoursDraftFromProfile(profile),
+            reminderIntervalMinutesDraft: _minutesDraftFromProfile(profile),
             quietHoursStartDraft: profile.quietHoursStart,
             quietHoursEndDraft: profile.quietHoursEnd,
             reminderDraftDirty: false,
@@ -111,7 +118,22 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     });
   }
 
-  static int? _reminderUi(int? h) {
+  /// Hourly reminder draft; null when using minute-based (DEV) interval.
+  static int? _hoursDraftFromProfile(UserModel p) {
+    if (flutterFlavor.isDev && (p.reminderIntervalMinutes ?? 0) > 0) {
+      return null;
+    }
+    return _reminderUiHours(p.reminderIntervalHours);
+  }
+
+  static int? _minutesDraftFromProfile(UserModel p) {
+    if (!flutterFlavor.isDev) return null;
+    final m = p.reminderIntervalMinutes;
+    if (m != null && m > 0) return m;
+    return null;
+  }
+
+  static int? _reminderUiHours(int? h) {
     if (h == null || h <= 0) return null;
     return h;
   }
@@ -177,10 +199,28 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     emit(s.copyWith(drinkPresetsDraft: next, presetsDraftDirty: true));
   }
 
-  void setReminderInterval(int? hours) {
+  void setReminderInterval(int? v) {
     final s = state;
     if (s is! PreferencesLoaded) return;
-    final h = (hours == null || hours <= 0) ? null : hours;
+
+    if (v == kReminderDropdownDebugThreeMinutes) {
+      if (!flutterFlavor.isDev) return;
+      final quietStart =
+          s.quietHoursStartDraft ?? s.profile.quietHoursStart ?? '22:00';
+      final quietEnd = s.quietHoursEndDraft ?? s.profile.quietHoursEnd ?? '08:00';
+      emit(
+        s.copyWith(
+          reminderIntervalDraft: null,
+          reminderIntervalMinutesDraft: kDebugReminderIntervalMinutes,
+          quietHoursStartDraft: quietStart,
+          quietHoursEndDraft: quietEnd,
+          reminderDraftDirty: true,
+        ),
+      );
+      return;
+    }
+
+    final h = (v == null || v <= 0) ? null : v;
     final quietStart =
         h != null ? (s.quietHoursStartDraft ?? s.profile.quietHoursStart ?? '22:00') : s.quietHoursStartDraft;
     final quietEnd =
@@ -188,6 +228,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     emit(
       s.copyWith(
         reminderIntervalDraft: h,
+        reminderIntervalMinutesDraft: null,
         quietHoursStartDraft: quietStart,
         quietHoursEndDraft: quietEnd,
         reminderDraftDirty: true,
@@ -215,8 +256,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     emit(current.copyWith(isSaving: true, errorMessage: null));
     try {
       final resolvedPresets = normalizeDrinkPresetsMl(current.drinkPresetsDraft);
-      final off =
-          current.reminderIntervalDraft == null || current.reminderIntervalDraft! <= 0;
+      final off = !current.remindersOnInDraft;
       final start =
           current.quietHoursStartDraft ?? current.profile.quietHoursStart ?? '22:00';
       final end = current.quietHoursEndDraft ?? current.profile.quietHoursEnd ?? '08:00';
@@ -233,6 +273,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           isAutoGoalEnabled: current.isAutoGoalDraft,
           drinkPresets: resolvedPresets,
           clearReminderIntervalHours: true,
+          clearReminderIntervalMinutes: true,
           clearQuietHoursStart: true,
           clearQuietHoursEnd: true,
         );
@@ -246,6 +287,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             reminderDraftDirty: false,
             profile: baseProfile.copyWith(
               reminderIntervalHours: null,
+              reminderIntervalMinutes: null,
               quietHoursStart: null,
               quietHoursEnd: null,
             ),
@@ -253,14 +295,32 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           ),
         );
       } else {
-        await _firestoreService.updateUserProfile(
-          dailyGoalMl: current.dailyGoalMlDraft,
-          isAutoGoalEnabled: current.isAutoGoalDraft,
-          drinkPresets: resolvedPresets,
-          reminderIntervalHours: current.reminderIntervalDraft,
-          quietHoursStart: start,
-          quietHoursEnd: end,
-        );
+        final debugMinutes = flutterFlavor.isDev &&
+            (current.reminderIntervalMinutesDraft == kDebugReminderIntervalMinutes) &&
+            (current.reminderIntervalDraft == null);
+
+        if (debugMinutes) {
+          await _firestoreService.updateUserProfile(
+            dailyGoalMl: current.dailyGoalMlDraft,
+            isAutoGoalEnabled: current.isAutoGoalDraft,
+            drinkPresets: resolvedPresets,
+            clearReminderIntervalHours: true,
+            reminderIntervalMinutes: kDebugReminderIntervalMinutes,
+            quietHoursStart: start,
+            quietHoursEnd: end,
+          );
+        } else {
+          await _firestoreService.updateUserProfile(
+            dailyGoalMl: current.dailyGoalMlDraft,
+            isAutoGoalEnabled: current.isAutoGoalDraft,
+            drinkPresets: resolvedPresets,
+            reminderIntervalHours: current.reminderIntervalDraft,
+            clearReminderIntervalMinutes: true,
+            quietHoursStart: start,
+            quietHoursEnd: end,
+          );
+        }
+
         unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
         emit(
           current.copyWith(
@@ -270,7 +330,8 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             presetsDraftDirty: false,
             reminderDraftDirty: false,
             profile: baseProfile.copyWith(
-              reminderIntervalHours: current.reminderIntervalDraft,
+              reminderIntervalHours: debugMinutes ? null : current.reminderIntervalDraft,
+              reminderIntervalMinutes: debugMinutes ? kDebugReminderIntervalMinutes : null,
               quietHoursStart: start,
               quietHoursEnd: end,
             ),

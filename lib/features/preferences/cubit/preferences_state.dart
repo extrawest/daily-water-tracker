@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 
@@ -23,6 +24,7 @@ class PreferencesLoaded extends PreferencesState {
     required this.drinkPresetsDraft,
     required this.presetsDraftDirty,
     required this.reminderIntervalDraft,
+    required this.reminderIntervalMinutesDraft,
     required this.quietHoursStartDraft,
     required this.quietHoursEndDraft,
     required this.reminderDraftDirty,
@@ -43,8 +45,12 @@ class PreferencesLoaded extends PreferencesState {
   final List<int> drinkPresetsDraft;
   final bool presetsDraftDirty;
 
-  /// `null` or treat as off when saving — UI “Off”.
+  /// `null` or ≤0 = off for hourly mode — UI “Off” when no minute interval.
   final int? reminderIntervalDraft;
+
+  /// DEV: short interval in minutes (e.g. 3). Null when using hourly draft.
+  final int? reminderIntervalMinutesDraft;
+
   final String? quietHoursStartDraft;
   final String? quietHoursEndDraft;
   final bool reminderDraftDirty;
@@ -59,21 +65,38 @@ class PreferencesLoaded extends PreferencesState {
     final a = normalizeDrinkPresetsMl(drinkPresetsDraft);
     final b = normalizeDrinkPresetsMl(profile.drinkPresets);
     if (a[0] != b[0] || a[1] != b[1] || a[2] != b[2]) return true;
-    if (_normalizedReminder(reminderIntervalDraft) !=
-        _normalizedReminder(profile.reminderIntervalHours)) {
-      return true;
-    }
-    final reminderOn = _normalizedReminder(reminderIntervalDraft) != null;
-    if (reminderOn) {
+    if (_reminderPrefsDifferFromProfile) return true;
+    if (remindersOnInDraft) {
       if ((quietHoursStartDraft ?? '') != (profile.quietHoursStart ?? '')) return true;
       if ((quietHoursEndDraft ?? '') != (profile.quietHoursEnd ?? '')) return true;
     }
     return false;
   }
 
-  static int? _normalizedReminder(int? h) {
+  bool get remindersOnInDraft {
+    final h = reminderIntervalDraft;
+    final m = reminderIntervalMinutesDraft;
+    return (h != null && h > 0) || (m != null && m > 0);
+  }
+
+  bool get _reminderPrefsDifferFromProfile {
+    final ph = _normHours(profile.reminderIntervalHours);
+    final pm = _normMinutesForCompare(profile.reminderIntervalMinutes);
+    final dh = _normHours(reminderIntervalDraft);
+    final dm = _normMinutesForCompare(reminderIntervalMinutesDraft);
+    return ph != dh || pm != dm;
+  }
+
+  static int? _normHours(int? h) {
     if (h == null || h <= 0) return null;
     return h;
+  }
+
+  /// In prod, ignore Firestore minute interval so stray DEV-only data does not dirty the form.
+  static int? _normMinutesForCompare(int? m) {
+    if (!flutterFlavor.isDev) return null;
+    if (m == null || m <= 0) return null;
+    return m;
   }
 
   @override
@@ -86,6 +109,7 @@ class PreferencesLoaded extends PreferencesState {
         drinkPresetsDraft,
         presetsDraftDirty,
         reminderIntervalDraft,
+        reminderIntervalMinutesDraft,
         quietHoursStartDraft,
         quietHoursEndDraft,
         reminderDraftDirty,
@@ -103,6 +127,7 @@ class PreferencesLoaded extends PreferencesState {
     List<int>? drinkPresetsDraft,
     bool? presetsDraftDirty,
     Object? reminderIntervalDraft = _noChange,
+    Object? reminderIntervalMinutesDraft = _noChange,
     Object? quietHoursStartDraft = _noChange,
     Object? quietHoursEndDraft = _noChange,
     bool? reminderDraftDirty,
@@ -121,6 +146,9 @@ class PreferencesLoaded extends PreferencesState {
       reminderIntervalDraft: identical(reminderIntervalDraft, _noChange)
           ? this.reminderIntervalDraft
           : reminderIntervalDraft as int?,
+      reminderIntervalMinutesDraft: identical(reminderIntervalMinutesDraft, _noChange)
+          ? this.reminderIntervalMinutesDraft
+          : reminderIntervalMinutesDraft as int?,
       quietHoursStartDraft: identical(quietHoursStartDraft, _noChange)
           ? this.quietHoursStartDraft
           : quietHoursStartDraft as String?,

@@ -10,6 +10,7 @@ class AppGradientButton extends StatelessWidget {
     this.busy = false,
     this.height = 54,
     this.radius = 18,
+    this.icon,
   });
 
   final String label;
@@ -18,6 +19,7 @@ class AppGradientButton extends StatelessWidget {
   final bool busy;
   final double height;
   final double radius;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -72,13 +74,28 @@ class AppGradientButton extends StatelessWidget {
                           color: Colors.white,
                         ),
                       )
-                    : Text(
-                        label,
-                        style: theme.titleSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.05,
-                        ),
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon, color: Colors.white, size: 22),
+                            const SizedBox(width: 10),
+                          ],
+                          Flexible(
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.titleSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.05,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ),
