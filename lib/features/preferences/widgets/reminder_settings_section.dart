@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/utils/quiet_hours_format.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/reminders_info_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 /// Reminder interval + optional quiet hours (saved with main Preferences Save).
@@ -79,8 +81,12 @@ class ReminderSettingsSection extends StatelessWidget {
             state.quietHoursStartDraft ?? state.profile.quietHoursStart ?? '22:00';
         final endLabel = state.quietHoursEndDraft ?? state.profile.quietHoursEnd ?? '08:00';
 
-        return ProfileSectionCard(
+        return PreferencesSectionShell(
           title: 'Reminders',
+          onInfoTap: () => showPreferencesInfoSheet(
+            context,
+            body: const RemindersInfoSheet(),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -95,7 +101,7 @@ class ReminderSettingsSection extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: 'Reminder interval',
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                   filled: true,
                   fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                   border: OutlineInputBorder(

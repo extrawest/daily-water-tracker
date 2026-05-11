@@ -17,7 +17,8 @@ class PreferencesLoaded extends PreferencesState {
   const PreferencesLoaded({
     required this.profile,
     required this.dailyGoalMlDraft,
-    required this.useWeightBasedGoal,
+    required this.isAutoGoalDraft,
+    required this.autoGoalDraftDirty,
     required this.goalDraftDirty,
     required this.drinkPresetsDraft,
     required this.presetsDraftDirty,
@@ -34,7 +35,8 @@ class PreferencesLoaded extends PreferencesState {
 
   final UserModel profile;
   final int dailyGoalMlDraft;
-  final bool useWeightBasedGoal;
+  final bool isAutoGoalDraft;
+  final bool autoGoalDraftDirty;
   final bool goalDraftDirty;
 
   /// Three quick-add volumes (ml).
@@ -52,6 +54,7 @@ class PreferencesLoaded extends PreferencesState {
   final String? snackMessage;
 
   bool get hasUnsavedChanges {
+    if (isAutoGoalDraft != profile.isAutoGoalEnabled) return true;
     if (dailyGoalMlDraft != profile.dailyGoalMl) return true;
     final a = normalizeDrinkPresetsMl(drinkPresetsDraft);
     final b = normalizeDrinkPresetsMl(profile.drinkPresets);
@@ -77,7 +80,8 @@ class PreferencesLoaded extends PreferencesState {
   List<Object?> get props => [
         profile,
         dailyGoalMlDraft,
-        useWeightBasedGoal,
+        isAutoGoalDraft,
+        autoGoalDraftDirty,
         goalDraftDirty,
         drinkPresetsDraft,
         presetsDraftDirty,
@@ -93,7 +97,8 @@ class PreferencesLoaded extends PreferencesState {
   PreferencesLoaded copyWith({
     UserModel? profile,
     int? dailyGoalMlDraft,
-    bool? useWeightBasedGoal,
+    bool? isAutoGoalDraft,
+    bool? autoGoalDraftDirty,
     bool? goalDraftDirty,
     List<int>? drinkPresetsDraft,
     bool? presetsDraftDirty,
@@ -108,7 +113,8 @@ class PreferencesLoaded extends PreferencesState {
     return PreferencesLoaded(
       profile: profile ?? this.profile,
       dailyGoalMlDraft: dailyGoalMlDraft ?? this.dailyGoalMlDraft,
-      useWeightBasedGoal: useWeightBasedGoal ?? this.useWeightBasedGoal,
+      isAutoGoalDraft: isAutoGoalDraft ?? this.isAutoGoalDraft,
+      autoGoalDraftDirty: autoGoalDraftDirty ?? this.autoGoalDraftDirty,
       goalDraftDirty: goalDraftDirty ?? this.goalDraftDirty,
       drinkPresetsDraft: drinkPresetsDraft ?? this.drinkPresetsDraft,
       presetsDraftDirty: presetsDraftDirty ?? this.presetsDraftDirty,

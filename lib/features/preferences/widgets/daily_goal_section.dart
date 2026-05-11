@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/goal_info_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 /// Daily hydration goal: prominent value, slider (500–5000 ml, step 50), weight-based toggle.
@@ -9,15 +11,15 @@ class DailyGoalSection extends StatelessWidget {
   const DailyGoalSection({
     super.key,
     required this.dailyGoalMl,
-    required this.useWeightBasedGoal,
+    required this.isAutoGoalDraft,
     required this.onGoalMlChanged,
-    required this.onWeightBasedChanged,
+    required this.onAutoGoalChanged,
   });
 
   final int dailyGoalMl;
-  final bool useWeightBasedGoal;
+  final bool isAutoGoalDraft;
   final ValueChanged<int> onGoalMlChanged;
-  final ValueChanged<bool> onWeightBasedChanged;
+  final ValueChanged<bool> onAutoGoalChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +27,12 @@ class DailyGoalSection extends StatelessWidget {
     final clamped = dailyGoalMl.clamp(kDailyGoalMinMl, kDailyGoalMaxMl);
     const divisions = (kDailyGoalMaxMl - kDailyGoalMinMl) ~/ kDailyGoalStepMl;
 
-    return ProfileSectionCard(
+    return PreferencesSectionShell(
       title: 'Daily hydration goal',
+      onInfoTap: () => showPreferencesInfoSheet(
+        context,
+        body: const GoalInfoSheet(),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -64,7 +70,7 @@ class DailyGoalSection extends StatelessWidget {
               divisions: divisions,
               value: clamped.toDouble(),
               label: '$clamped ml',
-              onChanged: useWeightBasedGoal
+              onChanged: isAutoGoalDraft
                   ? null
                   : (v) {
                       onGoalMlChanged(v.round());
@@ -110,14 +116,14 @@ class DailyGoalSection extends StatelessWidget {
                   ),
                 ),
                 CupertinoSwitch(
-                  value: useWeightBasedGoal,
+                  value: isAutoGoalDraft,
                   activeTrackColor: brandBlue,
-                  onChanged: onWeightBasedChanged,
+                  onChanged: onAutoGoalChanged,
                 ),
               ],
             ),
           ),
-          if (useWeightBasedGoal) ...[
+          if (isAutoGoalDraft) ...[
             const SizedBox(height: 10),
             Text(
               'Goal follows your profile weight. Turn off to adjust manually.',

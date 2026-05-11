@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class LocalNotificationsService {
   LocalNotificationsService({FlutterLocalNotificationsPlugin? plugin})
@@ -19,7 +20,11 @@ class LocalNotificationsService {
     required Future<void> Function(String? route) onNotificationTap,
   }) async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidInit);
+    const iosInit = DarwinInitializationSettings();
+    const initSettings = InitializationSettings(
+      android: androidInit,
+      iOS: iosInit,
+    );
 
     await _plugin.initialize(
       initSettings,
@@ -35,8 +40,15 @@ class LocalNotificationsService {
 
   @pragma('vm:entry-point')
   static void _backgroundTapHandler(NotificationResponse response) {
-    // No-op: UI navigation is handled on app start via Firebase getInitialMessage/onMessageOpenedApp.
-    // This exists to satisfy plugin requirements for background callback entry-point.
+    // Navigation is handled after [initialize] via [consumeLaunchNotificationRoute] or the tap callback.
+    // Required top-level entry point for Android background notification actions.
+  }
+
+  /// Call after [initialize]. Handles cold start when the user opened the app from a notification.
+  Future<String?> consumeLaunchNotificationRoute() async {
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details == null || !details.didNotificationLaunchApp) return null;
+    return _parseRouteFromPayload(details.notificationResponse?.payload);
   }
 
   Future<void> _ensureAndroidChannel() async {
@@ -51,6 +63,17 @@ class LocalNotificationsService {
     );
 
     await android.createNotificationChannel(channel);
+  }
+
+  Future<void> requestIosNotificationPermissions() async {
+    final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    await ios?.requestPermissions(alert: true, badge: true, sound: true);
+  }
+
+  /// Android 12+ exact alarm permission when using [AndroidScheduleMode.exactAllowWhileIdle].
+  Future<void> requestAndroidExactAlarmPermission() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestExactAlarmsPermission();
   }
 
   Future<void> showForegroundNotification({
@@ -70,8 +93,54 @@ class LocalNotificationsService {
       icon: 'ic_notification',
     );
 
-    const details = NotificationDetails(android: androidDetails);
+    const iosDetails = DarwinNotificationDetails();
+    const details = NotificationDetails(android: androidDetails, iOS: iosDetails);
     await _plugin.show(id, title, body, details, payload: payload);
+  }
+
+  /// One-shot local notification at [when] (device local wall clock).
+  Future<void> scheduleZonedOneShot({
+    required int id,
+    required DateTime when,
+    required String title,
+    required String body,
+    required String routePayload,
+  }) async {
+    if (!when.isAfter(DateTime.now())) return;
+
+    const androidDetails = AndroidNotificationDetails(
+      defaultChannelId,
+      defaultChannelName,
+      channelDescription: defaultChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: 'ic_notification',
+    );
+    const iosDetails = DarwinNotificationDetails();
+    const details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+
+    final scheduled = tz.TZDateTime.from(when, tz.local);
+    final androidMode = defaultTargetPlatform == TargetPlatform.android
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+
+    await _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      scheduled,
+      details,
+      androidScheduleMode: androidMode,
+      payload: jsonEncode(<String, dynamic>{payloadRouteKey: routePayload}),
+    );
+  }
+
+  Future<void> cancelNotification(int id) => _plugin.cancel(id);
+
+  Future<void> cancelNotificationIdsInclusive(int startId, int endId) async {
+    for (var id = startId; id <= endId; id++) {
+      await _plugin.cancel(id);
+    }
   }
 
   static String? _encodePayload(Map<String, dynamic>? data) {
@@ -98,4 +167,3 @@ class LocalNotificationsService {
     return null;
   }
 }
-

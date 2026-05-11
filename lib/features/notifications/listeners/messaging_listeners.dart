@@ -8,6 +8,7 @@ import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 
 /// FCM wiring: permission/token after sign-in, routing from notification taps.
 class MessagingListeners extends StatefulWidget {
@@ -35,10 +36,17 @@ class _MessagingListenersState extends State<MessagingListeners> {
   void initState() {
     super.initState();
 
-    final localInit = _localNotifications.initialize(onNotificationTap: (route) async {
-      if (!mounted) return;
-      _routeByName(route);
-    });
+    final Future<void> localInit = () async {
+      await _localNotifications.initialize(onNotificationTap: (route) async {
+        if (!mounted) return;
+        _routeByName(route);
+      });
+      final coldRoute = await _localNotifications.consumeLaunchNotificationRoute();
+      if (!mounted || coldRoute == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _routeByName(coldRoute);
+      });
+    }();
 
     // When user taps a notification while app is in background.
     _openedSub = _messaging.onMessageOpenedApp.listen((message) {
@@ -65,6 +73,7 @@ class _MessagingListenersState extends State<MessagingListeners> {
     _authSub = _auth.authStateChanges().listen((user) {
       if (user == null) {
         unawaited(_messaging.teardownPushForSignedOutUser());
+        unawaited(InjectorModule.locator<ReminderSchedulerService>().cancelAllScheduled());
         return;
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -94,6 +103,10 @@ class _MessagingListenersState extends State<MessagingListeners> {
 
   void _routeByName(String? route) {
     switch ((route ?? '').trim()) {
+      case ReminderSchedulerService.hydrationReminderRoute:
+        unawaited(InjectorModule.locator<ReminderSchedulerService>().rescheduleReminders());
+        goRouter.go(homeRoute);
+        return;
       case 'account':
       case '':
         goRouter.go(accountRoute);
@@ -116,4 +129,3 @@ class _MessagingListenersState extends State<MessagingListeners> {
   @override
   Widget build(BuildContext context) => widget.child;
 }
-

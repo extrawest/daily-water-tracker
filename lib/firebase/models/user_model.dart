@@ -11,6 +11,7 @@ class UserModel {
     required this.userName,
     required this.email,
     required this.dailyGoalMl,
+    this.isAutoGoalEnabled = false,
     this.firstName,
     this.lastName,
     this.weightKg,
@@ -31,6 +32,9 @@ class UserModel {
 
   /// Target hydration per day (maps to `daily_goal_ml` and `daily_water_limit` in Firestore).
   final int dailyGoalMl;
+
+  /// When true, [dailyGoalMl] is derived from [weightKg] (~35 ml/kg) and kept in sync.
+  final bool isAutoGoalEnabled;
 
   /// Legacy alias used by home / analytics paths (`daily_water_limit`).
   int get dailyWaterLimit => dailyGoalMl;
@@ -73,6 +77,7 @@ class UserModel {
       'email': email,
       'daily_goal_ml': dailyGoalMl,
       'daily_water_limit': dailyGoalMl,
+      'is_auto_goal_enabled': isAutoGoalEnabled,
       'drink_presets': drinkPresets,
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
@@ -94,6 +99,7 @@ class UserModel {
     String? userName,
     String? email,
     int? dailyGoalMl,
+    bool? isAutoGoalEnabled,
     String? firstName,
     String? lastName,
     int? weightKg,
@@ -112,6 +118,7 @@ class UserModel {
       userName: userName ?? this.userName,
       email: email ?? this.email,
       dailyGoalMl: dailyGoalMl ?? this.dailyGoalMl,
+      isAutoGoalEnabled: isAutoGoalEnabled ?? this.isAutoGoalEnabled,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       weightKg: weightKg ?? this.weightKg,
@@ -145,6 +152,7 @@ class UserModel {
       userName: (data['user_name'] as String?)?.trim().isNotEmpty == true ? data['user_name'] as String : 'User',
       email: (data['email'] as String?) ?? '',
       dailyGoalMl: goalMl,
+      isAutoGoalEnabled: data['is_auto_goal_enabled'] as bool? ?? false,
       firstName: (data['first_name'] as String?)?.trim().isNotEmpty == true ? (data['first_name'] as String).trim() : null,
       lastName: (data['last_name'] as String?)?.trim().isNotEmpty == true ? (data['last_name'] as String).trim() : null,
       weightKg: data['weight_kg'] as int?,

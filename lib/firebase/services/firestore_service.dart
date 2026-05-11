@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
+import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
@@ -125,6 +126,7 @@ class FirestoreService {
     String? quietHoursEnd,
     bool clearQuietHoursStart = false,
     bool clearQuietHoursEnd = false,
+    bool? isAutoGoalEnabled,
   }) async {
     final doc = _userDocOrNull;
     if (doc == null) return;
@@ -136,6 +138,9 @@ class FirestoreService {
     if (dailyGoalMl != null) {
       payload['daily_goal_ml'] = dailyGoalMl;
       payload['daily_water_limit'] = dailyGoalMl;
+    }
+    if (isAutoGoalEnabled != null) {
+      payload['is_auto_goal_enabled'] = isAutoGoalEnabled;
     }
     if (drinkPresets != null) payload['drink_presets'] = drinkPresets;
     if (reminderIntervalHours != null) {
@@ -181,6 +186,16 @@ class FirestoreService {
         clearPhotoUrl) {
       unawaited(_analytics.logPhotoUpdated());
     }
+  }
+
+  /// When auto-goal is on, rewrite [daily_goal_ml] if weight implies a different snapped target.
+  Future<void> reconcileAutoDailyGoalIfNeeded(UserModel profile) async {
+    if (!profile.isAutoGoalEnabled) return;
+    final w = profile.weightKg;
+    if (w == null || w <= 0) return;
+    final computed = goalMlFromWeightKg(w);
+    if (computed == profile.dailyGoalMl) return;
+    await updateUserProfile(dailyGoalMl: computed);
   }
 
   /// Persists one intake under the day doc as `<msKey>: { amount, type, coefficient }`.
