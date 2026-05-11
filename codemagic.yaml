@@ -80,10 +80,10 @@ workflows:
             # Requires FIREBASE_TOKEN, FIREBASE_APP_ID, APK_PATH
             node --version
             npm --version
-            npm install -g firebase-tools
-            firebase --version
+            # Avoid global npm EEXIST when image already ships firebase under /usr/local/bin
+            npx --yes firebase-tools@latest --version
 
-            firebase appdistribution:distribute "$APK_PATH" \
+            npx --yes firebase-tools@latest appdistribution:distribute "$APK_PATH" \
               --app "$FIREBASE_APP_ID" \
               --groups "internal-testers" \
               --release-notes "Build $BUILD_NUMBER from master branch" \
