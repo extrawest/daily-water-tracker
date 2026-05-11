@@ -138,7 +138,7 @@ final goRouter = GoRouter(
         child: BlocProvider(
           create: (_) => StatisticsCubit(
             firestoreService: InjectorModule.locator<FirestoreService>(),
-          )..load(),
+          ),
           child: const StatisticsScreen(),
         ),
         duration: const Duration(milliseconds: 220),

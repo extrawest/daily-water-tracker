@@ -4,10 +4,11 @@ import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_state.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_goals_met_card.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_activity_card.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_avg_card.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Weekly summary + placeholder for bar chart (phase 2).
+/// Weekly summary + bar chart.
 ///
 /// Expects [BlocProvider<StatisticsCubit>] above ([HomeScreen] or `/statistics` route).
 class StatisticsScreen extends StatelessWidget {
@@ -53,7 +54,7 @@ class _StatisticsBody extends StatelessWidget {
             bottom: false,
             child: RefreshIndicator(
               color: brandBlue,
-              onRefresh: () => context.read<StatisticsCubit>().load(),
+              onRefresh: () => context.read<StatisticsCubit>().refresh(),
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                 slivers: [
@@ -103,7 +104,7 @@ class _StatisticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TextButton(
-            onPressed: () => context.read<StatisticsCubit>().load(),
+            onPressed: () => context.read<StatisticsCubit>().refresh(),
             child: const Text('Retry'),
           ),
         ],
@@ -111,7 +112,8 @@ class _StatisticsContent extends StatelessWidget {
     }
 
     if (state is StatisticsLoaded) {
-      final s = (state as StatisticsLoaded).summary;
+      final s = (state as StatisticsLoaded).weekData;
+      final sum = s.summary;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -119,28 +121,19 @@ class _StatisticsContent extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: StatisticsWeeklyAvgCard(weeklyAverageMl: s.weeklyAverageMl)),
+                Expanded(child: StatisticsWeeklyAvgCard(weeklyAverageMl: sum.weeklyAverageMl)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: StatisticsGoalsMetCard(
-                    goalsMetDays: s.goalsMetDays,
-                    periodDays: s.periodDays,
+                    goalsMetDays: sum.goalsMetDays,
+                    periodDays: sum.periodDays,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 28),
-          Center(
-            child: Text(
-              'Weekly Chart coming soon',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.42),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+          const SizedBox(height: 20),
+          StatisticsWeeklyActivityCard(weekData: s),
         ],
       );
     }
