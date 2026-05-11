@@ -29,6 +29,7 @@ class HomeCubit extends Cubit<HomeState> {
     _profileSub = _firestoreService.watchUserProfile().listen(
       (profile) {
         if (profile == null) return;
+        unawaited(_firestoreService.reconcileAutoDailyGoalIfNeeded(profile));
         emit(
           state.copyWith(
             dailyLimitMl: profile.dailyWaterLimit,

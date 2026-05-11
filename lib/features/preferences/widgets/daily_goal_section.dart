@@ -9,15 +9,15 @@ class DailyGoalSection extends StatelessWidget {
   const DailyGoalSection({
     super.key,
     required this.dailyGoalMl,
-    required this.useWeightBasedGoal,
+    required this.isAutoGoalDraft,
     required this.onGoalMlChanged,
-    required this.onWeightBasedChanged,
+    required this.onAutoGoalChanged,
   });
 
   final int dailyGoalMl;
-  final bool useWeightBasedGoal;
+  final bool isAutoGoalDraft;
   final ValueChanged<int> onGoalMlChanged;
-  final ValueChanged<bool> onWeightBasedChanged;
+  final ValueChanged<bool> onAutoGoalChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +64,7 @@ class DailyGoalSection extends StatelessWidget {
               divisions: divisions,
               value: clamped.toDouble(),
               label: '$clamped ml',
-              onChanged: useWeightBasedGoal
+              onChanged: isAutoGoalDraft
                   ? null
                   : (v) {
                       onGoalMlChanged(v.round());
@@ -110,14 +110,14 @@ class DailyGoalSection extends StatelessWidget {
                   ),
                 ),
                 CupertinoSwitch(
-                  value: useWeightBasedGoal,
+                  value: isAutoGoalDraft,
                   activeTrackColor: brandBlue,
-                  onChanged: onWeightBasedChanged,
+                  onChanged: onAutoGoalChanged,
                 ),
               ],
             ),
           ),
-          if (useWeightBasedGoal) ...[
+          if (isAutoGoalDraft) ...[
             const SizedBox(height: 10),
             Text(
               'Goal follows your profile weight. Turn off to adjust manually.',

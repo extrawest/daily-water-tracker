@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
@@ -30,19 +30,24 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
       final prev = state;
       if (prev is PreferencesLoaded) {
-        var draft = prev.dailyGoalMlDraft;
-        var useW = prev.useWeightBasedGoal;
-        var dirty = prev.goalDraftDirty;
+        var autoDraft = prev.isAutoGoalDraft;
+        var autoDirty = prev.autoGoalDraftDirty;
+        if (!autoDirty && !prev.isSaving) {
+          autoDraft = profile.isAutoGoalEnabled;
+        }
 
-        if (useW) {
+        var draft = prev.dailyGoalMlDraft;
+        final goalDirty = prev.goalDraftDirty;
+
+        if (autoDraft) {
           final w = profile.weightKg;
           if (w != null && w > 0) {
-            draft = _goalFromWeightKg(w);
+            draft = goalMlFromWeightKg(w);
           } else {
-            useW = false;
-            dirty = true;
+            autoDraft = false;
+            autoDirty = true;
           }
-        } else if (!dirty && !prev.isSaving) {
+        } else if (!goalDirty && !prev.isSaving) {
           draft = profile.dailyGoalMl;
         }
 
@@ -69,8 +74,9 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           prev.copyWith(
             profile: profile,
             dailyGoalMlDraft: draft,
-            useWeightBasedGoal: useW,
-            goalDraftDirty: dirty,
+            isAutoGoalDraft: autoDraft,
+            autoGoalDraftDirty: autoDirty,
+            goalDraftDirty: goalDirty,
             drinkPresetsDraft: presets,
             presetsDraftDirty: prev.presetsDraftDirty,
             reminderIntervalDraft: reminderD,
@@ -85,7 +91,8 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           PreferencesLoaded(
             profile: profile,
             dailyGoalMlDraft: profile.dailyGoalMl,
-            useWeightBasedGoal: false,
+            isAutoGoalDraft: profile.isAutoGoalEnabled,
+            autoGoalDraftDirty: false,
             goalDraftDirty: false,
             drinkPresetsDraft: normalizeDrinkPresetsMl(profile.drinkPresets),
             presetsDraftDirty: false,
@@ -114,21 +121,26 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
   void setDailyGoalMl(int rawMl) {
     final s = state;
-    if (s is! PreferencesLoaded || s.useWeightBasedGoal) return;
+    if (s is! PreferencesLoaded || s.isAutoGoalDraft) return;
     emit(
       s.copyWith(
-        dailyGoalMlDraft: _snapDailyGoalMl(rawMl),
+        dailyGoalMlDraft: snapDailyGoalMl(rawMl),
         goalDraftDirty: true,
       ),
     );
   }
 
-  void setUseWeightBased(bool enabled) {
+  void setAutoGoalEnabled(bool enabled) {
     final s = state;
     if (s is! PreferencesLoaded) return;
 
     if (!enabled) {
-      emit(s.copyWith(useWeightBasedGoal: false));
+      emit(
+        s.copyWith(
+          isAutoGoalDraft: false,
+          autoGoalDraftDirty: true,
+        ),
+      );
       return;
     }
 
@@ -136,7 +148,6 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     if (w == null || w <= 0) {
       emit(
         s.copyWith(
-          useWeightBasedGoal: false,
           snackMessage: 'Please set your weight in My Profile first.',
         ),
       );
@@ -145,9 +156,10 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
     emit(
       s.copyWith(
-        useWeightBasedGoal: true,
-        dailyGoalMlDraft: _goalFromWeightKg(w),
-        goalDraftDirty: true,
+        isAutoGoalDraft: true,
+        autoGoalDraftDirty: true,
+        dailyGoalMlDraft: goalMlFromWeightKg(w),
+        goalDraftDirty: false,
       ),
     );
   }
@@ -205,9 +217,16 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           current.quietHoursStartDraft ?? current.profile.quietHoursStart ?? '22:00';
       final end = current.quietHoursEndDraft ?? current.profile.quietHoursEnd ?? '08:00';
 
+      final baseProfile = current.profile.copyWith(
+        dailyGoalMl: current.dailyGoalMlDraft,
+        isAutoGoalEnabled: current.isAutoGoalDraft,
+        drinkPresets: resolvedPresets,
+      );
+
       if (off) {
         await _firestoreService.updateUserProfile(
           dailyGoalMl: current.dailyGoalMlDraft,
+          isAutoGoalEnabled: current.isAutoGoalDraft,
           drinkPresets: resolvedPresets,
           clearReminderIntervalHours: true,
           clearQuietHoursStart: true,
@@ -217,11 +236,10 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           current.copyWith(
             isSaving: false,
             goalDraftDirty: false,
+            autoGoalDraftDirty: false,
             presetsDraftDirty: false,
             reminderDraftDirty: false,
-            profile: current.profile.copyWith(
-              dailyGoalMl: current.dailyGoalMlDraft,
-              drinkPresets: resolvedPresets,
+            profile: baseProfile.copyWith(
               reminderIntervalHours: null,
               quietHoursStart: null,
               quietHoursEnd: null,
@@ -232,6 +250,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       } else {
         await _firestoreService.updateUserProfile(
           dailyGoalMl: current.dailyGoalMlDraft,
+          isAutoGoalEnabled: current.isAutoGoalDraft,
           drinkPresets: resolvedPresets,
           reminderIntervalHours: current.reminderIntervalDraft,
           quietHoursStart: start,
@@ -241,11 +260,10 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           current.copyWith(
             isSaving: false,
             goalDraftDirty: false,
+            autoGoalDraftDirty: false,
             presetsDraftDirty: false,
             reminderDraftDirty: false,
-            profile: current.profile.copyWith(
-              dailyGoalMl: current.dailyGoalMlDraft,
-              drinkPresets: resolvedPresets,
+            profile: baseProfile.copyWith(
               reminderIntervalHours: current.reminderIntervalDraft,
               quietHoursStart: start,
               quietHoursEnd: end,
@@ -269,15 +287,6 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       );
     }
   }
-
-  static int _snapDailyGoalMl(int raw) {
-    var v = raw.clamp(kDailyGoalMinMl, kDailyGoalMaxMl);
-    final offset = v - kDailyGoalMinMl;
-    v = kDailyGoalMinMl + (offset / kDailyGoalStepMl).round() * kDailyGoalStepMl;
-    return v.clamp(kDailyGoalMinMl, kDailyGoalMaxMl);
-  }
-
-  static int _goalFromWeightKg(int kg) => _snapDailyGoalMl(kg * kMlPerKgEstimate);
 
   @override
   Future<void> close() async {
