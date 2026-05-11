@@ -173,8 +173,8 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                           _divider(context),
                           AccountMenuItem(
                             leadingAsset: icUserHistory,
-                            title: 'History',
-                            onTap: () => _comingSoon(context, 'History'),
+                            title: 'Statistics',
+                            onTap: () => context.push(statisticsRoute),
                           ),
                           _divider(context),
                           AccountMenuItem(
