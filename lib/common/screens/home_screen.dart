@@ -9,6 +9,7 @@ import 'package:flutter_bloc_project_starter/features/home/screens/home_tab_scre
 import 'package:flutter_bloc_project_starter/features/home/widgets/add_water_bottom_sheet.dart'
     show showAddWaterBottomSheet;
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
@@ -32,6 +33,11 @@ class HomeScreen extends StatelessWidget {
             analytics: InjectorModule.locator<AnalyticsService>(),
             reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
           ),
+        ),
+        BlocProvider(
+          create: (_) => StatisticsCubit(
+            firestoreService: InjectorModule.locator<FirestoreService>(),
+          )..load(),
         ),
       ],
       child: BlocBuilder<MainNavCubit, MainNavState>(

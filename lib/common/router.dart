@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
@@ -9,6 +11,9 @@ import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/screens/preferences_screen.dart';
 import 'package:flutter_bloc_project_starter/features/profile/screens/profile_screen.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
@@ -40,6 +45,7 @@ const String pagesDynamicRoute = ':id';
 const String firstPageRoute = '/pages/1';
 const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
+const String statisticsRoute = '/statistics';
 
 final goRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
@@ -120,6 +126,21 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
         child: const ProfileScreen(),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      ),
+    ),
+    GoRoute(
+      path: statisticsRoute,
+      name: 'Statistics',
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: BlocProvider(
+          create: (_) => StatisticsCubit(
+            firestoreService: InjectorModule.locator<FirestoreService>(),
+          )..load(),
+          child: const StatisticsScreen(),
+        ),
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
       ),
