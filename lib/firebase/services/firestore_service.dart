@@ -7,6 +7,7 @@ import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/week_hydration_summary.dart';
 
 class FirestoreService {
   final FirebaseFirestore _firestore;
@@ -290,23 +291,80 @@ class FirestoreService {
     final dayDocId = _dayDocId(calendarDay);
 
     return days.doc(dayDocId).snapshots().map((snapshot) {
-      final data = snapshot.data();
-      if (data == null || data.isEmpty) return const <WaterRecordModel>[];
-
-      final records = <WaterRecordModel>[];
-      data.forEach((key, value) {
-        final record = WaterRecordModel.parseDayField(
-          key: key,
-          value: value,
-          calendarDay: calendarDay,
-          parseTimeKey: _parseTimeKeyForDay,
-        );
-        if (record != null) records.add(record);
-      });
-
+      final records = _recordsFromDaySnapshot(snapshot.data(), calendarDay);
       records.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return records;
     });
+  }
+
+  /// Parses `users/{uid}/days/{yyyy-MM-dd}` map into records (same rules as [watchDayRecords]).
+  List<WaterRecordModel> _recordsFromDaySnapshot(Map<String, dynamic>? data, DateTime calendarDay) {
+    if (data == null || data.isEmpty) return const <WaterRecordModel>[];
+
+    final records = <WaterRecordModel>[];
+    data.forEach((key, value) {
+      final record = WaterRecordModel.parseDayField(
+        key: key,
+        value: value,
+        calendarDay: calendarDay,
+        parseTimeKey: _parseTimeKeyForDay,
+      );
+      if (record != null) records.add(record);
+    });
+    return records;
+  }
+
+  static double _effectiveHydrationTotalMl(List<WaterRecordModel> records) {
+    var sum = 0.0;
+    for (final r in records) {
+      sum += r.effectiveHydrationMl;
+    }
+    return sum;
+  }
+
+  /// Aggregates hydration for the last [dayCount] calendar days (including today), using the same
+  /// effective-ml rules as the home progress ring. Requires an authenticated user.
+  Future<WeekHydrationSummary> fetchWeekHydrationSummary({int dayCount = 7}) async {
+    if (dayCount <= 0) {
+      throw ArgumentError.value(dayCount, 'dayCount', 'Must be positive');
+    }
+
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      throw StateError('User must be authenticated.');
+    }
+
+    final profile = await getUserProfile();
+    if (profile == null) {
+      throw StateError('User profile not found.');
+    }
+
+    final goalMl = profile.dailyGoalMl;
+    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+
+    var sumEffective = 0.0;
+    var goalsMet = 0;
+
+    for (var i = 0; i < dayCount; i++) {
+      final calendarDay = today.subtract(Duration(days: i));
+      final dayDocId = _dayDocId(calendarDay);
+      final snapshot = await days.doc(dayDocId).get();
+      final records = _recordsFromDaySnapshot(snapshot.data(), calendarDay);
+      final dayTotal = _effectiveHydrationTotalMl(records);
+      sumEffective += dayTotal;
+      if (goalMl > 0 && dayTotal.round() >= goalMl) {
+        goalsMet++;
+      }
+    }
+
+    final weeklyAverageMl = (sumEffective / dayCount).round();
+
+    return WeekHydrationSummary(
+      weeklyAverageMl: weeklyAverageMl,
+      goalsMetDays: goalsMet,
+      periodDays: dayCount,
+      dailyGoalMl: goalMl,
+    );
   }
 
   DateTime? _parseTimeKeyForDay(String key, DateTime calendarDay) {
