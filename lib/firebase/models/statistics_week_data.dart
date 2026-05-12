@@ -1,5 +1,19 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/week_hydration_summary.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+
+/// Per–drink-type effective hydration total for the statistics window (ml, rounded).
+class DrinkEffectiveMlBucket extends Equatable {
+  const DrinkEffectiveMlBucket({
+    required this.drinkType,
+    required this.effectiveMl,
+  });
+
+  final DrinkType drinkType;
+  final int effectiveMl;
+
+  @override
+  List<Object?> get props => [drinkType, effectiveMl];
+}
 
 /// One calendar day in the rolling statistics window (for charts / breakdown).
 class StatisticsDayBar extends Equatable {
@@ -27,30 +41,31 @@ class StatisticsDayBar extends Equatable {
   List<Object?> get props => [date, axisLabel, totalMl, goalMl];
 }
 
-/// Summary tiles + per-day series for the statistics screen.
+/// Per-day chart series + drink mix for the statistics screen.
 class StatisticsWeekData extends Equatable {
   const StatisticsWeekData({
-    required this.summary,
+    required this.dailyGoalMl,
     required this.dayBars,
-    required this.weeklyAverageGoalPercent,
+    required this.drinkEffectiveTotals,
   });
 
-  final WeekHydrationSummary summary;
+  /// User daily goal at query time (ml); duplicated on each [StatisticsDayBar.goalMl] for charts.
+  final int dailyGoalMl;
 
-  /// Oldest → newest (left → right on the bar chart), length = [summary.periodDays].
+  /// Oldest → newest (left → right on the bar chart).
   final List<StatisticsDayBar> dayBars;
 
-  /// Average intake vs daily goal for this window (0–100), for motivational copy.
-  final int weeklyAverageGoalPercent;
+  /// Effective hydration (Σ volume × coefficient) by drink type, non-zero only, highest first.
+  final List<DrinkEffectiveMlBucket> drinkEffectiveTotals;
 
   /// Footer line under the weekly chart (English product copy).
   String get motivationFooterLine {
-    if (summary.dailyGoalMl <= 0) {
-      return 'Set a daily goal in preferences to track how close you get each week.';
+    if (dailyGoalMl <= 0) {
+      return 'Set a daily goal in preferences to see your progress against each day.';
     }
-    return "You've reached $weeklyAverageGoalPercent% of your weekly goal on average. Keep going! 🚀";
+    return 'Each bar is one day — tap for details. Keep your rhythm going.';
   }
 
   @override
-  List<Object?> get props => [summary, dayBars, weeklyAverageGoalPercent];
+  List<Object?> get props => [dailyGoalMl, dayBars, drinkEffectiveTotals];
 }

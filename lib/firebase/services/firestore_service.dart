@@ -9,7 +9,6 @@ import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry
 import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/week_hydration_summary.dart';
 import 'package:intl/intl.dart';
 
 class FirestoreService {
@@ -360,14 +359,7 @@ class FirestoreService {
     }
   }
 
-  /// Aggregates hydration for the last [dayCount] calendar days (including today), using the same
-  /// effective-ml rules as the home progress ring. Requires an authenticated user.
-  Future<WeekHydrationSummary> fetchWeekHydrationSummary({int dayCount = 7}) async {
-    final data = await fetchStatisticsWeekData(dayCount: dayCount);
-    return data.summary;
-  }
-
-  /// Summary tiles + per-day totals for bar chart (oldest day first).
+  /// Per-day totals + drink mix for the statistics screen (oldest day first).
   Future<StatisticsWeekData> fetchStatisticsWeekData({int dayCount = 7}) async {
     if (dayCount <= 0) {
       throw ArgumentError.value(dayCount, 'dayCount', 'Must be positive');
@@ -454,20 +446,20 @@ class FirestoreService {
       for (final d in daysSnapshot.docs) d.id: d.data(),
     };
 
-    var sumEffective = 0.0;
-    var goalsMet = 0;
     final dayBars = <StatisticsDayBar>[];
+    final drinkAgg = <DrinkType, double>{
+      for (final t in DrinkType.values) t: 0.0,
+    };
 
     for (var k = dayCount - 1; k >= 0; k--) {
       final calendarDay = today.subtract(Duration(days: k));
       final dayDocId = _dayDocId(calendarDay);
       final raw = byDocId[dayDocId];
       final records = _recordsFromDaySnapshot(raw, calendarDay);
-      final dayTotal = _effectiveHydrationTotalMl(records);
-      sumEffective += dayTotal;
-      if (goalMl > 0 && dayTotal.round() >= goalMl) {
-        goalsMet++;
+      for (final r in records) {
+        drinkAgg[r.drinkType] = (drinkAgg[r.drinkType] ?? 0) + r.effectiveHydrationMl;
       }
+      final dayTotal = _effectiveHydrationTotalMl(records);
 
       final weekdayShort = DateFormat('EEE', 'en').format(calendarDay);
       final axisLabel =
@@ -483,22 +475,16 @@ class FirestoreService {
       );
     }
 
-    final weeklyAverageMl = (sumEffective / dayCount).round();
-    final weeklyAverageGoalPercent = goalMl > 0
-        ? ((weeklyAverageMl / goalMl) * 100).round().clamp(0, 100)
-        : 0;
-
-    final summary = WeekHydrationSummary(
-      weeklyAverageMl: weeklyAverageMl,
-      goalsMetDays: goalsMet,
-      periodDays: dayCount,
-      dailyGoalMl: goalMl,
-    );
+    final drinkEffectiveTotals = drinkAgg.entries
+        .map((e) => DrinkEffectiveMlBucket(drinkType: e.key, effectiveMl: e.value.round()))
+        .where((b) => b.effectiveMl > 0)
+        .toList()
+      ..sort((a, b) => b.effectiveMl.compareTo(a.effectiveMl));
 
     return StatisticsWeekData(
-      summary: summary,
+      dailyGoalMl: goalMl,
       dayBars: dayBars,
-      weeklyAverageGoalPercent: weeklyAverageGoalPercent,
+      drinkEffectiveTotals: drinkEffectiveTotals,
     );
   }
 
