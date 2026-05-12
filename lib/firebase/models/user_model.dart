@@ -12,6 +12,7 @@ class UserModel {
     required this.email,
     required this.dailyGoalMl,
     this.isAutoGoalEnabled = false,
+    this.notificationsEnabled = true,
     this.firstName,
     this.lastName,
     this.weightKg,
@@ -36,6 +37,9 @@ class UserModel {
 
   /// When true, [dailyGoalMl] is derived from [weightKg] (~35 ml/kg) and kept in sync.
   final bool isAutoGoalEnabled;
+
+  /// When true, user wants reminder notifications (still requires OS permission).
+  final bool notificationsEnabled;
 
   /// Legacy alias used by home / analytics paths (`daily_water_limit`).
   int get dailyWaterLimit => dailyGoalMl;
@@ -82,6 +86,7 @@ class UserModel {
       'daily_goal_ml': dailyGoalMl,
       'daily_water_limit': dailyGoalMl,
       'is_auto_goal_enabled': isAutoGoalEnabled,
+      'notifications_enabled': notificationsEnabled,
       'drink_presets': drinkPresets,
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
@@ -105,6 +110,7 @@ class UserModel {
     String? email,
     int? dailyGoalMl,
     bool? isAutoGoalEnabled,
+    bool? notificationsEnabled,
     String? firstName,
     String? lastName,
     int? weightKg,
@@ -125,6 +131,7 @@ class UserModel {
       email: email ?? this.email,
       dailyGoalMl: dailyGoalMl ?? this.dailyGoalMl,
       isAutoGoalEnabled: isAutoGoalEnabled ?? this.isAutoGoalEnabled,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       weightKg: weightKg ?? this.weightKg,
@@ -162,6 +169,7 @@ class UserModel {
       email: (data['email'] as String?) ?? '',
       dailyGoalMl: goalMl,
       isAutoGoalEnabled: data['is_auto_goal_enabled'] as bool? ?? false,
+      notificationsEnabled: data['notifications_enabled'] as bool? ?? true,
       firstName: (data['first_name'] as String?)?.trim().isNotEmpty == true ? (data['first_name'] as String).trim() : null,
       lastName: (data['last_name'] as String?)?.trim().isNotEmpty == true ? (data['last_name'] as String).trim() : null,
       weightKg: data['weight_kg'] as int?,

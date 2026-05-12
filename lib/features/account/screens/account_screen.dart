@@ -9,6 +9,7 @@ import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.da
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_notification_settings_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
@@ -21,6 +22,8 @@ import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -36,6 +39,8 @@ class AccountScreen extends StatelessWidget {
         authService: InjectorModule.locator<AuthService>(),
         firestoreService: InjectorModule.locator<FirestoreService>(),
         storageService: InjectorModule.locator<StorageService>(),
+        reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
+        messagingService: InjectorModule.locator<MessagingService>(),
       ),
       child: const _AccountScreenContent(),
     );
@@ -49,8 +54,37 @@ class _AccountScreenContent extends StatefulWidget {
   State<_AccountScreenContent> createState() => _AccountScreenContentState();
 }
 
-class _AccountScreenContentState extends State<_AccountScreenContent> {
-  bool _notificationsEnabled = false;
+class _AccountScreenContentState extends State<_AccountScreenContent> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<AccountCubit>().refreshOsNotificationSync();
+      });
+    }
+  }
+
+  Future<void> _onNotificationsToggle(BuildContext context, bool wantOn) async {
+    final cubit = context.read<AccountCubit>();
+    final blocked = await cubit.setAppNotificationsEnabled(wantOn);
+    if (!context.mounted) return;
+    if (blocked) {
+      await showNotificationSettingsDialog(context: context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +92,16 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
     final isDark = context.watch<ThemeBloc>().state.themeMode == ThemeMode.dark;
 
     return BlocListener<AccountCubit, AccountState>(
+      listenWhen: (prev, next) {
+        if (next is AccountSuccess || next is AccountError) return true;
+        final p = prev is AccountLoaded ? prev : null;
+        final n = next is AccountLoaded ? next : null;
+        if (n == null) return false;
+        if (n.isPhotoBusy != (p?.isPhotoBusy ?? false)) return true;
+        return false;
+      },
       listener: (context, state) {
-        if (state is AccountLoading) {
+        if (state is AccountLoaded && state.isPhotoBusy) {
           AppLoader.show(context, message: 'Updating profile photo…');
           return;
         }
@@ -131,10 +173,10 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                             final hasCustomPhoto = (profile?.photoId ?? '').trim().isNotEmpty;
                             final isEditable = !hasAnyPhoto || hasCustomPhoto;
 
-                            return BlocBuilder<AccountCubit, AccountState>(
-                              builder: (context, state) {
-                                final isPhotoLoading = state is AccountLoading;
-                                
+                            return Builder(
+                              builder: (context) {
+                                context.watch<AccountCubit>();
+                                final isPhotoLoading = context.read<AccountCubit>().displayAccount.isPhotoBusy;
                                 return AccountProfileHeader(
                                   displayName: displayName.isEmpty ? 'User' : displayName,
                                   email: email.isEmpty ? '-' : email,
@@ -182,12 +224,42 @@ class _AccountScreenContentState extends State<_AccountScreenContent> {
                             leadingAsset: icAccountNotifications,
                             title: 'Notifications',
                             showChevron: false,
-                            trailing: CupertinoSwitch(
-                              value: _notificationsEnabled,
-                              activeTrackColor: brandBlue,
-                              onChanged: (v) => setState(() => _notificationsEnabled = v),
+                            enabled: !context.watch<AccountCubit>().displayAccount.isNotificationPermissionBusy,
+                            trailing: Builder(
+                              builder: (context) {
+                                context.watch<AccountCubit>();
+                                final acc = context.read<AccountCubit>().displayAccount;
+                                final busy = acc.isNotificationPermissionBusy;
+                                return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (busy)
+                                      const Padding(
+                                        padding: EdgeInsets.only(right: 8),
+                                        child: SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CupertinoActivityIndicator(),
+                                        ),
+                                      ),
+                                    CupertinoSwitch(
+                                      value: acc.isNotificationsEnabled,
+                                      activeTrackColor: brandBlue,
+                                      onChanged: busy
+                                          ? null
+                                          : (v) {
+                                              _onNotificationsToggle(context, v);
+                                            },
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
-                            onTap: () => setState(() => _notificationsEnabled = !_notificationsEnabled),
+                            onTap: () {
+                              final acc = context.read<AccountCubit>().displayAccount;
+                              if (acc.isNotificationPermissionBusy) return;
+                              _onNotificationsToggle(context, !acc.isNotificationsEnabled);
+                            },
                           ),
                           _divider(context),
                           AccountMenuItem(

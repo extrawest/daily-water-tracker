@@ -87,6 +87,9 @@ class InjectorModule {
         firestoreService: locator<FirestoreService>(),
         localNotifications: locator<LocalNotificationsService>(),
         isDevBuild: () => flutterFlavor.isDev,
+        onAfterReminderPipeline: () async {
+          await locator<MessagingService>().syncReminderTopicWithPreferences();
+        },
       ),
     );
 

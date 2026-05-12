@@ -57,8 +57,11 @@ class _MessagingListenersState extends State<MessagingListeners> {
       _routeFromMessage(message);
     });
 
-    // Foreground: show a local notification so the user still sees it.
+    // Foreground: mirror as local notification only when user opted in + OS allows.
     _foregroundSub = _messaging.onForegroundMessage.listen((message) async {
+      if (!await _messaging.remoteReminderNotificationsAllowed()) {
+        return;
+      }
       final title = message.notification?.title;
       final body = message.notification?.body;
       if ((title ?? '').trim().isEmpty && (body ?? '').trim().isEmpty && message.data.isEmpty) {
