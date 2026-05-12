@@ -1,97 +1,201 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'account_state.dart';
 
 class AccountCubit extends Cubit<AccountState> {
-  final AuthService _authService;
-  final FirestoreService _firestoreService;
-  final StorageService _storageService;
-  final ImagePicker _imagePicker;
-
   AccountCubit({
     required AuthService authService,
     required FirestoreService firestoreService,
     required StorageService storageService,
+    required ReminderSchedulerService reminderScheduler,
+    required MessagingService messagingService,
     ImagePicker? imagePicker,
   })  : _authService = authService,
         _firestoreService = firestoreService,
         _storageService = storageService,
+        _reminderScheduler = reminderScheduler,
+        _messagingService = messagingService,
         _imagePicker = imagePicker ?? ImagePicker(),
-        super(const AccountInitial());
+        super(
+          const AccountLoaded(
+            isNotificationsEnabled: false,
+            isNotificationPermissionBusy: true,
+            isPhotoBusy: false,
+          ),
+        ) {
+    _snapshot = state as AccountLoaded;
+    _profileSub = _firestoreService.watchUserProfile().listen(
+      _onProfile,
+      onError: (_) {},
+    );
+    unawaited(_recomputeNotifications(null));
+  }
+
+  final AuthService _authService;
+  final FirestoreService _firestoreService;
+  final StorageService _storageService;
+  final ReminderSchedulerService _reminderScheduler;
+  final MessagingService _messagingService;
+  final ImagePicker _imagePicker;
+
+  StreamSubscription<UserModel?>? _profileSub;
+  late AccountLoaded _snapshot;
+
+  /// Last known loaded UI (photo + notifications). Safe while [AccountSuccess] is emitted.
+  AccountLoaded get displayAccount => _snapshot;
+
+  void _emitLoaded(AccountLoaded next) {
+    _snapshot = next;
+    emit(next);
+  }
+
+  void _onProfile(UserModel? profile) {
+    unawaited(_recomputeNotifications(profile));
+  }
+
+  Future<void> _recomputeNotifications(UserModel? profile) async {
+    final p = profile ?? await _firestoreService.getUserProfile();
+    final status = await Permission.notification.status;
+    final os = status.isGranted;
+    final pref = p?.notificationsEnabled ?? true;
+    final effective = pref && os;
+    final cur = _snapshot;
+    _emitLoaded(
+      cur.copyWith(
+        isNotificationsEnabled: effective,
+        isNotificationPermissionBusy: false,
+      ),
+    );
+    unawaited(_messagingService.syncReminderTopicWithPreferences());
+  }
+
+  /// OS settings may change while app is in background.
+  Future<void> refreshOsNotificationSync() async {
+    final cur = _snapshot;
+    _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
+    await _recomputeNotifications(null);
+  }
+
+  /// Toggle from UI. Returns `true` when OS blocked notifications (show settings dialog).
+  Future<bool> setAppNotificationsEnabled(bool enable) async {
+    final cur = _snapshot;
+    _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
+
+    try {
+      if (!enable) {
+        await _firestoreService.updateUserProfile(notificationsEnabled: false);
+        await _reminderScheduler.cancelAllReminders();
+        await _recomputeNotifications(null);
+        return false;
+      }
+
+      var status = await Permission.notification.status;
+      if (!status.isGranted) {
+        status = await Permission.notification.request();
+      }
+
+      if (status.isGranted) {
+        await _firestoreService.updateUserProfile(notificationsEnabled: true);
+        await _reminderScheduler.rescheduleReminders();
+        await _recomputeNotifications(null);
+        return false;
+      }
+
+      await _recomputeNotifications(null);
+      return true;
+    } catch (e, st) {
+      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'setAppNotificationsEnabled');
+      await _recomputeNotifications(null);
+      return true;
+    }
+  }
 
   Future<void> pickAndUploadPhoto({required ImageSource source}) async {
-    emit(const AccountLoading());
+    _emitLoaded(_snapshot.copyWith(isPhotoBusy: true));
     try {
       final user = _authService.currentUser;
       if (user == null) {
         emit(const AccountError('User not authenticated'));
+        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
         return;
       }
 
       final XFile? pickedFile = await _imagePicker.pickImage(
         source: source,
-        maxWidth: 512, // Resize image to reduce size
-        maxHeight: 512, // Resize image to reduce size
-        imageQuality: 80, // Compress image (0-100)
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 80,
       );
 
       if (pickedFile == null) {
-        emit(const AccountInitial());
+        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
         return;
       }
 
       final file = File(pickedFile.path);
 
-      // Upload to Firebase Storage
       final upload = await _storageService.uploadProfilePhoto(
         uid: user.uid,
         file: file,
       );
 
-      // Update Firestore user document with the new photo URL
       await _firestoreService.updateUserProfile(
         photoId: upload.objectPath,
         photoUrl: upload.downloadUrl,
       );
 
       emit(const AccountSuccess('Profile photo updated successfully'));
+      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
       await recordCrashlyticsError(e, StackTrace.current, st, reason: 'pickAndUploadPhoto');
       emit(const AccountError('Failed to upload photo. Please try again later.'));
+      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
 
   Future<void> removePhoto() async {
-    emit(const AccountLoading());
+    _emitLoaded(_snapshot.copyWith(isPhotoBusy: true));
     try {
       final user = _authService.currentUser;
       if (user == null) {
         emit(const AccountError('User not authenticated'));
+        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
         return;
       }
 
-      // Remove from Firebase Storage
       const objectPathTemplate = 'users/{uid}/profile_{uid}.jpg';
       final objectPath = objectPathTemplate.replaceAll('{uid}', user.uid);
       await _storageService.removeProfilePhoto(objectPath: objectPath);
 
-      // Update Firestore user document to clear photo URL
       await _firestoreService.updateUserProfile(
         clearPhotoId: true,
         clearPhotoUrl: true,
       );
 
       emit(const AccountSuccess('Profile photo removed successfully'));
+      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
       await recordCrashlyticsError(e, StackTrace.current, st, reason: 'removePhoto');
       emit(const AccountError('Failed to remove photo. Please try again later.'));
+      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _profileSub?.cancel();
+    return super.close();
   }
 }
