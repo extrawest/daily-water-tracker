@@ -24,6 +24,7 @@ class MessagingService {
   bool _started = false;
   bool _reminderTopicSubscribed = false;
   String? _pendingRoute;
+  bool? _lastSyncedReminderTopicSubscribed;
 
   static const String dataRouteKey = 'route';
 
@@ -41,7 +42,7 @@ class MessagingService {
       await requestPermission();
       await startTokenSync();
       await syncTokenNow();
-      await subscribeToTopic('reminder');
+      await syncReminderTopicWithPreferences();
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
@@ -52,6 +53,7 @@ class MessagingService {
 
   Future<void> teardownPushForSignedOutUser() async {
     try {
+      _lastSyncedReminderTopicSubscribed = null;
       if (_reminderTopicSubscribed) {
         await unsubscribeFromTopic('reminder');
       }
@@ -104,6 +106,43 @@ class MessagingService {
     }
   }
 
+  /// Subscribes to `reminder` only when Firestore allows reminders **and** OS notification permission is granted.
+  Future<void> syncReminderTopicWithPreferences() async {
+    if (_authService.currentUser == null) {
+      _lastSyncedReminderTopicSubscribed = null;
+      return;
+    }
+    try {
+      final profile = await _firestoreService.getUserProfile();
+      final os = await Permission.notification.status;
+      final pref = profile?.notificationsEnabled ?? true;
+      final shouldSubscribe = pref && os.isGranted;
+
+      if (!shouldSubscribe) {
+        await unsubscribeFromTopic('reminder');
+        _lastSyncedReminderTopicSubscribed = false;
+        return;
+      }
+      if (_lastSyncedReminderTopicSubscribed == true) return;
+      await subscribeToTopic('reminder');
+      _lastSyncedReminderTopicSubscribed = true;
+    } catch (e, st) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('syncReminderTopicWithPreferences: $e\n$st');
+      }
+    }
+  }
+
+  /// Whether FCM “reminder” pushes should be surfaced (foreground mirror / UI).
+  Future<bool> remoteReminderNotificationsAllowed() async {
+    if (_authService.currentUser == null) return false;
+    final profile = await _firestoreService.getUserProfile();
+    if (profile != null && !profile.notificationsEnabled) return false;
+    final os = await Permission.notification.status;
+    return os.isGranted;
+  }
+
   /// Routes are handled in UI layer; here we only expose streams/hooks.
   Stream<RemoteMessage> get onForegroundMessage => FirebaseMessaging.onMessage;
 
@@ -141,6 +180,9 @@ class MessagingService {
 
   /// Optional: subscribe to a topic (deferred per your request).
   Future<void> subscribeToTopic(String topic) async {
+    if (topic == 'reminder') {
+      _lastSyncedReminderTopicSubscribed = null;
+    }
     await _messaging.subscribeToTopic(topic);
     if (topic == 'reminder') {
       _reminderTopicSubscribed = true;
@@ -149,6 +191,9 @@ class MessagingService {
 
   /// Optional: unsubscribe from topic.
   Future<void> unsubscribeFromTopic(String topic) async {
+    if (topic == 'reminder') {
+      _lastSyncedReminderTopicSubscribed = null;
+    }
     await _messaging.unsubscribeFromTopic(topic);
     if (topic == 'reminder') {
       _reminderTopicSubscribed = false;
