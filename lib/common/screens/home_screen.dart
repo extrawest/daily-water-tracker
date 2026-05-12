@@ -50,7 +50,7 @@ class HomeScreen extends StatelessWidget {
                   IndexedStack(
                     index: state.tab.index,
                     children: const [
-                      StatisticsScreen(),
+                      StatisticsScreen(embedInMainShell: true),
                       HomeTabScreen(),
                       AccountScreen(),
                     ],
