@@ -76,7 +76,7 @@ class WeeklyBarChart extends StatelessWidget {
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 40,
+              reservedSize: 32,
               getTitlesWidget: (value, meta) => _buildBottomTitle(value, meta, todayIdx, theme),
             ),
           ),

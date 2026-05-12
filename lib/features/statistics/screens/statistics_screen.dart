@@ -1,27 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_state.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_goals_met_card.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_intake_breakdown_card.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_activity_card.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_avg_card.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_insights_card.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Weekly summary + bar chart.
+/// Weekly activity, intake breakdown, and insights.
+///
+/// When shown inside [HomeScreen] tabs, pass [embedInMainShell] so content clears the
+/// floating [AppBottomNavBar]. Standalone routes (e.g. GoRouter) keep the default `false`.
 ///
 /// Expects [BlocProvider<StatisticsCubit>] above ([HomeScreen] or `/statistics` route).
 class StatisticsScreen extends StatelessWidget {
-  const StatisticsScreen({super.key});
+  const StatisticsScreen({super.key, this.embedInMainShell = false});
+
+  /// `true` when this screen sits above [AppBottomNavBar] in the main shell.
+  final bool embedInMainShell;
 
   @override
   Widget build(BuildContext context) {
-    return const _StatisticsBody();
+    return _StatisticsBody(embedInMainShell: embedInMainShell);
   }
 }
 
 class _StatisticsBody extends StatelessWidget {
-  const _StatisticsBody();
+  const _StatisticsBody({required this.embedInMainShell});
+
+  final bool embedInMainShell;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +45,10 @@ class _StatisticsBody extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        final bottomPad = embedInMainShell
+            ? AppBottomNavBar.reservedHeight(context) + 12
+            : MediaQuery.paddingOf(context).bottom + 20;
+
         return Scaffold(
           backgroundColor: appBackground,
           appBar: AppBar(
@@ -52,27 +65,31 @@ class _StatisticsBody extends StatelessWidget {
           ),
           body: SafeArea(
             bottom: false,
-            child: RefreshIndicator(
-              color: brandBlue,
-              onRefresh: () => context.read<StatisticsCubit>().refresh(),
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                          child: _StatisticsContent(state: state),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return RefreshIndicator(
+                  color: brandBlue,
+                  onRefresh: () => context.read<StatisticsCubit>().refresh(),
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPad),
+                            child: _StatisticsContent(state: state),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 88)),
-                ],
-              ),
+                );
+              },
             ),
           ),
         );
@@ -112,28 +129,16 @@ class _StatisticsContent extends StatelessWidget {
     }
 
     if (state is StatisticsLoaded) {
-      final s = (state as StatisticsLoaded).weekData;
-      final sum = s.summary;
+      final loaded = state as StatisticsLoaded;
+      final s = loaded.weekData;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: StatisticsWeeklyAvgCard(weeklyAverageMl: sum.weeklyAverageMl)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StatisticsGoalsMetCard(
-                    goalsMetDays: sum.goalsMetDays,
-                    periodDays: sum.periodDays,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
           StatisticsWeeklyActivityCard(weekData: s),
+          const SizedBox(height: 14),
+          StatisticsIntakeBreakdownCard(rows: loaded.intakeBreakdown),
+          const SizedBox(height: 12),
+          StatisticsWeeklyInsightsCard(insights: loaded.weeklyInsights),
         ],
       );
     }

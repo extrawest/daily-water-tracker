@@ -44,16 +44,16 @@ class StatisticsWeeklyActivityCard extends StatelessWidget {
               letterSpacing: -0.2,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            height: 236,
+            height: 168,
             child: WeeklyBarChart(
               dayBars: weekData.dayBars,
-              goalMl: weekData.summary.dailyGoalMl,
+              goalMl: weekData.dailyGoalMl,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
             weekData.motivationFooterLine,
             style: footerStyle,
