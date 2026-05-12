@@ -132,6 +132,7 @@ class FirestoreService {
     bool clearQuietHoursStart = false,
     bool clearQuietHoursEnd = false,
     bool? isAutoGoalEnabled,
+    bool? notificationsEnabled,
   }) async {
     final doc = _userDocOrNull;
     if (doc == null) return;
@@ -146,6 +147,9 @@ class FirestoreService {
     }
     if (isAutoGoalEnabled != null) {
       payload['is_auto_goal_enabled'] = isAutoGoalEnabled;
+    }
+    if (notificationsEnabled != null) {
+      payload['notifications_enabled'] = notificationsEnabled;
     }
     if (drinkPresets != null) payload['drink_presets'] = drinkPresets;
     if (reminderIntervalHours != null) {
