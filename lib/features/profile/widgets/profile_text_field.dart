@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
+/// Muted gray for field labels so they read as hints (M3 often paints [labelText] like body text).
+Color profileFieldHintColor(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFFB0B0B0)
+      : const Color(0xFF6E6E6E);
+}
+
 /// Styled text field for profile forms; optional bottom slot avoids layout jump on error.
 class ProfileTextField extends StatelessWidget {
   const ProfileTextField({
@@ -34,6 +41,14 @@ class ProfileTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final hintColor = profileFieldHintColor(context);
+    final labelBaseStyle = TextStyle(
+      color: hintColor,
+      fontWeight: FontWeight.w500,
+      fontSize: Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16,
+      height: 1.2,
+    );
     final slotStyle = TextStyle(
       fontSize: 12,
       height: 1.32,
@@ -42,8 +57,37 @@ class ProfileTextField extends StatelessWidget {
     final errorStyle = TextStyle(
       fontSize: 12,
       height: 1.32,
-      color: Theme.of(context).colorScheme.error,
+      color: scheme.error,
     );
+
+    final floatingLabelStyle = WidgetStateTextStyle.resolveWith((states) {
+      if (!enabled) {
+        return TextStyle(
+          color: scheme.onSurface.withValues(alpha: 0.38),
+          fontWeight: FontWeight.w500,
+        );
+      }
+      if (states.contains(WidgetState.error)) {
+        return TextStyle(color: scheme.error, fontWeight: FontWeight.w600);
+      }
+      if (states.contains(WidgetState.focused)) {
+        return const TextStyle(color: brandBlue, fontWeight: FontWeight.w600);
+      }
+      return TextStyle(color: hintColor, fontWeight: FontWeight.w500);
+    });
+
+    final prefixColor = WidgetStateColor.resolveWith((states) {
+      if (!enabled) {
+        return scheme.onSurface.withValues(alpha: 0.38);
+      }
+      if (states.contains(WidgetState.error)) {
+        return scheme.error;
+      }
+      if (states.contains(WidgetState.focused)) {
+        return brandBlue;
+      }
+      return hintColor;
+    });
 
     return TextFormField(
       controller: controller,
@@ -58,13 +102,15 @@ class ProfileTextField extends StatelessWidget {
       onFieldSubmitted: onFieldSubmitted,
       validator: validator,
       decoration: InputDecoration(
-        labelText: label,
+        label: Text(label, style: labelBaseStyle),
+        floatingLabelStyle: floatingLabelStyle,
         helperText: reserveBottomSlot ? '\u00A0' : null,
         helperStyle: reserveBottomSlot ? slotStyle : null,
         helperMaxLines: reserveBottomSlot ? 2 : null,
         errorStyle: reserveBottomSlot ? errorStyle : null,
         errorMaxLines: reserveBottomSlot ? 2 : null,
         prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+        prefixIconColor: prefixIcon == null ? null : prefixColor,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
