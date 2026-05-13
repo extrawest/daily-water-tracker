@@ -1,4 +1,3 @@
-/// Matches [kDailyGoalMinMl] / [kDailyGoalStepMl] in preferences_constants.
 const int _minMl = 500;
 const int _maxMl = 5000;
 const int _stepMl = 50;
@@ -11,5 +10,4 @@ int snapDailyGoalMl(int raw) {
   return v.clamp(_minMl, _maxMl);
 }
 
-/// Daily ml target from body weight using ~35 ml/kg rule.
 int goalMlFromWeightKg(int kg) => snapDailyGoalMl(kg * _mlPerKg);

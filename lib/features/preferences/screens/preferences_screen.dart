@@ -74,8 +74,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         DailyGoalSection(
                           dailyGoalMl: loaded.dailyGoalMlDraft,
                           isAutoGoalDraft: loaded.isAutoGoalDraft,
-                          onGoalMlChanged: context.read<PreferencesCubit>().setDailyGoalMl,
-                          onAutoGoalChanged: context.read<PreferencesCubit>().setAutoGoalEnabled,
+                          onGoalMlChanged: context
+                              .read<PreferencesCubit>()
+                              .setDailyGoalMl,
+                          onAutoGoalChanged: context
+                              .read<PreferencesCubit>()
+                              .setAutoGoalEnabled,
                         ),
                         const SizedBox(height: 14),
                         const DrinkPresetsSection(),

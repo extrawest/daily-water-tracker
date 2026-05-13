@@ -20,12 +20,11 @@ class AppScreenTitle extends StatelessWidget {
           title,
           textAlign: centered ? TextAlign.center : TextAlign.start,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                height: 1.05,
-              ),
+            fontWeight: FontWeight.w800,
+            height: 1.05,
+          ),
         ),
       ),
     );
   }
 }
-

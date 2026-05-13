@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
 import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart';
 
-/// Personal details: full display name (maps to Firestore `user_name`) and email.
 class ProfilePersonalDetailsSection extends StatelessWidget {
   const ProfilePersonalDetailsSection({
     super.key,

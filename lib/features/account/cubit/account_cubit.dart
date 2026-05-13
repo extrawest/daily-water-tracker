@@ -53,7 +53,6 @@ class AccountCubit extends Cubit<AccountState> {
   StreamSubscription<UserModel?>? _profileSub;
   late AccountLoaded _snapshot;
 
-  /// Last known loaded UI (photo + notifications). Safe while [AccountSuccess] is emitted.
   AccountLoaded get displayAccount => _snapshot;
 
   void _emitLoaded(AccountLoaded next) {
@@ -81,14 +80,12 @@ class AccountCubit extends Cubit<AccountState> {
     unawaited(_messagingService.syncReminderTopicWithPreferences());
   }
 
-  /// OS settings may change while app is in background.
   Future<void> refreshOsNotificationSync() async {
     final cur = _snapshot;
     _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
     await _recomputeNotifications(null);
   }
 
-  /// Toggle from UI. Returns `true` when OS blocked notifications (show settings dialog).
   Future<bool> setAppNotificationsEnabled(bool enable) async {
     final cur = _snapshot;
     _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));

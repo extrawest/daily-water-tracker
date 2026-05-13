@@ -9,8 +9,8 @@ import 'package:flutter_bloc_project_starter/firebase/services/firestore_service
 
 class HistoryCubit extends Cubit<HistoryState> {
   HistoryCubit({required FirestoreService firestoreService})
-      : _firestore = firestoreService,
-        super(const HistoryLoading()) {
+    : _firestore = firestoreService,
+      super(const HistoryLoading()) {
     _logSub = _firestore.watchHydrationLog().listen(
       _onLog,
       onError: _onLogError,
@@ -44,12 +44,26 @@ class HistoryCubit extends Cubit<HistoryState> {
   }
 
   void _onLogError(Object e, StackTrace st) {
-    unawaited(recordCrashlyticsError(e, StackTrace.current, st, reason: 'HistoryCubit.watchHydrationLog'));
+    unawaited(
+      recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'HistoryCubit.watchHydrationLog',
+      ),
+    );
     emit(const HistoryError('Could not load your drink history.'));
   }
 
   void _onProfileError(Object e, StackTrace st) {
-    unawaited(recordCrashlyticsError(e, StackTrace.current, st, reason: 'HistoryCubit.watchUserProfile'));
+    unawaited(
+      recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'HistoryCubit.watchUserProfile',
+      ),
+    );
   }
 
   void _emit() {
@@ -62,10 +76,16 @@ class HistoryCubit extends Cubit<HistoryState> {
     emit(HistoryReady(sections: sections, dailyGoalMl: goal));
   }
 
-  static List<HistoryDaySection> _groupByCalendarDay(List<HydrationLogEntry> flat) {
+  static List<HistoryDaySection> _groupByCalendarDay(
+    List<HydrationLogEntry> flat,
+  ) {
     final map = <DateTime, List<HydrationLogEntry>>{};
     for (final e in flat) {
-      final d = DateTime(e.calendarDay.year, e.calendarDay.month, e.calendarDay.day);
+      final d = DateTime(
+        e.calendarDay.year,
+        e.calendarDay.month,
+        e.calendarDay.day,
+      );
       map.putIfAbsent(d, () => <HydrationLogEntry>[]).add(e);
     }
     final keys = map.keys.toList()..sort((a, b) => b.compareTo(a));

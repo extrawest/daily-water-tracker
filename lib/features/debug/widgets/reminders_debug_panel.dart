@@ -14,7 +14,6 @@ import 'package:flutter_bloc_project_starter/firebase/services/local_notificatio
 import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:intl/intl.dart';
 
-/// DEV-only QA for local hydration reminders ([DebugScreen]).
 class RemindersDebugPanel extends StatefulWidget {
   const RemindersDebugPanel({super.key});
 
@@ -23,9 +22,12 @@ class RemindersDebugPanel extends StatefulWidget {
 }
 
 class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
-  final ReminderSchedulerService _scheduler = InjectorModule.locator<ReminderSchedulerService>();
-  final LocalNotificationsService _local = InjectorModule.locator<LocalNotificationsService>();
-  final FirestoreService _firestore = InjectorModule.locator<FirestoreService>();
+  final ReminderSchedulerService _scheduler =
+      InjectorModule.locator<ReminderSchedulerService>();
+  final LocalNotificationsService _local =
+      InjectorModule.locator<LocalNotificationsService>();
+  final FirestoreService _firestore =
+      InjectorModule.locator<FirestoreService>();
   final AuthService _auth = InjectorModule.locator<AuthService>();
 
   static final _dateFmt = DateFormat('yyyy-MM-dd HH:mm:ss');
@@ -39,7 +41,9 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_initialLoad()));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_initialLoad()),
+    );
     _uiTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -64,7 +68,6 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
     }
   }
 
-  /// Syncs next slot from server profile + [ReminderSchedulerService]; [silent] avoids blocking buttons.
   Future<void> _pullNextSlot({required bool silent}) async {
     if (!mounted) return;
     if (!silent) setState(() => _busy = true);
@@ -92,7 +95,8 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
   bool get _remindersEnabled {
     final p = _profile;
     if (p == null) return false;
-    if (flutterFlavor.isDev && (p.reminderIntervalMinutes ?? 0) > 0) return true;
+    if (flutterFlavor.isDev && (p.reminderIntervalMinutes ?? 0) > 0)
+      return true;
     return (p.reminderIntervalHours ?? 0) > 0;
   }
 
@@ -180,7 +184,9 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
                 height: 10,
                 margin: const EdgeInsets.only(top: 4, right: 10),
                 decoration: BoxDecoration(
-                  color: _remindersEnabled ? const Color(0xFF1B9A59) : const Color(0xFFE44125),
+                  color: _remindersEnabled
+                      ? const Color(0xFF1B9A59)
+                      : const Color(0xFFE44125),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -191,7 +197,9 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
                     Text(
                       'Next Reminder',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.55,
+                        ),
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
                       ),
@@ -199,14 +207,18 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
                     const SizedBox(height: 6),
                     Text(
                       nextLabel,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     if (countdown != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         countdown,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.6,
+                          ),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -233,7 +245,9 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
               foregroundColor: brandBlue,
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
               side: BorderSide(color: brandBlue.withValues(alpha: 0.45)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
         ],

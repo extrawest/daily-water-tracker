@@ -3,7 +3,6 @@ import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 import 'package:intl/intl.dart';
 
-/// One row for the “Intake Breakdown” card (shares of effective hydration by drink).
 final class IntakeBreakdownRowVm extends Equatable {
   const IntakeBreakdownRowVm({
     required this.drinkType,
@@ -14,14 +13,12 @@ final class IntakeBreakdownRowVm extends Equatable {
   final DrinkType drinkType;
   final int percent;
 
-  /// Width fraction for the bar track (0–1).
   final double share01;
 
   @override
   List<Object?> get props => [drinkType, percent, share01];
 }
 
-/// Copy for the “Weekly Insights” tiles (best day + goal streak).
 final class WeeklyInsightsVm extends Equatable {
   const WeeklyInsightsVm({
     required this.bestDayName,
@@ -29,10 +26,8 @@ final class WeeklyInsightsVm extends Equatable {
     required this.hasDailyGoal,
   });
 
-  /// Full English weekday, e.g. `Monday`, or em dash when there is no meaningful peak.
   final String bestDayName;
 
-  /// Consecutive calendar days ending today where intake met the daily goal.
   final int streakDays;
 
   final bool hasDailyGoal;
@@ -52,7 +47,9 @@ List<IntakeBreakdownRowVm> buildIntakeBreakdown(StatisticsWeekData weekData) {
     final b = buckets[i];
     final isLast = i == buckets.length - 1;
     final raw = (b.effectiveMl * 100) / total;
-    final pct = isLast ? (100 - assigned).clamp(0, 100) : raw.floor().clamp(0, 100);
+    final pct = isLast
+        ? (100 - assigned).clamp(0, 100)
+        : raw.floor().clamp(0, 100);
     if (!isLast) assigned += pct;
     rows.add(
       IntakeBreakdownRowVm(

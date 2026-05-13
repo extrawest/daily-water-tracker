@@ -11,6 +11,7 @@ class AppLoader {
   static AnimationController? _animationController;
   static Timer? _timeoutTimer;
   static DateTime? _loaderShownAt;
+
   /// Bumped on each [show]; [hideWithMinimumVisibleDuration] ignores stale awaits after a newer show.
   static int _loaderShowToken = 0;
 
@@ -64,13 +65,13 @@ class AppLoader {
                 child: child,
               ),
               child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                  child: ModalBarrier(
-                    dismissible: false,
-                    // Slight dim + mild blur to keep context readable.
-                    color: Colors.black.withValues(alpha: 0.38),
-                  ),
+                filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                child: ModalBarrier(
+                  dismissible: false,
+                  // Slight dim + mild blur to keep context readable.
+                  color: Colors.black.withValues(alpha: 0.38),
                 ),
+              ),
             ),
             Center(
               child: AnimatedBuilder(
@@ -83,46 +84,51 @@ class AppLoader {
                   ),
                 ),
                 child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: scheme.surface.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.50)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: scheme.shadow.withValues(alpha: 0.14),
-                            blurRadius: 30,
-                            offset: const Offset(0, 14),
-                          ),
-                        ],
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: scheme.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 240),
-                              child: Text(
-                                message,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.onSurface.withValues(alpha: 0.88),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: scheme.outlineVariant.withValues(alpha: 0.50),
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: scheme.shadow.withValues(alpha: 0.14),
+                        blurRadius: 30,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 16,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 240),
+                          child: Text(
+                            message,
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface.withValues(alpha: 0.88),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -188,4 +194,3 @@ class AppLoader {
     });
   }
 }
-

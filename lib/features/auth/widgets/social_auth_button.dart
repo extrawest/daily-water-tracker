@@ -18,18 +18,23 @@ class SocialAuthButton extends StatelessWidget {
     final spec = _specFor(brand);
     final scheme = Theme.of(context).colorScheme;
 
-    final buttonStyle = FilledButton.styleFrom(
-      backgroundColor: spec.background ?? scheme.surface,
-      foregroundColor: spec.foreground ?? scheme.onSurface,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ).copyWith(
-      elevation: const WidgetStatePropertyAll(0),
-      overlayColor: WidgetStatePropertyAll(
-        (spec.foreground ?? scheme.onSurface).withValues(alpha: 0.10),
-      ),
-      side: spec.outline == null ? null : WidgetStatePropertyAll(BorderSide(color: spec.outline!)),
-    );
+    final buttonStyle =
+        FilledButton.styleFrom(
+          backgroundColor: spec.background ?? scheme.surface,
+          foregroundColor: spec.foreground ?? scheme.onSurface,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ).copyWith(
+          elevation: const WidgetStatePropertyAll(0),
+          overlayColor: WidgetStatePropertyAll(
+            (spec.foreground ?? scheme.onSurface).withValues(alpha: 0.10),
+          ),
+          side: spec.outline == null
+              ? null
+              : WidgetStatePropertyAll(BorderSide(color: spec.outline!)),
+        );
 
     return FilledButton(
       onPressed: onPressed,

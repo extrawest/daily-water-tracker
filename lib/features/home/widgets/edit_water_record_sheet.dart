@@ -17,10 +17,6 @@ const int _kVolumeStep = 50;
 const int _kVolumeMin = 1;
 const int _kVolumeMax = 15000;
 
-/// Bottom sheet: change drink type and volume; persists to Firestore.
-///
-/// Pass [homeCubit] when available (e.g. [HomeScreen]) so home state stays in sync; otherwise
-/// uses [FirestoreService] directly (e.g. History route without a cubit in scope).
 Future<void> showEditWaterRecordSheet(
   BuildContext context, {
   required WaterRecordModel record,
@@ -51,7 +47,9 @@ Future<void> showEditWaterRecordSheet(
             alignment: Alignment.bottomCenter,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxH),
-              child: hc != null ? BlocProvider.value(value: hc, child: sheet) : sheet,
+              child: hc != null
+                  ? BlocProvider.value(value: hc, child: sheet)
+                  : sheet,
             ),
           ),
         ],
@@ -97,8 +95,11 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
   bool get _dirty =>
       _drink != widget.record.drinkType || _volume != widget.record.volumeMl;
 
-  DateTime get _calendarDay =>
-      DateTime(widget.record.timestamp.year, widget.record.timestamp.month, widget.record.timestamp.day);
+  DateTime get _calendarDay => DateTime(
+    widget.record.timestamp.year,
+    widget.record.timestamp.month,
+    widget.record.timestamp.day,
+  );
 
   Future<void> _save() async {
     if (!_dirty || _busy) return;
@@ -160,13 +161,18 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
     try {
       final hc = widget.homeCubit;
       if (hc != null) {
-        await hc.deleteWaterRecord(widget.record.recordKey, calendarDay: _calendarDay);
+        await hc.deleteWaterRecord(
+          widget.record.recordKey,
+          calendarDay: _calendarDay,
+        );
       } else {
         await InjectorModule.locator<FirestoreService>().deleteDayWaterEntry(
           calendarDay: _calendarDay,
           recordKey: widget.record.recordKey,
         );
-        unawaited(InjectorModule.locator<AnalyticsService>().logWaterRecordDeleted());
+        unawaited(
+          InjectorModule.locator<AnalyticsService>().logWaterRecordDeleted(),
+        );
       }
       if (mounted) Navigator.of(context).pop();
     } on FirebaseException catch (e) {
@@ -231,7 +237,9 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
                       decoration: BoxDecoration(
                         color: kWaterSheetCardBg,
-                        borderRadius: BorderRadius.circular(kWaterSheetCardRadius),
+                        borderRadius: BorderRadius.circular(
+                          kWaterSheetCardRadius,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -241,8 +249,9 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                               child: WaterDrinkChoiceChip(
                                 type: DrinkType.values[i],
                                 selected: DrinkType.values[i] == _drink,
-                                onTap: () =>
-                                    setState(() => _drink = DrinkType.values[i]),
+                                onTap: () => setState(
+                                  () => _drink = DrinkType.values[i],
+                                ),
                               ),
                             ),
                           ],
@@ -254,7 +263,9 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: kWaterSheetCardBg,
-                        borderRadius: BorderRadius.circular(kWaterSheetCardRadius),
+                        borderRadius: BorderRadius.circular(
+                          kWaterSheetCardRadius,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -316,7 +327,9 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                                   children: [50, 100, 250].map((add) {
                                     return WaterCapsuleButton(
                                       label: '+$add',
-                                      enabled: !_busy && _volume <= _kVolumeMax - add,
+                                      enabled:
+                                          !_busy &&
+                                          _volume <= _kVolumeMax - add,
                                       onTap: () => _nudgeVolume(add),
                                     );
                                   }).toList(),
@@ -384,9 +397,9 @@ class _MinimalDeleteRow extends StatelessWidget {
                 Text(
                   'Delete entry',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: enabled ? muted : muted.withValues(alpha: 0.4),
-                        fontWeight: FontWeight.w500,
-                      ),
+                    color: enabled ? muted : muted.withValues(alpha: 0.4),
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),

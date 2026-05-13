@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 
-/// Opens a preferences explainer sheet (same shell as [showHydrationInfoSheet]).
 Future<void> showPreferencesInfoSheet(
   BuildContext context, {
   required Widget body,

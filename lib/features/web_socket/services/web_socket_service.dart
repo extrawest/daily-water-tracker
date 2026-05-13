@@ -9,10 +9,12 @@ class WebSocketService {
     required WebSocketClient webSocketClient,
   }) : _webSocketClient = webSocketClient;
 
-  Stream<SocketResponse>? get messagesStream => _webSocketClient.messagesStream?.map((event) {
+  Stream<SocketResponse>? get messagesStream =>
+      _webSocketClient.messagesStream?.map((event) {
         return SocketResponse.fromJson(event);
       });
-  Stream<ConnectionState>? get connectionStream => _webSocketClient.connectionStream;
+  Stream<ConnectionState>? get connectionStream =>
+      _webSocketClient.connectionStream;
 
   Future<void> connect() async {
     try {

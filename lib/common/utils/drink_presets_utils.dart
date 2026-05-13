@@ -1,6 +1,5 @@
 import 'package:flutter_bloc_project_starter/common/constants/hydration_defaults.dart';
 
-/// Ensures exactly three positive volumes; missing or invalid slots use [kDefaultDrinkPresetsMl].
 List<int> normalizeDrinkPresetsMl(List<int> raw) {
   final list = List<int>.from(raw);
   while (list.length < 3) {

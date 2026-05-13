@@ -7,7 +7,8 @@ class HistoryEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final body = theme.textTheme.bodyLarge?.copyWith(
+    final body =
+        theme.textTheme.bodyLarge?.copyWith(
           height: 1.45,
           fontWeight: FontWeight.w600,
           color: theme.colorScheme.onSurface.withValues(alpha: 0.52),
@@ -49,9 +50,9 @@ class HistoryEmptyState extends StatelessWidget {
               'No drinks logged yet',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.35,
-                  ),
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.35,
+              ),
             ),
             const SizedBox(height: 12),
             Text(

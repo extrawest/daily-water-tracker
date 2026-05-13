@@ -20,7 +20,7 @@ class WebSocketState extends Equatable {
 
   @override
   List<Object?> get props => [
-        connectionState,
-        canRetry,
-      ];
+    connectionState,
+    canRetry,
+  ];
 }

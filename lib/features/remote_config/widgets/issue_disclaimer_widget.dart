@@ -50,10 +50,10 @@ class IssueDisclaimerWidget extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                          color: palette.text,
-                        ),
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                      color: palette.text,
+                    ),
                   ),
                 if (description != null && description.isNotEmpty) ...[
                   if (title != null && title.isNotEmpty)
@@ -61,10 +61,10 @@ class IssueDisclaimerWidget extends StatelessWidget {
                   Text(
                     description,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          height: 1.25,
-                          fontWeight: FontWeight.w600,
-                          color: palette.textMuted,
-                        ),
+                      height: 1.25,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textMuted,
+                    ),
                   ),
                 ],
               ],
@@ -77,7 +77,7 @@ class IssueDisclaimerWidget extends StatelessWidget {
 }
 
 ({Color bg, Color border, Color text, Color textMuted, IconData icon})
-    _paletteFor(IssueDisclaimerLevel level) {
+_paletteFor(IssueDisclaimerLevel level) {
   switch (level) {
     case IssueDisclaimerLevel.warning:
       return (
@@ -105,4 +105,3 @@ class IssueDisclaimerWidget extends StatelessWidget {
       );
   }
 }
-

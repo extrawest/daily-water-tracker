@@ -20,7 +20,8 @@ class DelayedEntrance extends StatefulWidget {
   State<DelayedEntrance> createState() => _DelayedEntranceState();
 }
 
-class _DelayedEntranceState extends State<DelayedEntrance> with SingleTickerProviderStateMixin {
+class _DelayedEntranceState extends State<DelayedEntrance>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _t;
 

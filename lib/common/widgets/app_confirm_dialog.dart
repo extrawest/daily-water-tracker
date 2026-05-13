@@ -1,17 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// How the primary (right) action is styled.
 enum AppConfirmIntent {
-  /// Danger / irreversible — uses [ColorScheme.error].
   destructive,
 
-  /// Acknowledge or proceed — uses [ColorScheme.primary].
   affirmative,
 }
 
-/// Premium rounded confirmation dialog (reusable for delete entry, delete account, etc.).
-///
-/// Returns `true` if the user tapped the confirm action, `false` for cancel, `null` if dismissed.
 Future<bool?> showAppConfirmDialog({
   required BuildContext context,
   required String title,
@@ -86,11 +80,13 @@ class AppConfirmDialog extends StatelessWidget {
     }
 
     final IconData? effectiveIcon = icon;
-    final Color iconBg = iconBackgroundColor ??
+    final Color iconBg =
+        iconBackgroundColor ??
         (intent == AppConfirmIntent.destructive
             ? cs.error.withValues(alpha: 0.12)
             : cs.primary.withValues(alpha: 0.12));
-    final Color iconFg = iconForegroundColor ??
+    final Color iconFg =
+        iconForegroundColor ??
         (intent == AppConfirmIntent.destructive ? cs.error : cs.primary);
 
     return Dialog(
@@ -176,7 +172,9 @@ class AppConfirmDialog extends StatelessWidget {
                       style: FilledButton.styleFrom(
                         backgroundColor: confirmBg,
                         foregroundColor: confirmFg,
-                        elevation: intent == AppConfirmIntent.destructive ? 2 : 1,
+                        elevation: intent == AppConfirmIntent.destructive
+                            ? 2
+                            : 1,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(_kButtonRadius),

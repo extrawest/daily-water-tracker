@@ -7,8 +7,11 @@ class PageWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      child:
-      Center(child: Text('Current location in navigation is ${GoRouterState.of(context).uri}')),
+      child: Center(
+        child: Text(
+          'Current location in navigation is ${GoRouterState.of(context).uri}',
+        ),
+      ),
     );
   }
 }

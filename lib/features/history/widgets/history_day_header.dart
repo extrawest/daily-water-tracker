@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
 
-/// Section title row aligned with [StatisticsSummaryMetricCard] inner horizontal inset.
 class HistoryDayHeader extends StatelessWidget {
   const HistoryDayHeader({
     super.key,
@@ -20,13 +19,15 @@ class HistoryDayHeader extends StatelessWidget {
     final theme = Theme.of(context);
     const labelMuted = WaterProgressIndicator.labelMuted;
 
-    final titleStyle = theme.textTheme.titleMedium?.copyWith(
+    final titleStyle =
+        theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w900,
           letterSpacing: -0.25,
         ) ??
         const TextStyle(fontWeight: FontWeight.w900, fontSize: 18);
 
-    final softStyle = theme.textTheme.titleSmall?.copyWith(
+    final softStyle =
+        theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w600,
           letterSpacing: -0.12,
           color: labelMuted,

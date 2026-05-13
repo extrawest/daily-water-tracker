@@ -9,8 +9,8 @@ import 'package:flutter_bloc_project_starter/firebase/services/firestore_service
 
 class StatisticsCubit extends Cubit<StatisticsState> {
   StatisticsCubit({required FirestoreService firestoreService})
-      : _firestore = firestoreService,
-        super(const StatisticsLoading()) {
+    : _firestore = firestoreService,
+      super(const StatisticsLoading()) {
     _subscription = _firestore.watchStatisticsWeekData().listen(
       (weekData) => emit(_loaded(weekData)),
       onError: _onStreamError,
@@ -29,18 +29,37 @@ class StatisticsCubit extends Cubit<StatisticsState> {
   }
 
   void _onStreamError(Object e, StackTrace st) {
-    unawaited(recordCrashlyticsError(e, StackTrace.current, st, reason: 'StatisticsCubit.watchStatisticsWeekData'));
-    emit(const StatisticsFailure(message: 'Could not load statistics. Pull to try again.'));
+    unawaited(
+      recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'StatisticsCubit.watchStatisticsWeekData',
+      ),
+    );
+    emit(
+      const StatisticsFailure(
+        message: 'Could not load statistics. Pull to try again.',
+      ),
+    );
   }
 
-  /// One-shot refresh (e.g. pull-to-refresh); realtime stream keeps syncing afterward.
   Future<void> refresh() async {
     try {
       final weekData = await _firestore.fetchStatisticsWeekData();
       emit(_loaded(weekData));
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'StatisticsCubit.refresh');
-      emit(const StatisticsFailure(message: 'Could not load statistics. Pull to try again.'));
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'StatisticsCubit.refresh',
+      );
+      emit(
+        const StatisticsFailure(
+          message: 'Could not load statistics. Pull to try again.',
+        ),
+      );
     }
   }
 

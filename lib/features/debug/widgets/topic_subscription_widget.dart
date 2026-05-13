@@ -11,13 +11,16 @@ class TopicSubscriptionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<DebugCubit, DebugState>(
       buildWhen: (p, n) =>
-      p.topicBusy != n.topicBusy ||
+          p.topicBusy != n.topicBusy ||
           p.reminderSubscribed != n.reminderSubscribed,
       builder: (context, state) {
         final isSubscribed = state.reminderSubscribed;
 
         return ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
           leading: CircleAvatar(
             backgroundColor: isSubscribed
                 ? Colors.green.withValues(alpha: 0.1)
@@ -42,21 +45,21 @@ class TopicSubscriptionWidget extends StatelessWidget {
           ),
           trailing: state.topicBusy
               ? const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : CupertinoSwitch(
-            value: isSubscribed,
-            activeColor: Colors.blueAccent,
-            onChanged: (value) {
-              if (value) {
-                context.read<DebugCubit>().subscribeReminder();
-              } else {
-                context.read<DebugCubit>().unsubscribeReminder();
-              }
-            },
-          ),
+                  value: isSubscribed,
+                  activeColor: Colors.blueAccent,
+                  onChanged: (value) {
+                    if (value) {
+                      context.read<DebugCubit>().subscribeReminder();
+                    } else {
+                      context.read<DebugCubit>().unsubscribeReminder();
+                    }
+                  },
+                ),
         );
       },
     );

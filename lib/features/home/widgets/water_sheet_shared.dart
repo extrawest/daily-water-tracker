@@ -5,7 +5,6 @@ import 'package:flutter_bloc_project_starter/features/home/widgets/water_progres
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Card surfaces inside water-related bottom sheets.
 const Color kWaterSheetCardBg = Color(0xFFF8FAFC);
 
 const double kWaterSheetCardRadius = 24;
@@ -45,7 +44,6 @@ class WaterSheetHandle extends StatelessWidget {
   }
 }
 
-/// Vertical chip: icon + label; selected uses [WaterProgressIndicator.gradientTailSoft].
 class WaterDrinkChoiceChip extends StatelessWidget {
   const WaterDrinkChoiceChip({
     super.key,
@@ -95,7 +93,9 @@ class WaterDrinkChoiceChip extends StatelessWidget {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
           decoration: BoxDecoration(
-            color: selected ? WaterProgressIndicator.gradientTailSoft : Colors.white,
+            color: selected
+                ? WaterProgressIndicator.gradientTailSoft
+                : Colors.white,
             borderRadius: BorderRadius.circular(_kChipRadius),
             border: Border.all(
               color: selected
@@ -105,8 +105,9 @@ class WaterDrinkChoiceChip extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: WaterProgressIndicator.gradientTailSoft
-                          .withValues(alpha: 0.42),
+                      color: WaterProgressIndicator.gradientTailSoft.withValues(
+                        alpha: 0.42,
+                      ),
                       blurRadius: 14,
                       offset: const Offset(0, 5),
                     ),
@@ -116,7 +117,10 @@ class WaterDrinkChoiceChip extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(height: _iconSize, child: Center(child: iconChild)),
+              SizedBox(
+                height: _iconSize,
+                child: Center(child: iconChild),
+              ),
               const SizedBox(height: 6),
               Text(
                 type.displayLabel,
@@ -124,12 +128,12 @@ class WaterDrinkChoiceChip extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontSize: 10.5,
-                      height: 1.2,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                      letterSpacing: -0.05,
-                      color: selected ? Colors.white : muted,
-                    ),
+                  fontSize: 10.5,
+                  height: 1.2,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  letterSpacing: -0.05,
+                  color: selected ? Colors.white : muted,
+                ),
               ),
             ],
           ),
@@ -257,10 +261,10 @@ class WaterCapsuleButton extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: textColor,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.2,
-                ),
+              color: textColor,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
           ),
         ),
       ),
@@ -268,7 +272,6 @@ class WaterCapsuleButton extends StatelessWidget {
   }
 }
 
-/// Backwards-compatible wrapper: bottom sheets already use this name.
 class WaterGradientCtaButton extends StatelessWidget {
   const WaterGradientCtaButton({
     super.key,

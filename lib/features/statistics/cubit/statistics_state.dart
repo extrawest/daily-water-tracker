@@ -26,10 +26,8 @@ final class StatisticsLoaded extends StatisticsState {
 
   final StatisticsWeekData weekData;
 
-  /// Last-7-days drink mix (effective hydration shares), derived in [StatisticsCubit].
   final List<IntakeBreakdownRowVm> intakeBreakdown;
 
-  /// Best intake weekday + current goal streak, derived in [StatisticsCubit].
   final WeeklyInsightsVm weeklyInsights;
 
   @override

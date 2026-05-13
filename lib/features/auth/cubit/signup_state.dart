@@ -18,4 +18,3 @@ class SignUpFailure extends SignUpState {
   final String message;
   const SignUpFailure(this.message);
 }
-

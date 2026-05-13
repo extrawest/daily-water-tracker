@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
 
-/// One calendar day block in the hydration log (newest days first in the full list).
 class HistoryDaySection extends Equatable {
   const HistoryDaySection({
     required this.calendarDay,
@@ -10,7 +9,6 @@ class HistoryDaySection extends Equatable {
 
   final DateTime calendarDay;
 
-  /// Rows for this day, newest sip first.
   final List<HydrationLogEntry> entries;
 
   double get totalEffectiveMl =>

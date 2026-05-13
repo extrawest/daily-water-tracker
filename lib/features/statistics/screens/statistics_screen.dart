@@ -10,16 +10,9 @@ import 'package:flutter_bloc_project_starter/features/statistics/widgets/statist
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_insights_card.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Weekly activity, intake breakdown, and insights.
-///
-/// When shown inside [HomeScreen] tabs, pass [embedInMainShell] so content clears the
-/// floating [AppBottomNavBar]. Standalone routes (e.g. GoRouter) keep the default `false`.
-///
-/// Expects [BlocProvider<StatisticsCubit>] above ([HomeScreen] or `/statistics` route).
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key, this.embedInMainShell = false});
 
-  /// `true` when this screen sits above [AppBottomNavBar] in the main shell.
   final bool embedInMainShell;
 
   @override

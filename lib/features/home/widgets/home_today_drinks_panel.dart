@@ -11,8 +11,6 @@ import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 
-/// Horizontal divider matching the date-bar tapered rule palette (`#AEBDCA` family):
-/// slightly thinner, softer “bloom” at the sides, and more transparent than the date pill rule.
 class HomeDrinksListDivider extends StatelessWidget {
   const HomeDrinksListDivider({super.key});
 
@@ -30,7 +28,6 @@ class HomeDrinksListDivider extends StatelessWidget {
   }
 }
 
-/// Same gradient philosophy as [_TaperedVerticalDividerPainter] in [home_date_bar.dart], axis flipped.
 class _HorizontalTaperedDividerPainter extends CustomPainter {
   _HorizontalTaperedDividerPainter();
 
@@ -51,7 +48,6 @@ class _HorizontalTaperedDividerPainter extends CustomPainter {
       const Radius.circular(_HorizontalRulePainter.lineThickness / 2),
     );
 
-    // Softer, more “faded” line: lower peak alpha + wider transparent shoulders.
     final shader = const LinearGradient(
       colors: [
         Color(0x00AEBDCA),
@@ -76,7 +72,6 @@ class _HorizontalRulePainter {
   static const double lineThickness = 0.72;
 }
 
-/// Scrollable “Today's drinks” block: header + rows (chronological).
 class HomeTodayDrinksPanel extends StatelessWidget {
   const HomeTodayDrinksPanel({
     super.key,
@@ -96,10 +91,10 @@ class HomeTodayDrinksPanel extends StatelessWidget {
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
     final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w900,
-          color: const Color(0xFF163A5E),
-          letterSpacing: -0.25,
-        );
+      fontWeight: FontWeight.w900,
+      color: const Color(0xFF163A5E),
+      letterSpacing: -0.25,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

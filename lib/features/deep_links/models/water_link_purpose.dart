@@ -21,4 +21,3 @@ class WaterLinkPurposeShareProgress extends WaterLinkPurpose {
 class WaterLinkPurposeNone extends WaterLinkPurpose {
   const WaterLinkPurposeNone();
 }
-

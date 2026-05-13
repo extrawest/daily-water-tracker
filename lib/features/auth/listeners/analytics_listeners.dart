@@ -21,7 +21,8 @@ class _AnalyticsListenersState extends State<AnalyticsListeners> {
     super.initState();
     InjectorModule.locator<AuthService>().authStateChanges().listen((user) {
       if (mounted) {
-        InjectorModule.locator<AnalyticsService>().setAnalyticAndCrashlyticsUser(user: user);
+        InjectorModule.locator<AnalyticsService>()
+            .setAnalyticAndCrashlyticsUser(user: user);
       }
     });
   }

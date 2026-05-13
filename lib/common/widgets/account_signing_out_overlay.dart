@@ -3,9 +3,6 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Full-shell blur + “Signing out…” card (matches [AppLoader] visuals). Use as the
-/// top-most child of the main shell [Stack] so it also covers [AppBottomNavBar]
-/// and the status bar (place **outside** [SafeArea] in that [Stack]).
 class AccountSigningOutOverlay extends StatelessWidget {
   const AccountSigningOutOverlay({super.key});
 

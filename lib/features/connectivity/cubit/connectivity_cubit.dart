@@ -16,12 +16,15 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
 
   late final StreamSubscription<void> _connectionSubscription;
 
-  ConnectivityCubit({required this.credentials}) : super(const ConnectivityState()) {
+  ConnectivityCubit({required this.credentials})
+    : super(const ConnectivityState()) {
     _initializeConnectionSubscription();
   }
 
   void _initializeConnectionSubscription() {
-    _connectionSubscription = Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
+    _connectionSubscription = Connectivity().onConnectivityChanged.listen((
+      List<ConnectivityResult> results,
+    ) {
       if (results.contains(ConnectivityResult.none)) {
         emit(state.copyWith(status: ConnectivityStatus.noConnection));
       } else {
@@ -33,8 +36,16 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
   Future<void> _checkConnection() async {
     try {
       emit(state.copyWith(status: ConnectivityStatus.loading));
-      final hasConnection = await _checkConnectionByHost(credentials.apiBaseUrl);
-      emit(state.copyWith(status: hasConnection ? ConnectivityStatus.hasConnection : ConnectivityStatus.noConnection));
+      final hasConnection = await _checkConnectionByHost(
+        credentials.apiBaseUrl,
+      );
+      emit(
+        state.copyWith(
+          status: hasConnection
+              ? ConnectivityStatus.hasConnection
+              : ConnectivityStatus.noConnection,
+        ),
+      );
     } catch (_) {
       emit(state.copyWith(status: ConnectivityStatus.noConnection));
     }
@@ -45,9 +56,12 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
 
     /// Check by test host.
     try {
-      final lookupResultByTestHost =
-          await InternetAddress.lookup(Uri.parse(_testConnectionHost).host).timeout(networkLookUpTimeout);
-      hasInternet = lookupResultByTestHost.isNotEmpty && lookupResultByTestHost[0].rawAddress.isNotEmpty;
+      final lookupResultByTestHost = await InternetAddress.lookup(
+        Uri.parse(_testConnectionHost).host,
+      ).timeout(networkLookUpTimeout);
+      hasInternet =
+          lookupResultByTestHost.isNotEmpty &&
+          lookupResultByTestHost[0].rawAddress.isNotEmpty;
     } catch (_) {
       hasInternet = false;
     }
@@ -58,10 +72,13 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
 
     /// Check by project host.
     try {
-      final lookupResultProjectHost =
-          await InternetAddress.lookup(Uri.parse(appUrlDomain).host).timeout(networkLookUpTimeout);
+      final lookupResultProjectHost = await InternetAddress.lookup(
+        Uri.parse(appUrlDomain).host,
+      ).timeout(networkLookUpTimeout);
 
-      hasInternet = lookupResultProjectHost.isNotEmpty && lookupResultProjectHost[0].rawAddress.isNotEmpty;
+      hasInternet =
+          lookupResultProjectHost.isNotEmpty &&
+          lookupResultProjectHost[0].rawAddress.isNotEmpty;
     } catch (_) {
       hasInternet = false;
     }
