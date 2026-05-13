@@ -6,6 +6,7 @@ import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
@@ -55,6 +56,8 @@ class _AccountScreenContent extends StatefulWidget {
 }
 
 class _AccountScreenContentState extends State<_AccountScreenContent> with WidgetsBindingObserver {
+  bool _signingOut = false;
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +104,8 @@ class _AccountScreenContentState extends State<_AccountScreenContent> with Widge
         return false;
       },
       listener: (context, state) {
+        if (_signingOut) return;
+
         if (state is AccountLoaded && state.isPhotoBusy) {
           AppLoader.show(context, message: 'Updating profile photo…');
           return;
@@ -317,10 +322,7 @@ class _AccountScreenContentState extends State<_AccountScreenContent> with Widge
                           const SizedBox(width: 12),
                           Expanded(
                             child: FilledButton.icon(
-                              onPressed: () async {
-                                await InjectorModule.locator<AuthService>().signOut();
-                                if (context.mounted) context.go(loginRoute);
-                              },
+                              onPressed: () => _logOut(context),
                               style: FilledButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -348,6 +350,29 @@ class _AccountScreenContentState extends State<_AccountScreenContent> with Widge
       ),
     )
     );
+  }
+
+  Future<void> _logOut(BuildContext context) async {
+    if (_signingOut) return;
+    _signingOut = true;
+    try {
+      AppLoader.show(context, message: 'Signing out…');
+      await InjectorModule.locator<AuthService>().signOut();
+      await AppLoader.hideWithMinimumVisibleDuration();
+      if (!context.mounted) return;
+      context.go(loginRoute);
+    } catch (e, st) {
+      if (AppLoader.isShowing) AppLoader.hide();
+      if (!context.mounted) return;
+      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'account sign out');
+      if (!context.mounted) return;
+      AppSnackBar.showError(
+        context,
+        'Could not sign out. Please try again.',
+      );
+    } finally {
+      _signingOut = false;
+    }
   }
 
   static Widget _divider(BuildContext context) {
