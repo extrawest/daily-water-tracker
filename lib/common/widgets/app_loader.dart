@@ -10,6 +10,9 @@ class AppLoader {
   static OverlayEntry? _currentOverlay;
   static AnimationController? _animationController;
   static Timer? _timeoutTimer;
+  static DateTime? _loaderShownAt;
+  /// Bumped on each [show]; [hideWithMinimumVisibleDuration] ignores stale awaits after a newer show.
+  static int _loaderShowToken = 0;
 
   static bool get isShowing => _currentOverlay != null;
 
@@ -130,6 +133,8 @@ class AppLoader {
     _currentOverlay = entry;
     overlayState.insert(entry);
     controller.forward();
+    _loaderShownAt = DateTime.now();
+    _loaderShowToken++;
 
     if (timeout != Duration.zero) {
       _timeoutTimer = Timer(timeout, () {
@@ -143,9 +148,26 @@ class AppLoader {
 
   static void hide() => _remove(immediate: false);
 
+  /// Hides the loader after it has been visible at least [minimumVisible] (default 1s),
+  /// so quick saves still read as feedback. Safe if overlay was replaced or already hidden.
+  static Future<void> hideWithMinimumVisibleDuration([
+    Duration minimumVisible = const Duration(seconds: 1),
+  ]) async {
+    if (_currentOverlay == null) return;
+    final token = _loaderShowToken;
+    final since = _loaderShownAt ?? DateTime.now();
+    final elapsed = DateTime.now().difference(since);
+    if (elapsed < minimumVisible) {
+      await Future<void>.delayed(minimumVisible - elapsed);
+    }
+    if (_currentOverlay == null || _loaderShowToken != token) return;
+    hide();
+  }
+
   static void _remove({required bool immediate}) {
     _timeoutTimer?.cancel();
     _timeoutTimer = null;
+    _loaderShownAt = null;
 
     final entry = _currentOverlay;
     final controller = _animationController;

@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_state.dart';
@@ -62,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         storageService: InjectorModule.locator<StorageService>(),
       )..initialize(),
       child: BlocConsumer<ProfileCubit, ProfileState>(
-        listener: _onProfileState,
+        listener: (context, state) => unawaited(_onProfileState(context, state)),
         builder: (context, state) {
           final loaded = state is ProfileLoaded ? state : null;
           final authUser = InjectorModule.locator<AuthService>().currentUser;
@@ -162,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _onProfileState(BuildContext context, ProfileState state) {
+  Future<void> _onProfileState(BuildContext context, ProfileState state) async {
     if (state is! ProfileLoaded) return;
 
     final justFinishedSaving = _wasSaving && !state.isSaving;
@@ -171,12 +173,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (state.isSaving) {
       AppLoader.show(context, message: 'Saving…');
     } else if (AppLoader.isShowing) {
-      AppLoader.hide();
+      await AppLoader.hideWithMinimumVisibleDuration();
     }
+    if (!context.mounted) return;
+
     if (state.errorMessage != null) {
       AppSnackBar.showError(context, state.errorMessage!);
     }
-    if (justFinishedSaving && state.errorMessage == null && mounted) {
+    if (justFinishedSaving && state.errorMessage == null && context.mounted) {
       Navigator.of(context).pop();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final snackContext = rootNavigatorKey.currentContext;
