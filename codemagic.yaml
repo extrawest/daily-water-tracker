@@ -1,5 +1,5 @@
 workflows:
-  # DEVELOPMENT BUILD
+  # 1. DEVELOPMENT BUILD
   android-dev-build:
     name: Android Development (Master)
     instance_type: mac_mini_m1
@@ -28,15 +28,15 @@ workflows:
       - name: Decode Android Firebase config (DEV)
         script: |
           mkdir -p android/app/src/dev
-          echo "$ANDROID_FIREBASE_SECRET_DEV" | base64 --decode > android/app/src/dev/google-services.json
+          echo "$ANDROID_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > android/app/src/dev/google-services.json
       - name: Decode app credentials config (DEV)
         script: |
           if [ -z "${CREDENTIALS_DEV_BASE64:-}" ]; then
-            echo "CREDENTIALS_DEV_BASE64 is not set. Cannot create assets/config_development.json" >&2
+            echo "CREDENTIALS_DEV_BASE64 is not set." >&2
             exit 1
           fi
           mkdir -p assets
-          echo "$CREDENTIALS_DEV_BASE64" | base64 --decode > assets/config_development.json
+          echo "$CREDENTIALS_DEV_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_development.json
       - name: Extract Firebase App ID (DEV)
         script: |
           python3 - <<'PY'
@@ -47,12 +47,23 @@ workflows:
           app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
           cm_env = os.environ.get("CM_ENV")
           if not cm_env:
-              raise SystemExit("CM_ENV is not set; cannot persist FIREBASE_APP_ID")
+              raise SystemExit("CM_ENV is not set")
           with open(cm_env, "a", encoding="utf-8") as f:
               f.write(f"FIREBASE_APP_ID={app_id}\n")
               f.write("APK_PATH=build/app/outputs/flutter-apk/app-dev-release.apk\n")
           print(f"FIREBASE_APP_ID={app_id}")
           PY
+      - name: Set up keystore
+        script: |
+          echo "$CM_KEYSTORE" | tr -d '\n\r ' | base64 --decode > /tmp/upload-keystore.jks
+      - name: Configure Keystore in key.properties
+        script: |
+          cat <<EOF > android/key.properties
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=/tmp/upload-keystore.jks
+          EOF
       - name: Build Android Release (DEV Flavor)
         script: |
           flutter pub get
@@ -66,9 +77,6 @@ workflows:
       scripts:
         - name: Publish to Firebase App Distribution (DEV)
           script: |
-            node --version
-            npm --version
-            npx --yes firebase-tools@latest --version
             npx --yes firebase-tools@latest appdistribution:distribute "$APK_PATH" \
               --app "$FIREBASE_APP_ID" \
               --groups "internal-testers" \
@@ -98,7 +106,7 @@ workflows:
       - name: Decode Android Firebase config (PROD)
         script: |
           mkdir -p android/app/src/prod
-          echo "$ANDROID_FIREBASE_SECRET_PROD" | base64 --decode > android/app/src/prod/google-services.json
+          echo "$ANDROID_FIREBASE_SECRET_PROD" | tr -d '\n\r ' | base64 --decode > android/app/src/prod/google-services.json
       - name: Decode app credentials config (PROD)
         script: |
           if [ -z "${CREDENTIALS_PROD_BASE64:-}" ]; then
@@ -106,7 +114,7 @@ workflows:
             exit 1
           fi
           mkdir -p assets
-          echo "$CREDENTIALS_PROD_BASE64" | base64 --decode > assets/config_production.json
+          echo "$CREDENTIALS_PROD_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_production.json
       - name: Extract Firebase App ID (PROD)
         script: |
           python3 - <<'PY'
@@ -125,7 +133,7 @@ workflows:
           PY
       - name: Set up keystore
         script: |
-          echo "$CM_KEYSTORE" | base64 --decode > /tmp/upload-keystore.jks
+          echo "$CM_KEYSTORE" | tr -d '\n\r ' | base64 --decode > /tmp/upload-keystore.jks
       - name: Configure Keystore in key.properties
         script: |
           cat <<EOF > android/key.properties
