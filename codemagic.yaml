@@ -1,10 +1,12 @@
 workflows:
-  android-release:
-    name: Android Prod Release
+  # DEVELOPMENT BUILD
+  android-dev-build:
+    name: Android Development (Master)
     instance_type: mac_mini_m1
     environment:
       groups:
-        - production
+        - development
+        - common
       flutter: stable
     triggering:
       events:
@@ -23,21 +25,89 @@ workflows:
           else
             echo "android/gradlew not found, skipping Gradle version output"
           fi
+      - name: Decode Android Firebase config (DEV)
+        script: |
+          mkdir -p android/app/src/dev
+          echo "$ANDROID_FIREBASE_SECRET_DEV" | base64 --decode > android/app/src/dev/google-services.json
+      - name: Decode app credentials config (DEV)
+        script: |
+          if [ -z "${CREDENTIALS_DEV_BASE64:-}" ]; then
+            echo "CREDENTIALS_DEV_BASE64 is not set. Cannot create assets/config_development.json" >&2
+            exit 1
+          fi
+          mkdir -p assets
+          echo "$CREDENTIALS_DEV_BASE64" | base64 --decode > assets/config_development.json
+      - name: Extract Firebase App ID (DEV)
+        script: |
+          python3 - <<'PY'
+          import json, os
+          path = "android/app/src/dev/google-services.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+          app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
+          cm_env = os.environ.get("CM_ENV")
+          if not cm_env:
+              raise SystemExit("CM_ENV is not set; cannot persist FIREBASE_APP_ID")
+          with open(cm_env, "a", encoding="utf-8") as f:
+              f.write(f"FIREBASE_APP_ID={app_id}\n")
+              f.write("APK_PATH=build/app/outputs/flutter-apk/app-dev-release.apk\n")
+          print(f"FIREBASE_APP_ID={app_id}")
+          PY
+      - name: Build Android Release (DEV Flavor)
+        script: |
+          flutter pub get
+          flutter build apk --release \
+            --flavor dev \
+            --build-name=1.0.0-dev \
+            --build-number=$BUILD_NUMBER
+    artifacts:
+      - $APK_PATH
+    publishing:
+      scripts:
+        - name: Publish to Firebase App Distribution (DEV)
+          script: |
+            node --version
+            npm --version
+            npx --yes firebase-tools@latest --version
+            npx --yes firebase-tools@latest appdistribution:distribute "$APK_PATH" \
+              --app "$FIREBASE_APP_ID" \
+              --groups "internal-testers" \
+              --release-notes "Dev Build $BUILD_NUMBER from master branch" \
+              --token "$FIREBASE_TOKEN"
+
+  # 2. PRODUCTION BUILD
+  android-prod-build:
+    name: Android Production (Tag)
+    instance_type: mac_mini_m1
+    environment:
+      groups:
+        - production
+        - common
+      flutter: stable
+    triggering:
+      events:
+        - tag
+      branch_patterns:
+        - pattern: production
+          include: true
+    scripts:
+      - name: Tool versions
+        script: |
+          flutter --version
+          java -version
       - name: Decode Android Firebase config (PROD)
         script: |
           mkdir -p android/app/src/prod
           echo "$ANDROID_FIREBASE_SECRET_PROD" | base64 --decode > android/app/src/prod/google-services.json
       - name: Decode app credentials config (PROD)
         script: |
-          # Required for prod flavor: assets/config_production.json
-          # Add CREDENTIALS_PROD_BASE64 as a Secure env var in Codemagic (group: production).
           if [ -z "${CREDENTIALS_PROD_BASE64:-}" ]; then
-            echo "CREDENTIALS_PROD_BASE64 is not set. Cannot create assets/config_production.json" >&2
+            echo "CREDENTIALS_PROD_BASE64 is not set." >&2
             exit 1
           fi
           mkdir -p assets
           echo "$CREDENTIALS_PROD_BASE64" | base64 --decode > assets/config_production.json
-      - name: Extract Firebase App ID (mobilesdk_app_id)
+      - name: Extract Firebase App ID (PROD)
         script: |
           python3 - <<'PY'
           import json, os
@@ -47,7 +117,7 @@ workflows:
           app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
           cm_env = os.environ.get("CM_ENV")
           if not cm_env:
-              raise SystemExit("CM_ENV is not set; cannot persist FIREBASE_APP_ID")
+              raise SystemExit("CM_ENV is not set")
           with open(cm_env, "a", encoding="utf-8") as f:
               f.write(f"FIREBASE_APP_ID={app_id}\n")
               f.write("APK_PATH=build/app/outputs/flutter-apk/app-prod-release.apk\n")
@@ -75,16 +145,10 @@ workflows:
       - $APK_PATH
     publishing:
       scripts:
-        - name: Publish to Firebase App Distribution
+        - name: Publish to Firebase App Distribution (PROD)
           script: |
-            # Requires FIREBASE_TOKEN, FIREBASE_APP_ID, APK_PATH
-            node --version
-            npm --version
-            # Avoid global npm EEXIST when image already ships firebase under /usr/local/bin
-            npx --yes firebase-tools@latest --version
-
             npx --yes firebase-tools@latest appdistribution:distribute "$APK_PATH" \
               --app "$FIREBASE_APP_ID" \
               --groups "internal-testers" \
-              --release-notes "Build $BUILD_NUMBER from master branch" \
+              --release-notes "Production Build $BUILD_NUMBER" \
               --token "$FIREBASE_TOKEN"
