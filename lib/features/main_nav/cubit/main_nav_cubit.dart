@@ -6,18 +6,29 @@ import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 enum MainTab { statistics, home, account }
 
 class MainNavState extends Equatable {
-  final MainTab tab;
+  const MainNavState({
+    required this.tab,
+    this.accountSigningOutMask = false,
+  });
 
-  const MainNavState({required this.tab});
+  final MainTab tab;
+  final bool accountSigningOutMask;
 
   @override
-  List<Object?> get props => [tab];
+  List<Object?> get props => [tab, accountSigningOutMask];
 }
 
 class MainNavCubit extends Cubit<MainNavState> {
-  MainNavCubit({MainTab initialTab = MainTab.home}) : super(MainNavState(tab: initialTab));
+  MainNavCubit({MainTab initialTab = MainTab.home})
+    : super(MainNavState(tab: initialTab));
 
-  void select(MainTab tab) => emit(MainNavState(tab: tab));
+  void select(MainTab tab) {
+    emit(MainNavState(tab: tab));
+  }
+
+  void setAccountSigningOutMask(bool value) {
+    emit(MainNavState(tab: state.tab, accountSigningOutMask: value));
+  }
 
   void showAddComingSoon(BuildContext context) {
     AppSnackBar.showInfo(
@@ -27,4 +38,3 @@ class MainNavCubit extends Cubit<MainNavState> {
     );
   }
 }
-
