@@ -41,14 +41,11 @@ class PreferencesLoaded extends PreferencesState {
   final bool autoGoalDraftDirty;
   final bool goalDraftDirty;
 
-  /// Three quick-add volumes (ml).
   final List<int> drinkPresetsDraft;
   final bool presetsDraftDirty;
 
-  /// `null` or ≤0 = off for hourly mode — UI “Off” when no minute interval.
   final int? reminderIntervalDraft;
 
-  /// DEV: short interval in minutes (e.g. 3). Null when using hourly draft.
   final int? reminderIntervalMinutesDraft;
 
   final String? quietHoursStartDraft;
@@ -67,8 +64,10 @@ class PreferencesLoaded extends PreferencesState {
     if (a[0] != b[0] || a[1] != b[1] || a[2] != b[2]) return true;
     if (_reminderPrefsDifferFromProfile) return true;
     if (remindersOnInDraft) {
-      if ((quietHoursStartDraft ?? '') != (profile.quietHoursStart ?? '')) return true;
-      if ((quietHoursEndDraft ?? '') != (profile.quietHoursEnd ?? '')) return true;
+      if ((quietHoursStartDraft ?? '') != (profile.quietHoursStart ?? ''))
+        return true;
+      if ((quietHoursEndDraft ?? '') != (profile.quietHoursEnd ?? ''))
+        return true;
     }
     return false;
   }
@@ -92,7 +91,6 @@ class PreferencesLoaded extends PreferencesState {
     return h;
   }
 
-  /// In prod, ignore Firestore minute interval so stray DEV-only data does not dirty the form.
   static int? _normMinutesForCompare(int? m) {
     if (!flutterFlavor.isDev) return null;
     if (m == null || m <= 0) return null;
@@ -101,22 +99,22 @@ class PreferencesLoaded extends PreferencesState {
 
   @override
   List<Object?> get props => [
-        profile,
-        dailyGoalMlDraft,
-        isAutoGoalDraft,
-        autoGoalDraftDirty,
-        goalDraftDirty,
-        drinkPresetsDraft,
-        presetsDraftDirty,
-        reminderIntervalDraft,
-        reminderIntervalMinutesDraft,
-        quietHoursStartDraft,
-        quietHoursEndDraft,
-        reminderDraftDirty,
-        isSaving,
-        errorMessage,
-        snackMessage,
-      ];
+    profile,
+    dailyGoalMlDraft,
+    isAutoGoalDraft,
+    autoGoalDraftDirty,
+    goalDraftDirty,
+    drinkPresetsDraft,
+    presetsDraftDirty,
+    reminderIntervalDraft,
+    reminderIntervalMinutesDraft,
+    quietHoursStartDraft,
+    quietHoursEndDraft,
+    reminderDraftDirty,
+    isSaving,
+    errorMessage,
+    snackMessage,
+  ];
 
   PreferencesLoaded copyWith({
     UserModel? profile,
@@ -146,7 +144,8 @@ class PreferencesLoaded extends PreferencesState {
       reminderIntervalDraft: identical(reminderIntervalDraft, _noChange)
           ? this.reminderIntervalDraft
           : reminderIntervalDraft as int?,
-      reminderIntervalMinutesDraft: identical(reminderIntervalMinutesDraft, _noChange)
+      reminderIntervalMinutesDraft:
+          identical(reminderIntervalMinutesDraft, _noChange)
           ? this.reminderIntervalMinutesDraft
           : reminderIntervalMinutesDraft as int?,
       quietHoursStartDraft: identical(quietHoursStartDraft, _noChange)

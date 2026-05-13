@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Body for the reminders explainer bottom sheet.
 class RemindersInfoSheet extends StatelessWidget {
   const RemindersInfoSheet({super.key});
 
@@ -18,7 +17,11 @@ class RemindersInfoSheet extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.notifications_active_outlined, size: 28, color: brandBlue.withValues(alpha: 0.9)),
+            Icon(
+              Icons.notifications_active_outlined,
+              size: 28,
+              color: brandBlue.withValues(alpha: 0.9),
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -37,7 +40,10 @@ class RemindersInfoSheet extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           'Gentle nudges, not nagging',
-          style: theme.titleSmall?.copyWith(color: graphite, fontWeight: FontWeight.w800),
+          style: theme.titleSmall?.copyWith(
+            color: graphite,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -60,7 +66,11 @@ class RemindersInfoSheet extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.bedtime_outlined, size: 22, color: brandBlue.withValues(alpha: 0.95)),
+                  Icon(
+                    Icons.bedtime_outlined,
+                    size: 22,
+                    color: brandBlue.withValues(alpha: 0.95),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -89,7 +99,11 @@ class RemindersInfoSheet extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.schedule_outlined, size: 22, color: muted.withValues(alpha: 0.95)),
+            Icon(
+              Icons.schedule_outlined,
+              size: 22,
+              color: muted.withValues(alpha: 0.95),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

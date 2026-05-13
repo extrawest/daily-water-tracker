@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -177,11 +178,34 @@ class AuthService {
   }
 
   Future<void> signOut() async {
-    await Future.wait<void>([
-      _auth.signOut(),
-      GoogleSignIn.instance.signOut(),
-      FacebookAuth.instance.logOut(),
-    ]);
+    final signedOut = _auth.currentUser == null
+        ? Future<User?>.value()
+        : _auth.authStateChanges().firstWhere((user) => user == null).timeout(
+              const Duration(seconds: 2),
+              onTimeout: () => null,
+            );
+    await _auth.signOut();
+    await signedOut;
+    unawaited(Future.wait<void>([
+      _signOutGoogleBestEffort(),
+      _signOutFacebookBestEffort(),
+    ]));
+  }
+
+  Future<void> _signOutGoogleBestEffort() async {
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {
+      // Provider cleanup must not keep the Firebase session alive in UI.
+    }
+  }
+
+  Future<void> _signOutFacebookBestEffort() async {
+    try {
+      await FacebookAuth.instance.logOut();
+    } catch (_) {
+      // Provider cleanup must not keep the Firebase session alive in UI.
+    }
   }
 }
 

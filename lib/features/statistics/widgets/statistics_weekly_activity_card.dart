@@ -3,7 +3,6 @@ import 'package:flutter_bloc_project_starter/features/statistics/widgets/statist
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/weekly_bar_chart.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 
-/// White card wrapping the weekly bar chart, guide labels, and footer line.
 class StatisticsWeeklyActivityCard extends StatelessWidget {
   const StatisticsWeeklyActivityCard({
     super.key,
@@ -16,7 +15,8 @@ class StatisticsWeeklyActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final footerStyle = theme.textTheme.bodySmall?.copyWith(
+    final footerStyle =
+        theme.textTheme.bodySmall?.copyWith(
           fontSize: 12,
           height: 1.35,
           letterSpacing: -0.05,

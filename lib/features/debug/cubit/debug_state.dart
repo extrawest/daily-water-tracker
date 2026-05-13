@@ -7,10 +7,10 @@ class DebugState {
   });
 
   const DebugState.initial()
-      : token = null,
-        loadingToken = true,
-        topicBusy = false,
-        reminderSubscribed = false;
+    : token = null,
+      loadingToken = true,
+      topicBusy = false,
+      reminderSubscribed = false;
 
   final String? token;
   final bool loadingToken;
@@ -31,4 +31,3 @@ class DebugState {
     );
   }
 }
-

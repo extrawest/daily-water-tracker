@@ -71,9 +71,9 @@ class AppBottomSheetTitle extends StatelessWidget {
         child: Text(
           title,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                height: 1.05,
-              ),
+            fontWeight: FontWeight.w700,
+            height: 1.05,
+          ),
         ),
       ),
     );
@@ -89,7 +89,9 @@ class AppBottomSheetDivider extends StatelessWidget {
       padding: const EdgeInsets.only(left: 18),
       child: Container(
         height: 1,
-        color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.22),
+        color: Theme.of(
+          context,
+        ).colorScheme.outlineVariant.withValues(alpha: 0.22),
       ),
     );
   }
@@ -111,8 +113,11 @@ class AppBottomSheetAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveTitleColor = titleColor ?? Theme.of(context).colorScheme.onSurface;
-    final iconColor = titleColor ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65);
+    final effectiveTitleColor =
+        titleColor ?? Theme.of(context).colorScheme.onSurface;
+    final iconColor =
+        titleColor ??
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65);
 
     return Material(
       color: Colors.transparent,
@@ -133,10 +138,13 @@ class AppBottomSheetAction extends StatelessWidget {
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 0) - 2,
-                        color: effectiveTitleColor,
-                      ),
+                    fontWeight: FontWeight.w500,
+                    fontSize:
+                        (Theme.of(context).textTheme.titleLarge?.fontSize ??
+                            0) -
+                        2,
+                    color: effectiveTitleColor,
+                  ),
                 ),
               ),
             ],
@@ -146,4 +154,3 @@ class AppBottomSheetAction extends StatelessWidget {
     );
   }
 }
-

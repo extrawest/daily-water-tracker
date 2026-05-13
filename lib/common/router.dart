@@ -63,7 +63,9 @@ final goRouter = GoRouter(
     if (uri.hasScheme && uri.scheme.startsWith('http')) {
       final normalized = Uri(
         path: uri.path.isEmpty ? '/' : uri.path,
-        queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+        queryParameters: uri.queryParameters.isEmpty
+            ? null
+            : uri.queryParameters,
       );
       return normalized.toString();
     }
@@ -223,17 +225,16 @@ class _TransitionPage extends CustomTransitionPage<dynamic> {
     required super.child,
     this.duration = const Duration(milliseconds: 300),
     this.curve = Curves.easeOut,
-  })
-      : super(
-          transitionDuration: duration,
-          reverseTransitionDuration: duration,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(parent: animation, curve: curve);
-            return FadeTransition(opacity: curved, child: child);
-          },
-          // create your own or use an existing one
-          // ScaleTransition(scale: animation, child: child),
-        );
+  }) : super(
+         transitionDuration: duration,
+         reverseTransitionDuration: duration,
+         transitionsBuilder: (context, animation, secondaryAnimation, child) {
+           final curved = CurvedAnimation(parent: animation, curve: curve);
+           return FadeTransition(opacity: curved, child: child);
+         },
+         // create your own or use an existing one
+         // ScaleTransition(scale: animation, child: child),
+       );
 
   final Duration duration;
   final Curve curve;

@@ -22,19 +22,19 @@ class AccountCubit extends Cubit<AccountState> {
     required ReminderSchedulerService reminderScheduler,
     required MessagingService messagingService,
     ImagePicker? imagePicker,
-  })  : _authService = authService,
-        _firestoreService = firestoreService,
-        _storageService = storageService,
-        _reminderScheduler = reminderScheduler,
-        _messagingService = messagingService,
-        _imagePicker = imagePicker ?? ImagePicker(),
-        super(
-          const AccountLoaded(
-            isNotificationsEnabled: false,
-            isNotificationPermissionBusy: true,
-            isPhotoBusy: false,
-          ),
-        ) {
+  }) : _authService = authService,
+       _firestoreService = firestoreService,
+       _storageService = storageService,
+       _reminderScheduler = reminderScheduler,
+       _messagingService = messagingService,
+       _imagePicker = imagePicker ?? ImagePicker(),
+       super(
+         const AccountLoaded(
+           isNotificationsEnabled: false,
+           isNotificationPermissionBusy: true,
+           isPhotoBusy: false,
+         ),
+       ) {
     _snapshot = state as AccountLoaded;
     _profileSub = _firestoreService.watchUserProfile().listen(
       _onProfile,
@@ -53,7 +53,6 @@ class AccountCubit extends Cubit<AccountState> {
   StreamSubscription<UserModel?>? _profileSub;
   late AccountLoaded _snapshot;
 
-  /// Last known loaded UI (photo + notifications). Safe while [AccountSuccess] is emitted.
   AccountLoaded get displayAccount => _snapshot;
 
   void _emitLoaded(AccountLoaded next) {
@@ -81,14 +80,12 @@ class AccountCubit extends Cubit<AccountState> {
     unawaited(_messagingService.syncReminderTopicWithPreferences());
   }
 
-  /// OS settings may change while app is in background.
   Future<void> refreshOsNotificationSync() async {
     final cur = _snapshot;
     _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
     await _recomputeNotifications(null);
   }
 
-  /// Toggle from UI. Returns `true` when OS blocked notifications (show settings dialog).
   Future<bool> setAppNotificationsEnabled(bool enable) async {
     final cur = _snapshot;
     _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
@@ -116,7 +113,12 @@ class AccountCubit extends Cubit<AccountState> {
       await _recomputeNotifications(null);
       return true;
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'setAppNotificationsEnabled');
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'setAppNotificationsEnabled',
+      );
       await _recomputeNotifications(null);
       return true;
     }
@@ -159,8 +161,15 @@ class AccountCubit extends Cubit<AccountState> {
       emit(const AccountSuccess('Profile photo updated successfully'));
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'pickAndUploadPhoto');
-      emit(const AccountError('Failed to upload photo. Please try again later.'));
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'pickAndUploadPhoto',
+      );
+      emit(
+        const AccountError('Failed to upload photo. Please try again later.'),
+      );
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
@@ -187,8 +196,15 @@ class AccountCubit extends Cubit<AccountState> {
       emit(const AccountSuccess('Profile photo removed successfully'));
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'removePhoto');
-      emit(const AccountError('Failed to remove photo. Please try again later.'));
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'removePhoto',
+      );
+      emit(
+        const AccountError('Failed to remove photo. Please try again later.'),
+      );
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }

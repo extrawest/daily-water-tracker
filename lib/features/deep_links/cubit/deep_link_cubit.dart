@@ -10,8 +10,8 @@ import 'package:flutter_bloc_project_starter/features/deep_links/services/water_
 class DeepLinkCubit extends Cubit<DeepLinkState> {
   DeepLinkCubit({
     required WaterDeepLinkService service,
-  })  : _service = service,
-        super(DeepLinkState.initial()) {
+  }) : _service = service,
+       super(DeepLinkState.initial()) {
     unawaited(initialize());
   }
 
@@ -24,14 +24,18 @@ class DeepLinkCubit extends Cubit<DeepLinkState> {
       await _sub?.cancel();
       _sub = _service.uriStream.listen(_handleUri);
 
-      // On cold start, ensure UI tree (Overlay/Navigator) is mounted before emitting the purpose.
       if (initial != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _handleUri(initial);
         });
       }
     } catch (e, st) {
-      recordCrashlyticsError(e, StackTrace.current, st, reason: 'DeepLinkCubit.initialize failed');
+      recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'DeepLinkCubit.initialize failed',
+      );
     }
   }
 
@@ -49,7 +53,6 @@ class DeepLinkCubit extends Cubit<DeepLinkState> {
   }
 
   WaterLinkPurpose _parsePurpose(Uri uri) {
-    // Expected format: https://<domain>/share?ml=2500
     if (uri.path != '/share') return const WaterLinkPurposeNone();
 
     final mlStr = uri.queryParameters['ml'];
@@ -65,4 +68,3 @@ class DeepLinkCubit extends Cubit<DeepLinkState> {
     return super.close();
   }
 }
-

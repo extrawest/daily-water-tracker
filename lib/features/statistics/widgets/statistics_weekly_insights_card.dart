@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
 
-/// “Weekly Insights” — best intake weekday + current goal streak.
 class StatisticsWeeklyInsightsCard extends StatelessWidget {
   const StatisticsWeeklyInsightsCard({
     super.key,
@@ -40,7 +39,9 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
                     icon: Icons.emoji_events_rounded,
                     iconTint: _gold,
                     title: 'Best day',
-                    primary: insights.bestDayName == '—' ? '—' : insights.bestDayName,
+                    primary: insights.bestDayName == '—'
+                        ? '—'
+                        : insights.bestDayName,
                     secondary: 'Most hydration logged',
                   ),
                 ),
@@ -97,7 +98,11 @@ class _InsightTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final softBg = Color.lerp(iconTint, Colors.white, 0.88)!.withValues(alpha: 1);
+    final softBg = Color.lerp(
+      iconTint,
+      Colors.white,
+      0.88,
+    )!.withValues(alpha: 1);
     final titleStyle = theme.textTheme.labelSmall?.copyWith(
       fontWeight: FontWeight.w700,
       letterSpacing: 0.2,
@@ -135,7 +140,11 @@ class _InsightTile extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.72),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 17, color: iconTint.withValues(alpha: 0.95)),
+                  child: Icon(
+                    icon,
+                    size: 17,
+                    color: iconTint.withValues(alpha: 0.95),
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(

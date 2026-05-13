@@ -1,7 +1,27 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 
-/// Seeds first/last from Firestore or splits [userName] / OAuth display name.
+String seedProfileFullName({
+  required String? firstName,
+  required String? lastName,
+  required String? userName,
+  required String? authDisplayName,
+}) {
+  final u = (userName ?? '').trim();
+  if (u.isNotEmpty) return u;
+
+  final parts = seedProfileNameFields(
+    firstName: firstName,
+    lastName: lastName,
+    userName: userName,
+    authDisplayName: authDisplayName,
+  );
+  final combined = '${parts.$1} ${parts.$2}'.trim();
+  if (combined.isNotEmpty) return combined;
+
+  return (authDisplayName ?? '').trim();
+}
+
 (String, String) seedProfileNameFields({
   required String? firstName,
   required String? lastName,

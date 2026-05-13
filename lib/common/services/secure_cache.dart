@@ -53,7 +53,11 @@ mixin SecureStorageMixin {
   }
 
   Future<void> deleteTokens() async {
-    Future.wait([delete(_authTokenKey), delete(_refreshTokenKey), deleteStayLoggedKey()]);
+    Future.wait([
+      delete(_authTokenKey),
+      delete(_refreshTokenKey),
+      deleteStayLoggedKey(),
+    ]);
   }
 
   Future<bool> isStayLogged() async {

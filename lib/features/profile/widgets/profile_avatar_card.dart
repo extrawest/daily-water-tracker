@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Header card: avatar, display name, email.
 class ProfileAvatarCard extends StatelessWidget {
   const ProfileAvatarCard({
     super.key,

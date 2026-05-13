@@ -14,12 +14,9 @@ class WaterDeepLinkService {
   Future<Uri?> getInitialUri() => _appLinks.getInitialLink();
 
   String get shareDomain {
-    // Вставляем твои реальные домены из Firebase Hosting
     if (flutterFlavor.isProd) {
-      // Когда создашь ПРОД проект, замени это на реальный домен прода
       return 'daily-water-tracker.web.app';
     }
-    // Твой текущий рабочий DEV домен
     return 'daily-water-tracker-dev.web.app';
   }
 

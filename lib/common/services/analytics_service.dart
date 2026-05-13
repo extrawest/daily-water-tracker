@@ -5,10 +5,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/widgets.dart';
 
-/// Central place for Firebase Analytics: custom events + [navigatorObserver] for screen views.
-///
-/// Events are best-effort (failures are swallowed) so analytics never breaks user flows.
-/// DebugView: enable platform debug mode, then Firebase Console → Analytics → DebugView.
 class AnalyticsService {
   final FirebaseAnalytics _analytics;
   final FirebaseCrashlytics _crashlytics;
@@ -16,16 +12,16 @@ class AnalyticsService {
   AnalyticsService({
     required FirebaseAnalytics analytics,
     required FirebaseCrashlytics crashlytics,
-  })  : _analytics = analytics,
-        _crashlytics = crashlytics;
+  }) : _analytics = analytics,
+       _crashlytics = crashlytics;
 
   void setAnalyticAndCrashlyticsUser({required User? user}) {
     if (user == null) {
-      _crashlytics.setUserIdentifier(''); 
+      _crashlytics.setUserIdentifier('');
       return;
     }
     _crashlytics.setUserIdentifier(user.uid);
-    
+
     _crashlytics.setCustomKey('email', user.email ?? '');
     _crashlytics.setCustomKey('display_name', user.displayName ?? '');
   }

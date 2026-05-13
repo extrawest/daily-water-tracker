@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// White rounded card with section title (profile screen blocks).
 class ProfileSectionCard extends StatelessWidget {
   const ProfileSectionCard({
     super.key,

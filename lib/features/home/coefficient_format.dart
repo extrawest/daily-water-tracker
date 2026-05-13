@@ -1,4 +1,3 @@
-/// Compact string for UI (list rows, info sheet): trims trailing zeros.
 String formatCoefficientUi(double c) {
   final rounded = (c * 100).round() / 100;
   final s = rounded.toStringAsFixed(2);

@@ -39,7 +39,9 @@ class EnumToString {
       return null;
     }
 
-    return enumValues.singleWhere((enumItem) => EnumToString().parse(enumItem) == value);
+    return enumValues.singleWhere(
+      (enumItem) => EnumToString().parse(enumItem) == value,
+    );
   }
 }
 

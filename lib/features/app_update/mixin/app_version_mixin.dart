@@ -9,18 +9,20 @@ import 'package:pub_semver/pub_semver.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 mixin AppVersionMixin {
-  /// TODO: enter apps id's from AppStore.
   static const iosDevAppId = '123456789';
   static const iosProdAppId = '987654321';
 
-  /// TODO: enter apps android package name.
-  static const androidDevAppPackageName = 'com.extrawest.flutter_bloc_project_starter.dev';
-  static const androidProdAppPackageName = 'com.extrawest.flutter_bloc_project_starter';
+  static const androidDevAppPackageName =
+      'com.extrawest.flutter_bloc_project_starter.dev';
+  static const androidProdAppPackageName =
+      'com.extrawest.flutter_bloc_project_starter';
 
   static const iosAppStoreLinkPrefix = 'https://apps.apple.com/app/';
-  static const iosTestFlightLinkPrefix = 'itms-beta://beta.itunes.apple.com/v1/app/';
+  static const iosTestFlightLinkPrefix =
+      'itms-beta://beta.itunes.apple.com/v1/app/';
 
-  static const androidGooglePlayLinkPrefix = 'https://play.google.com/store/apps/details?id=';
+  static const androidGooglePlayLinkPrefix =
+      'https://play.google.com/store/apps/details?id=';
 
   static const minFallbackVersion = '0.0.1';
 
@@ -31,7 +33,7 @@ mixin AppVersionMixin {
           return iosDevAppId;
         case AppFlavor.prod:
           return iosProdAppId;
-        }
+      }
     }
     if (Platform.isAndroid) {
       switch (flutterFlavor) {
@@ -39,9 +41,11 @@ mixin AppVersionMixin {
           return androidDevAppPackageName;
         case AppFlavor.prod:
           return androidProdAppPackageName;
-        }
+      }
     }
-    throw Exception('No store id found for platform: $Platform, flavor: $flutterFlavor');
+    throw Exception(
+      'No store id found for platform: $Platform, flavor: $flutterFlavor',
+    );
   }
 
   Future<void> launchToInstallApp({required String storeId}) async {
@@ -65,15 +69,20 @@ mixin AppVersionMixin {
       log.warning(e);
       log.warning(st);
 
-      /// TODO: handle error
+      // TODO: handle error
     }
   }
 
-  bool checkIsMinVersionInstalled({required AppVersions appVersions, required Version currentAppVersion}) {
+  bool checkIsMinVersionInstalled({
+    required AppVersions appVersions,
+    required Version currentAppVersion,
+  }) {
     if (kIsWeb) {
       return true;
     }
-    final minVersion = Platform.isAndroid ? appVersions.minAndroidVersion : appVersions.minIosVersion;
+    final minVersion = Platform.isAndroid
+        ? appVersions.minAndroidVersion
+        : appVersions.minIosVersion;
 
     if (minVersion == null || minVersion == Version.parse(minFallbackVersion)) {
       return true;

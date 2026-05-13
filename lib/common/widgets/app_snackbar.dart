@@ -21,7 +21,11 @@ class AppSnackBar {
     );
   }
 
-  static bool showInfo(BuildContext context, {required String title, required String message}) {
+  static bool showInfo(
+    BuildContext context, {
+    required String title,
+    required String message,
+  }) {
     return _show(
       context,
       dismissAfter: const Duration(seconds: 3),
@@ -30,7 +34,9 @@ class AppSnackBar {
       title: title,
       message: message,
       background: Theme.of(context).colorScheme.surface,
-      borderColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.28),
+      borderColor: Theme.of(
+        context,
+      ).colorScheme.primary.withValues(alpha: 0.28),
     );
   }
 
@@ -71,7 +77,8 @@ class AppSnackBar {
     // Do not use [Overlay.of] alone: if [context] is the Overlay's own element,
     // ancestor lookup fails ("No Overlay widget found"). Prefer the Navigator's
     // [OverlayState], then [Overlay.maybeOf].
-    final NavigatorState? nav = Navigator.maybeOf(context, rootNavigator: true) ??
+    final NavigatorState? nav =
+        Navigator.maybeOf(context, rootNavigator: true) ??
         Navigator.maybeOf(context, rootNavigator: false);
 
     OverlayState? overlayState = nav?.overlay;
@@ -86,7 +93,8 @@ class AppSnackBar {
       return false;
     }
 
-    final NavigatorState? navForTicker = nav ??
+    final NavigatorState? navForTicker =
+        nav ??
         Navigator.maybeOf(overlayState.context, rootNavigator: true) ??
         Navigator.maybeOf(overlayState.context, rootNavigator: false);
 
@@ -108,16 +116,17 @@ class AppSnackBar {
     );
     _animationController = controller;
 
-    final offsetAnimation = Tween<Offset>(
-      begin: const Offset(0, -1.1),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: controller,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      ),
-    );
+    final offsetAnimation =
+        Tween<Offset>(
+          begin: const Offset(0, -1.1),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: controller,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        );
 
     final overlayEntry = OverlayEntry(
       builder: (context) {
@@ -150,7 +159,10 @@ class AppSnackBar {
                     ],
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -165,15 +177,19 @@ class AppSnackBar {
                             children: [
                               Text(
                                 title,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(
                                       fontWeight: FontWeight.w800,
                                     ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 message,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: scheme.onSurface.withValues(alpha: 0.80),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: scheme.onSurface.withValues(
+                                        alpha: 0.80,
+                                      ),
                                       height: 1.15,
                                     ),
                               ),

@@ -4,9 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
-/// Water progress indicator on Home screen.
-///
-/// Type is controlled by Firebase Remote Config (`progress_indicator_type`).
 class WaterProgressIndicator extends StatefulWidget {
   const WaterProgressIndicator({
     super.key,
@@ -101,7 +98,6 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
 
         switch (widget.type) {
           case ProgressIndicatorType.circular:
-            // Preserve the original 1:1 custom look.
             return _LegacyCircularWaterRing(
               side: side,
               currentAmount: widget.currentAmount,
@@ -113,10 +109,14 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
             );
           case ProgressIndicatorType.linear:
             const horizontalPadding = 6.0;
-            final availableWidth =
-                math.max(0.0, constraints.maxWidth - horizontalPadding * 2);
+            final availableWidth = math.max(
+              0.0,
+              constraints.maxWidth - horizontalPadding * 2,
+            );
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              padding: const EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -149,7 +149,6 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
   }
 }
 
-/// Original custom circular ring (kept to match previous visuals 1:1).
 class _LegacyCircularWaterRing extends StatefulWidget {
   const _LegacyCircularWaterRing({
     Key? key,
@@ -171,7 +170,8 @@ class _LegacyCircularWaterRing extends StatefulWidget {
   final Widget center;
 
   @override
-  State<_LegacyCircularWaterRing> createState() => _LegacyCircularWaterRingState();
+  State<_LegacyCircularWaterRing> createState() =>
+      _LegacyCircularWaterRingState();
 }
 
 class _LegacyCircularWaterRingState extends State<_LegacyCircularWaterRing> {
@@ -207,7 +207,10 @@ class _LegacyCircularWaterRingState extends State<_LegacyCircularWaterRing> {
 
   @override
   Widget build(BuildContext context) {
-    final maxStroke = math.max(widget.trackStrokeWidth, widget.progressStrokeWidth);
+    final maxStroke = math.max(
+      widget.trackStrokeWidth,
+      widget.progressStrokeWidth,
+    );
 
     return SizedBox(
       width: widget.side,

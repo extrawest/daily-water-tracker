@@ -18,10 +18,10 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     required AuthService authService,
     required FirestoreService firestoreService,
     required ReminderSchedulerService reminderScheduler,
-  })  : _authService = authService,
-        _firestoreService = firestoreService,
-        _reminderScheduler = reminderScheduler,
-        super(const PreferencesLoading());
+  }) : _authService = authService,
+       _firestoreService = firestoreService,
+       _reminderScheduler = reminderScheduler,
+       super(const PreferencesLoading());
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
@@ -118,7 +118,6 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     });
   }
 
-  /// Hourly reminder draft; null when using minute-based (DEV) interval.
   static int? _hoursDraftFromProfile(UserModel p) {
     if (flutterFlavor.isDev && (p.reminderIntervalMinutes ?? 0) > 0) {
       return null;
@@ -207,7 +206,8 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       if (!flutterFlavor.isDev) return;
       final quietStart =
           s.quietHoursStartDraft ?? s.profile.quietHoursStart ?? '22:00';
-      final quietEnd = s.quietHoursEndDraft ?? s.profile.quietHoursEnd ?? '08:00';
+      final quietEnd =
+          s.quietHoursEndDraft ?? s.profile.quietHoursEnd ?? '08:00';
       emit(
         s.copyWith(
           reminderIntervalDraft: null,
@@ -221,10 +221,12 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     }
 
     final h = (v == null || v <= 0) ? null : v;
-    final quietStart =
-        h != null ? (s.quietHoursStartDraft ?? s.profile.quietHoursStart ?? '22:00') : s.quietHoursStartDraft;
-    final quietEnd =
-        h != null ? (s.quietHoursEndDraft ?? s.profile.quietHoursEnd ?? '08:00') : s.quietHoursEndDraft;
+    final quietStart = h != null
+        ? (s.quietHoursStartDraft ?? s.profile.quietHoursStart ?? '22:00')
+        : s.quietHoursStartDraft;
+    final quietEnd = h != null
+        ? (s.quietHoursEndDraft ?? s.profile.quietHoursEnd ?? '08:00')
+        : s.quietHoursEndDraft;
     emit(
       s.copyWith(
         reminderIntervalDraft: h,
@@ -255,11 +257,18 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
     emit(current.copyWith(isSaving: true, errorMessage: null));
     try {
-      final resolvedPresets = normalizeDrinkPresetsMl(current.drinkPresetsDraft);
+      final resolvedPresets = normalizeDrinkPresetsMl(
+        current.drinkPresetsDraft,
+      );
       final off = !current.remindersOnInDraft;
       final start =
-          current.quietHoursStartDraft ?? current.profile.quietHoursStart ?? '22:00';
-      final end = current.quietHoursEndDraft ?? current.profile.quietHoursEnd ?? '08:00';
+          current.quietHoursStartDraft ??
+          current.profile.quietHoursStart ??
+          '22:00';
+      final end =
+          current.quietHoursEndDraft ??
+          current.profile.quietHoursEnd ??
+          '08:00';
 
       final baseProfile = current.profile.copyWith(
         dailyGoalMl: current.dailyGoalMlDraft,
@@ -277,7 +286,11 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           clearQuietHoursStart: true,
           clearQuietHoursEnd: true,
         );
-        unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
+        unawaited(
+          _reminderScheduler.rescheduleReminders(
+            lastIntakeAnchor: DateTime.now(),
+          ),
+        );
         emit(
           current.copyWith(
             isSaving: false,
@@ -295,8 +308,10 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           ),
         );
       } else {
-        final debugMinutes = flutterFlavor.isDev &&
-            (current.reminderIntervalMinutesDraft == kDebugReminderIntervalMinutes) &&
+        final debugMinutes =
+            flutterFlavor.isDev &&
+            (current.reminderIntervalMinutesDraft ==
+                kDebugReminderIntervalMinutes) &&
             (current.reminderIntervalDraft == null);
 
         if (debugMinutes) {
@@ -321,7 +336,11 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           );
         }
 
-        unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
+        unawaited(
+          _reminderScheduler.rescheduleReminders(
+            lastIntakeAnchor: DateTime.now(),
+          ),
+        );
         emit(
           current.copyWith(
             isSaving: false,
@@ -330,8 +349,12 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             presetsDraftDirty: false,
             reminderDraftDirty: false,
             profile: baseProfile.copyWith(
-              reminderIntervalHours: debugMinutes ? null : current.reminderIntervalDraft,
-              reminderIntervalMinutes: debugMinutes ? kDebugReminderIntervalMinutes : null,
+              reminderIntervalHours: debugMinutes
+                  ? null
+                  : current.reminderIntervalDraft,
+              reminderIntervalMinutes: debugMinutes
+                  ? kDebugReminderIntervalMinutes
+                  : null,
               quietHoursStart: start,
               quietHoursEnd: end,
             ),

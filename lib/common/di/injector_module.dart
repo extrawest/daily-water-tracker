@@ -38,7 +38,9 @@ class InjectorModule {
     GetIt.I.registerLazySingleton<Credentials>(() => credentials);
 
     final literalAppVersion = await getApplicationVersion();
-    final currentAppVersion = Version.parse(literalAppVersion ?? AppVersionMixin.minFallbackVersion);
+    final currentAppVersion = Version.parse(
+      literalAppVersion ?? AppVersionMixin.minFallbackVersion,
+    );
     GetIt.I.registerLazySingleton<Version>(() => currentAppVersion);
 
     final dio = await _DioBootstrapper().setupDio(credentials: credentials);

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-/// Explains that OS notification permission is off and offers system Settings.
 Future<void> showNotificationSettingsDialog({
   required BuildContext context,
   String? message,
@@ -42,7 +41,11 @@ Future<void> showNotificationSettingsDialog({
                       color: brandBlue.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.notifications_off_outlined, size: 28, color: brandBlue),
+                    child: Icon(
+                      Icons.notifications_off_outlined,
+                      size: 28,
+                      color: brandBlue,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -60,7 +63,7 @@ Future<void> showNotificationSettingsDialog({
                 Text(
                   message ??
                       'Hydration reminders need notification permission. '
-                      'Enable alerts for this app in system settings.',
+                          'Enable alerts for this app in system settings.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
@@ -76,13 +79,18 @@ Future<void> showNotificationSettingsDialog({
                         onPressed: () => Navigator.of(dialogContext).pop(),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: cs.onSurface.withValues(alpha: 0.75),
-                          side: BorderSide(color: cs.outline.withValues(alpha: 0.35)),
+                          side: BorderSide(
+                            color: cs.outline.withValues(alpha: 0.35),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(btnRadius),
                           ),
                         ),
-                        child: const Text('Not now', style: TextStyle(fontWeight: FontWeight.w700)),
+                        child: const Text(
+                          'Not now',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -100,7 +108,10 @@ Future<void> showNotificationSettingsDialog({
                             borderRadius: BorderRadius.circular(btnRadius),
                           ),
                         ),
-                        child: const Text('Open Settings', style: TextStyle(fontWeight: FontWeight.w800)),
+                        child: const Text(
+                          'Open Settings',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ),
                   ],

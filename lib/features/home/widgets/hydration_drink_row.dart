@@ -6,7 +6,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 const double kHydrationDrinkRowSvgSize = 28;
 
-/// Single drink row — shared by home “Today’s drinks” and History log.
 class HydrationDrinkRow extends StatelessWidget {
   const HydrationDrinkRow({
     super.key,
@@ -27,16 +26,12 @@ class HydrationDrinkRow extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? trailing;
 
-  /// Defaults to [WaterProgressIndicator.labelMuted].
   final Color? mutedColor;
 
-  /// Outer tap padding (per-screen tuning).
   final EdgeInsetsGeometry rowPadding;
 
-  /// Space between drink icon and title column.
   final double gapAfterIcon;
 
-  /// Space between title column and volume column.
   final double gapBeforeVolume;
 
   static Color defaultMuted(ColorScheme scheme) =>
@@ -47,23 +42,23 @@ class HydrationDrinkRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final muted = mutedColor ?? defaultMuted(scheme);
     final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.15,
-        );
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.15,
+    );
     final subtitleStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: muted,
-          height: 1.2,
-          fontWeight: FontWeight.w900,
-        );
+      color: muted,
+      height: 1.2,
+      fontWeight: FontWeight.w900,
+    );
     final volumeStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.1,
-        );
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.1,
+    );
     final coeffStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: muted,
-          height: 1.15,
-          fontWeight: FontWeight.w900,
-        );
+      color: muted,
+      height: 1.15,
+      fontWeight: FontWeight.w900,
+    );
 
     return Material(
       color: Colors.transparent,

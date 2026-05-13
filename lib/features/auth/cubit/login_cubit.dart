@@ -12,9 +12,9 @@ class LoginCubit extends Cubit<LoginState> {
   LoginCubit({
     required AuthService authService,
     required FirestoreService firestoreService,
-  })  : _authService = authService,
-        _firestoreService = firestoreService,
-        super(const LoginInitial());
+  }) : _authService = authService,
+       _firestoreService = firestoreService,
+       super(const LoginInitial());
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
@@ -31,13 +31,26 @@ class LoginCubit extends Cubit<LoginState> {
         email: email,
         password: password,
       );
-      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
+      await _firestoreService.syncUserRootFromAuth().timeout(
+        _postLoginSyncTimeout,
+        onTimeout: () => null,
+      );
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signIn: FirebaseAuthException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signIn: FirebaseAuthException',
+      );
       emit(LoginFailure(_mapAuthError(e)));
     } catch (e, st) {
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signIn: unknown error');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signIn: unknown error',
+      );
       emit(const LoginFailure('Something went wrong. Please try again.'));
     }
   }
@@ -46,32 +59,54 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithGoogle();
-      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
+      await _firestoreService.syncUserRootFromAuth().timeout(
+        _postLoginSyncTimeout,
+        onTimeout: () => null,
+      );
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
-        print('Google sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+        print(
+          'Google sign-in FirebaseAuthException: code=${e.code} message=${e.message}',
+        );
       }
       if (e.code == 'sign-in-cancelled') {
         emit(const LoginInitial());
         return;
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithGoogle: FirebaseAuthException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithGoogle: FirebaseAuthException',
+      );
       emit(LoginFailure(_mapAuthError(e)));
     } on PlatformException catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
-        print('Google sign-in PlatformException: code=${e.code} message=${e.message}');
+        print(
+          'Google sign-in PlatformException: code=${e.code} message=${e.message}',
+        );
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithGoogle: PlatformException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithGoogle: PlatformException',
+      );
       emit(LoginFailure(_mapPlatformError(e)));
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
         print('Google sign-in unknown error: $e');
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithGoogle: unknown error');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithGoogle: unknown error',
+      );
       emit(LoginFailure('Google sign-in failed: $e'));
     }
   }
@@ -80,32 +115,54 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithFacebook();
-      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
+      await _firestoreService.syncUserRootFromAuth().timeout(
+        _postLoginSyncTimeout,
+        onTimeout: () => null,
+      );
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
-        print('Facebook sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+        print(
+          'Facebook sign-in FirebaseAuthException: code=${e.code} message=${e.message}',
+        );
       }
       if (e.code == 'sign-in-cancelled') {
         emit(const LoginInitial());
         return;
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithFacebook: FirebaseAuthException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithFacebook: FirebaseAuthException',
+      );
       emit(LoginFailure(_mapAuthError(e)));
     } on PlatformException catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
-        print('Facebook sign-in PlatformException: code=${e.code} message=${e.message}');
+        print(
+          'Facebook sign-in PlatformException: code=${e.code} message=${e.message}',
+        );
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithFacebook: PlatformException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithFacebook: PlatformException',
+      );
       emit(LoginFailure('Facebook sign-in failed: ${e.message ?? e.code}'));
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
         print('Facebook sign-in unknown error: $e');
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithFacebook: unknown error');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithFacebook: unknown error',
+      );
       emit(LoginFailure('Facebook sign-in failed: $e'));
     }
   }
@@ -114,32 +171,54 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithApple();
-      await _firestoreService.syncUserRootFromAuth().timeout(_postLoginSyncTimeout, onTimeout: () => null);
+      await _firestoreService.syncUserRootFromAuth().timeout(
+        _postLoginSyncTimeout,
+        onTimeout: () => null,
+      );
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
-        print('Apple sign-in FirebaseAuthException: code=${e.code} message=${e.message}');
+        print(
+          'Apple sign-in FirebaseAuthException: code=${e.code} message=${e.message}',
+        );
       }
       if (e.code == 'sign-in-cancelled') {
         emit(const LoginInitial());
         return;
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithApple: FirebaseAuthException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithApple: FirebaseAuthException',
+      );
       emit(LoginFailure(_mapAuthError(e)));
     } on PlatformException catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
-        print('Apple sign-in PlatformException: code=${e.code} message=${e.message}');
+        print(
+          'Apple sign-in PlatformException: code=${e.code} message=${e.message}',
+        );
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithApple: PlatformException');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithApple: PlatformException',
+      );
       emit(LoginFailure('Apple sign-in failed: ${e.message ?? e.code}'));
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
         print('Apple sign-in unknown error: $e');
       }
-      recordCrashlyticsError(e, st, st, reason: 'LoginCubit.signInWithApple: unknown error');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'LoginCubit.signInWithApple: unknown error',
+      );
       emit(LoginFailure('Apple sign-in failed: $e'));
     }
   }
@@ -176,7 +255,6 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   String _mapPlatformError(PlatformException e) {
-    // This is where google_sign_in usually throws on Android.
     final message = e.message ?? e.code;
 
     if (message.contains('ApiException: 10') || message.contains('10:')) {

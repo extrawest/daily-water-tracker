@@ -14,11 +14,9 @@ import 'package:flutter_bloc_project_starter/features/statistics/widgets/statist
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:intl/intl.dart';
 
-/// Full drink log grouped by calendar day.
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key, this.homeCubit});
 
-  /// When opened from [HomeScreen], pass the shared instance so edits sync with the home tab.
   final HomeCubit? homeCubit;
 
   @override
@@ -138,10 +136,17 @@ class _HistoryLogBody extends StatelessWidget {
                             ),
                           HydrationDrinkRow(
                             record: section.entries[i].record,
-                            timeLabel: timeFormat.format(section.entries[i].record.timestamp),
-                            coeffLabel: formatCoefficientUi(section.entries[i].record.coefficient),
+                            timeLabel: timeFormat.format(
+                              section.entries[i].record.timestamp,
+                            ),
+                            coeffLabel: formatCoefficientUi(
+                              section.entries[i].record.coefficient,
+                            ),
                             mutedColor: _muted(context),
-                            rowPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                            rowPadding: const EdgeInsets.symmetric(
+                              vertical: 10,
+                              horizontal: 8,
+                            ),
                             gapAfterIcon: 12,
                             onTap: () => showEditWaterRecordSheet(
                               context,

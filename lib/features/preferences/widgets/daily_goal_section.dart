@@ -6,7 +6,6 @@ import 'package:flutter_bloc_project_starter/features/preferences/widgets/prefer
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Daily hydration goal: prominent value, slider (500–5000 ml, step 50), weight-based toggle.
 class DailyGoalSection extends StatelessWidget {
   const DailyGoalSection({
     super.key,
@@ -101,7 +100,9 @@ class DailyGoalSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.45,
+              ),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(

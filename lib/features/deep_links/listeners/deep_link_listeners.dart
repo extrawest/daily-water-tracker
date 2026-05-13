@@ -34,7 +34,6 @@ class DeepLinkListeners extends StatelessWidget {
     BuildContext context, {
     required int ml,
   }) async {
-    // On cold start, UI can be in transition (Splash -> Home). Retry a few times.
     const attempts = 6;
     const baseDelay = Duration(milliseconds: 120);
 
@@ -56,4 +55,3 @@ class DeepLinkListeners extends StatelessWidget {
     }
   }
 }
-

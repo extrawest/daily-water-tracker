@@ -7,15 +7,15 @@ const _socketException = 'SocketException';
 const _timeoutException = 'TimeoutException - Api client';
 
 Future<void> recordCrashlyticsError(
-    dynamic e,
-    StackTrace currSt,
-    StackTrace? st, {
-      String? reason,
-      dynamic message,
-      String? source,
-      bool fatal = false,
-      bool withIntercom = true,
-    }) async {
+  dynamic e,
+  StackTrace currSt,
+  StackTrace? st, {
+  String? reason,
+  dynamic message,
+  String? source,
+  bool fatal = false,
+  bool withIntercom = true,
+}) async {
   try {
     String? blockListExceptionStackTrace;
 
@@ -26,12 +26,17 @@ Future<void> recordCrashlyticsError(
     }
 
     if (blockListExceptionStackTrace != null) {
-      blockListExceptionStackTrace = '_____${blockListExceptionStackTrace}_____';
+      blockListExceptionStackTrace =
+          '_____${blockListExceptionStackTrace}_____';
     }
 
     await FirebaseCrashlytics.instance.log('$e $message $reason');
 
-    final mergedSt = _mergeStackTraces(blockListExceptionStackTrace, currSt, st ?? currSt);
+    final mergedSt = _mergeStackTraces(
+      blockListExceptionStackTrace,
+      currSt,
+      st ?? currSt,
+    );
 
     await FirebaseCrashlytics.instance.recordError(
       e,
@@ -47,12 +52,12 @@ Future<void> recordCrashlyticsError(
 }
 
 Future<void> basicRecordCrashlyticsError(
-    dynamic e,
-    StackTrace? st, {
-      String? reason,
-      bool fatal = false,
-      Iterable<Object> information = const [],
-    }) async {
+  dynamic e,
+  StackTrace? st, {
+  String? reason,
+  bool fatal = false,
+  Iterable<Object> information = const [],
+}) async {
   try {
     await FirebaseCrashlytics.instance.recordError(
       e,
@@ -63,11 +68,18 @@ Future<void> basicRecordCrashlyticsError(
       information: information,
     );
   } catch (fallbackError) {
-    developer.log('Critical failure in basicRecordCrashlyticsError', error: fallbackError);
+    developer.log(
+      'Critical failure in basicRecordCrashlyticsError',
+      error: fallbackError,
+    );
   }
 }
 
-StackTrace? _mergeStackTraces(String? blockListExceptionStackTrace, StackTrace currSt, StackTrace? st) {
+StackTrace? _mergeStackTraces(
+  String? blockListExceptionStackTrace,
+  StackTrace currSt,
+  StackTrace? st,
+) {
   if (st == null) return null;
 
   try {
@@ -76,7 +88,15 @@ StackTrace? _mergeStackTraces(String? blockListExceptionStackTrace, StackTrace c
 
     final frames = [...trace.frames, ...chain.frames];
     if (blockListExceptionStackTrace != null) {
-      frames.insert(0, Frame(Uri.parse(blockListExceptionStackTrace), 0, 0, blockListExceptionStackTrace));
+      frames.insert(
+        0,
+        Frame(
+          Uri.parse(blockListExceptionStackTrace),
+          0,
+          0,
+          blockListExceptionStackTrace,
+        ),
+      );
     }
 
     return Trace(frames);

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Shared shell for the two top statistics tiles — identical padding, shadow, and vertical rhythm.
 class StatisticsSummaryMetricCard extends StatelessWidget {
   const StatisticsSummaryMetricCard({
     super.key,
@@ -13,7 +12,6 @@ class StatisticsSummaryMetricCard extends StatelessWidget {
   final String title;
   final Widget hero;
 
-  /// Soft “floating” shadow (blur 15, ~4% black).
   static BoxDecoration tileDecoration = BoxDecoration(
     color: Colors.white,
     borderRadius: BorderRadius.circular(24),

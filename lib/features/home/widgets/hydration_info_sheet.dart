@@ -5,7 +5,6 @@ import 'package:flutter_bloc_project_starter/features/home/widgets/water_progres
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Opens the “hydration index” explainer (coefficients and formula).
 Future<void> showHydrationInfoSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -47,8 +46,9 @@ class HydrationInfoSheet extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     const graphite = WaterProgressIndicator.valueGraphite;
     const muted = WaterProgressIndicator.labelMuted;
-    final formulaCardBg =
-        WaterProgressIndicator.gradientTailSoft.withValues(alpha: 0.12);
+    final formulaCardBg = WaterProgressIndicator.gradientTailSoft.withValues(
+      alpha: 0.12,
+    );
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -66,120 +66,120 @@ class HydrationInfoSheet extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                    Text(
-                      'Hydration index',
-                      textAlign: TextAlign.center,
-                      style: theme.titleLarge?.copyWith(
-                        color: graphite,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.35,
-                        height: 1.15,
-                      ),
+                  Text(
+                    'Hydration index',
+                    textAlign: TextAlign.center,
+                    style: theme.titleLarge?.copyWith(
+                      color: graphite,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.35,
+                      height: 1.15,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'How your drink counts toward the goal',
-                      textAlign: TextAlign.center,
-                      style: theme.bodyMedium?.copyWith(
-                        color: muted,
-                        fontWeight: FontWeight.w600,
-                        height: 1.25,
-                      ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'How your drink counts toward the goal',
+                    textAlign: TextAlign.center,
+                    style: theme.bodyMedium?.copyWith(
+                      color: muted,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
                     ),
-                    const SizedBox(height: 22),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-                      decoration: BoxDecoration(
-                        color: formulaCardBg,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text.rich(
-                            TextSpan(
-                              style: theme.titleSmall?.copyWith(
-                                color: graphite,
-                                height: 1.35,
-                                letterSpacing: -0.2,
+                  ),
+                  const SizedBox(height: 22),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                    decoration: BoxDecoration(
+                      color: formulaCardBg,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text.rich(
+                          TextSpan(
+                            style: theme.titleSmall?.copyWith(
+                              color: graphite,
+                              height: 1.35,
+                              letterSpacing: -0.2,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: 'Volume',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                              children: [
-                                TextSpan(
-                                  text: 'Volume',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                              TextSpan(
+                                text: '  ×  ',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: muted,
                                 ),
-                                TextSpan(
-                                  text: '  ×  ',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: muted,
-                                  ),
+                              ),
+                              TextSpan(
+                                text: 'Coefficient',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
                                 ),
-                                TextSpan(
-                                  text: 'Coefficient',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                              ),
+                              TextSpan(
+                                text: '  =  ',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: muted,
                                 ),
-                                TextSpan(
-                                  text: '  =  ',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: muted,
-                                  ),
+                              ),
+                              const TextSpan(
+                                text: 'Hydration',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
                                 ),
-                                const TextSpan(
-                                  text: 'Hydration',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Example: 300 ml × 0.8 = 240 ml counted toward your daily target.',
-                            textAlign: TextAlign.center,
-                            style: theme.bodySmall?.copyWith(
-                              color: muted,
-                              fontWeight: FontWeight.w600,
-                              height: 1.4,
-                            ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Example: 300 ml × 0.8 = 240 ml counted toward your daily target.',
+                          textAlign: TextAlign.center,
+                          style: theme.bodySmall?.copyWith(
+                            color: muted,
+                            fontWeight: FontWeight.w600,
+                            height: 1.4,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 22),
-                    Text(
-                      'Default coefficients',
-                      style: theme.titleSmall?.copyWith(
-                        color: graphite,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    'Default coefficients',
+                    style: theme.titleSmall?.copyWith(
+                      color: graphite,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
                     ),
-                    const SizedBox(height: 10),
-                    ..._coefficientRows(graphite, muted, theme),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Plain water hydrates at full strength (1.0). Coffee and tea '
-                      'count a bit lower because they can have a mild diuretic effect. '
-                      'Milk is above 1.0 since it also delivers nutrients and slows fluid '
-                      'passage—your log still shows the cups you drank; the index only '
-                      'adjusts how much of that volume counts against hydration.',
-                      style: theme.bodyMedium?.copyWith(
-                        color: muted,
-                        fontWeight: FontWeight.w500,
-                        height: 1.45,
-                      ),
+                  ),
+                  const SizedBox(height: 10),
+                  ..._coefficientRows(graphite, muted, theme),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Plain water hydrates at full strength (1.0). Coffee and tea '
+                    'count a bit lower because they can have a mild diuretic effect. '
+                    'Milk is above 1.0 since it also delivers nutrients and slows fluid '
+                    'passage—your log still shows the cups you drank; the index only '
+                    'adjusts how much of that volume counts against hydration.',
+                    style: theme.bodyMedium?.copyWith(
+                      color: muted,
+                      fontWeight: FontWeight.w500,
+                      height: 1.45,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -262,7 +262,6 @@ class _SheetDragHandle extends StatelessWidget {
   }
 }
 
-/// iOS-style inset rule (does not span full width).
 class _InsetDivider extends StatelessWidget {
   const _InsetDivider({required this.color});
 

@@ -8,7 +8,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 const double _kBreakdownIcon = 24;
 const double _kBarHeight = 6;
 
-/// “Intake Breakdown” — horizontal share bars by drink type (last 7 days).
 class StatisticsIntakeBreakdownCard extends StatelessWidget {
   const StatisticsIntakeBreakdownCard({
     super.key,
@@ -30,12 +29,14 @@ class StatisticsIntakeBreakdownCard extends StatelessWidget {
       height: 1.25,
       color: theme.colorScheme.onSurface.withValues(alpha: 0.36),
     );
-    final nameStyle = theme.textTheme.bodyMedium?.copyWith(
+    final nameStyle =
+        theme.textTheme.bodyMedium?.copyWith(
           fontWeight: FontWeight.w700,
           letterSpacing: -0.15,
         ) ??
         const TextStyle(fontWeight: FontWeight.w700, fontSize: 14);
-    final pctStyle = theme.textTheme.bodyMedium?.copyWith(
+    final pctStyle =
+        theme.textTheme.bodyMedium?.copyWith(
           fontWeight: FontWeight.w800,
           letterSpacing: -0.2,
           color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
@@ -98,7 +99,8 @@ class _BreakdownRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lineColor = waterSheetHydrationLineColor(row.drinkType);
-    final track = Color.lerp(
+    final track =
+        Color.lerp(
           Theme.of(context).colorScheme.surfaceContainerHighest,
           Colors.white,
           0.35,

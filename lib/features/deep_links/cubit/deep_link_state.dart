@@ -21,14 +21,13 @@ class DeepLinkState extends Equatable {
   }
 
   factory DeepLinkState.initial() => const DeepLinkState(
-        purpose: WaterLinkPurposeNone(),
-        lastHandledUri: null,
-      );
+    purpose: WaterLinkPurposeNone(),
+    lastHandledUri: null,
+  );
 
   @override
   List<Object?> get props => [
-        purpose,
-        lastHandledUri,
-      ];
+    purpose,
+    lastHandledUri,
+  ];
 }
-

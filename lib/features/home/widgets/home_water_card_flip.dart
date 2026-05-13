@@ -8,7 +8,6 @@ import 'package:flutter_bloc_project_starter/features/remote_config/cubit/remote
 import 'package:flutter_bloc_project_starter/features/remote_config/models/issue_disclaimer.dart';
 import 'package:flutter_bloc_project_starter/features/remote_config/widgets/issue_disclaimer_widget.dart';
 
-/// Central white card: animated flip between progress ring and today's drinks list + bottom toggle.
 class HomeWaterCardFlip extends StatefulWidget {
   const HomeWaterCardFlip({
     super.key,
@@ -22,7 +21,6 @@ class HomeWaterCardFlip extends StatefulWidget {
 }
 
 class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
-  /// `true` → drinks list; `false` → circular progress.
   bool _drinksPanelOpen = false;
 
   @override
@@ -73,7 +71,9 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
                       child: _drinksPanelOpen
                           ? KeyedSubtree(
                               key: const ValueKey<String>('drinks_list'),
-                              child: HomeTodayDrinksPanel(records: state.records),
+                              child: HomeTodayDrinksPanel(
+                                records: state.records,
+                              ),
                             )
                           : KeyedSubtree(
                               key: const ValueKey<String>('progress_ring'),
@@ -104,9 +104,7 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
                                     applyHeightToFirstAscent: false,
                                     applyHeightToLastDescent: false,
                                   ),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
+                                  style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
                                         color: accent,
                                         fontWeight: FontWeight.w700,
@@ -146,8 +144,10 @@ class _HomeProgressWithDisclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final issue = context.select((RemoteConfigCubit cubit) =>
-        cubit.state.firstForScreen(IssueDisclaimerType.home));
+    final issue = context.select(
+      (RemoteConfigCubit cubit) =>
+          cubit.state.firstForScreen(IssueDisclaimerType.home),
+    );
     final progressType = context.select(
       (RemoteConfigCubit cubit) => cubit.state.progressIndicatorType,
     );

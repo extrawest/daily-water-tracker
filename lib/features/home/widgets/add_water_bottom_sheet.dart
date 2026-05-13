@@ -12,7 +12,6 @@ const int _kVolumeStep = 50;
 const int _kVolumeMin = 1;
 const int _kVolumeMax = 20000;
 
-/// Opens the premium “add drink” sheet (same shell pattern as [showEditWaterRecordSheet]).
 Future<void> showAddWaterBottomSheet(BuildContext context) {
   final homeCubit = context.read<HomeCubit>();
   homeCubit.deferProgressUpdates(true);
@@ -56,7 +55,9 @@ class AddWaterBottomSheet extends StatefulWidget {
 }
 
 class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
-  final TextEditingController _manualMlController = TextEditingController(text: '200');
+  final TextEditingController _manualMlController = TextEditingController(
+    text: '200',
+  );
   final FocusNode _manualFocus = FocusNode();
 
   DrinkType _drinkType = DrinkType.water;
@@ -100,8 +101,9 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     setState(() {
       _volume = v;
       _manualMlController.text = '$v';
-      _manualMlController.selection =
-          TextSelection.collapsed(offset: _manualMlController.text.length);
+      _manualMlController.selection = TextSelection.collapsed(
+        offset: _manualMlController.text.length,
+      );
     });
   }
 
@@ -146,9 +148,9 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     setState(() => _busy = true);
     try {
       await context.read<HomeCubit>().addWaterRecord(
-            volumeMl: ml,
-            drinkType: drinkType,
-          );
+        volumeMl: ml,
+        drinkType: drinkType,
+      );
 
       if (!context.mounted) return;
       navigator.pop();
@@ -167,7 +169,9 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
         );
       });
     } on FirebaseException catch (e, st) {
-      debugPrint('AddWaterBottomSheet: FirebaseException: ${e.code} ${e.message}');
+      debugPrint(
+        'AddWaterBottomSheet: FirebaseException: ${e.code} ${e.message}',
+      );
       debugPrintStack(stackTrace: st);
       if (context.mounted) {
         AppSnackBar.showError(
@@ -213,7 +217,8 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                   22 + MediaQuery.viewInsetsOf(context).bottom,
                 ),
                 physics: const BouncingScrollPhysics(),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
@@ -232,20 +237,27 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                       padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
                       decoration: BoxDecoration(
                         color: kWaterSheetCardBg,
-                        borderRadius: BorderRadius.circular(kWaterSheetCardRadius),
+                        borderRadius: BorderRadius.circular(
+                          kWaterSheetCardRadius,
+                        ),
                       ),
                       child: Column(
                         children: [
                           Row(
                             children: [
-                              for (var i = 0; i < DrinkType.values.length; i++) ...[
+                              for (
+                                var i = 0;
+                                i < DrinkType.values.length;
+                                i++
+                              ) ...[
                                 if (i != 0) const SizedBox(width: 8),
                                 Expanded(
                                   child: WaterDrinkChoiceChip(
                                     type: DrinkType.values[i],
                                     selected: DrinkType.values[i] == _drinkType,
-                                    onTap: () =>
-                                        setState(() => _drinkType = DrinkType.values[i]),
+                                    onTap: () => setState(
+                                      () => _drinkType = DrinkType.values[i],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -269,7 +281,9 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: kWaterSheetCardBg,
-                        borderRadius: BorderRadius.circular(kWaterSheetCardRadius),
+                        borderRadius: BorderRadius.circular(
+                          kWaterSheetCardRadius,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -378,7 +392,9 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                     filled: true,
                                     fillColor: Colors.white,
                                     hintText: 'e.g. 175',
-                                    hintStyle: theme.bodyMedium?.copyWith(color: muted),
+                                    hintStyle: theme.bodyMedium?.copyWith(
+                                      color: muted,
+                                    ),
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 14,
@@ -398,7 +414,8 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(16),
                                       borderSide: const BorderSide(
-                                        color: WaterProgressIndicator.gradientTailSoft,
+                                        color: WaterProgressIndicator
+                                            .gradientTailSoft,
                                         width: 1.6,
                                       ),
                                     ),

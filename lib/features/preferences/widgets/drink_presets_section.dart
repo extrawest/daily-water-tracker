@@ -8,7 +8,6 @@ import 'package:flutter_bloc_project_starter/features/preferences/widgets/prefer
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Three compact ml inputs for home quick-add presets (saved with main Preferences Save).
 class DrinkPresetsSection extends StatefulWidget {
   const DrinkPresetsSection({super.key});
 
@@ -98,8 +97,12 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
                       child: TextField(
                         controller: _controllers[i],
                         keyboardType: TextInputType.number,
-                        textInputAction: i < 2 ? TextInputAction.next : TextInputAction.done,
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        textInputAction: i < 2
+                            ? TextInputAction.next
+                            : TextInputAction.done,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(5),
@@ -108,7 +111,9 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
                           isDense: true,
                           suffixText: 'ml',
                           suffixStyle: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.45,
+                            ),
                             fontWeight: FontWeight.w600,
                           ),
                           contentPadding: const EdgeInsets.symmetric(
@@ -116,8 +121,8 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
                             vertical: 10,
                           ),
                           filled: true,
-                          fillColor:
-                              theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                          fillColor: theme.colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.55),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -125,12 +130,16 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide(
-                              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.85),
+                              color: theme.colorScheme.outlineVariant
+                                  .withValues(alpha: 0.85),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: brandBlue, width: 1.3),
+                            borderSide: const BorderSide(
+                              color: brandBlue,
+                              width: 1.3,
+                            ),
                           ),
                         ),
                         onChanged: (v) => onFieldChanged(i, v),

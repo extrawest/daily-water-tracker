@@ -26,11 +26,19 @@ class AppBootstrapper {
 
     try {
       await FirebaseAppCheck.instance.activate(
-        providerAndroid: kDebugMode ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
-        providerApple: kDebugMode ? const AppleDebugProvider() : const AppleDeviceCheckProvider(),
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+        providerApple: kDebugMode
+            ? const AppleDebugProvider()
+            : const AppleDeviceCheckProvider(),
       );
     } catch (e, st) {
-      await basicRecordCrashlyticsError(e, st, reason: 'FirebaseAppCheck.activate failed');
+      await basicRecordCrashlyticsError(
+        e,
+        st,
+        reason: 'FirebaseAppCheck.activate failed',
+      );
     }
 
     await InjectorModule.inject();
