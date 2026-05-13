@@ -29,13 +29,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final _firstName = TextEditingController();
-  final _lastName = TextEditingController();
+  final _fullName = TextEditingController();
   final _weight = TextEditingController();
   final _email = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  final _firstNameFocus = FocusNode();
-  final _lastNameFocus = FocusNode();
+  final _fullNameFocus = FocusNode();
   final _weightFocus = FocusNode();
 
   ProfileGender? _gender;
@@ -45,12 +43,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void dispose() {
-    _firstName.dispose();
-    _lastName.dispose();
+    _fullName.dispose();
     _weight.dispose();
     _email.dispose();
-    _firstNameFocus.dispose();
-    _lastNameFocus.dispose();
+    _fullNameFocus.dispose();
     _weightFocus.dispose();
     super.dispose();
   }
@@ -64,7 +60,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         storageService: InjectorModule.locator<StorageService>(),
       )..initialize(),
       child: BlocConsumer<ProfileCubit, ProfileState>(
-        listener: (context, state) => unawaited(_onProfileState(context, state)),
+        listener: (context, state) =>
+            unawaited(_onProfileState(context, state)),
         builder: (context, state) {
           final loaded = state is ProfileLoaded ? state : null;
           final authUser = InjectorModule.locator<AuthService>().currentUser;
@@ -119,15 +116,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               : (_autoValidate
                                     ? AutovalidateMode.onUserInteraction
                                     : AutovalidateMode.disabled),
-                          firstName: _firstName,
-                          lastName: _lastName,
+                          fullName: _fullName,
                           email: _email,
-                          firstNameFocus: _firstNameFocus,
-                          lastNameFocus: _lastNameFocus,
-                          onNamesChanged: () => setState(() {}),
-                          onFirstSubmitted: (_) =>
-                              _lastNameFocus.requestFocus(),
-                          onLastSubmitted: (_) => _weightFocus.requestFocus(),
+                          fullNameFocus: _fullNameFocus,
+                          onFullNameChanged: () => setState(() {}),
+                          onFullNameSubmitted: (_) =>
+                              _weightFocus.requestFocus(),
                         ),
                         const SizedBox(height: 14),
                         ProfilePhysicalSection(
@@ -196,14 +190,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (!_didSeedControllers) {
       final authUser = InjectorModule.locator<AuthService>().currentUser;
-      final seeded = seedProfileNameFields(
+      _fullName.text = seedProfileFullName(
         firstName: state.profile.firstName,
         lastName: state.profile.lastName,
         userName: state.profile.userName,
         authDisplayName: authUser?.displayName,
       );
-      _firstName.text = seeded.$1;
-      _lastName.text = seeded.$2;
       final w = state.profile.weightKg;
       _weight.text = w == null ? '' : w.toString();
       _email.text = state.profile.email.trim();
@@ -223,8 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final clearWeight = weightText.isEmpty;
     final weight = clearWeight ? null : int.tryParse(weightText);
     context.read<ProfileCubit>().saveProfile(
-      firstName: _firstName.text,
-      lastName: _lastName.text,
+      fullName: _fullName.text,
       weightKg: weight,
       clearWeightKg: clearWeight,
       gender: _gender,
@@ -233,13 +224,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool _nameFieldsNeedAttention() {
     if (!_didSeedControllers) return false;
-    return _firstName.text.trim().isEmpty || _lastName.text.trim().isEmpty;
+    return _fullName.text.trim().isEmpty;
   }
 
   bool _isFormValid() {
-    final fn = _firstName.text.trim();
-    final ln = _lastName.text.trim();
-    if (fn.isEmpty || ln.isEmpty) return false;
+    if (_fullName.text.trim().isEmpty) return false;
 
     final w = _weight.text.trim();
     if (w.isNotEmpty) {

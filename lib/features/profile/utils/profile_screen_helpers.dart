@@ -1,6 +1,29 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 
+/// Single display name for the profile editor: prefers Firestore `user_name`,
+/// else stored first+last, else [seedProfileNameFields] / OAuth display name.
+String seedProfileFullName({
+  required String? firstName,
+  required String? lastName,
+  required String? userName,
+  required String? authDisplayName,
+}) {
+  final u = (userName ?? '').trim();
+  if (u.isNotEmpty) return u;
+
+  final parts = seedProfileNameFields(
+    firstName: firstName,
+    lastName: lastName,
+    userName: userName,
+    authDisplayName: authDisplayName,
+  );
+  final combined = '${parts.$1} ${parts.$2}'.trim();
+  if (combined.isNotEmpty) return combined;
+
+  return (authDisplayName ?? '').trim();
+}
+
 /// Seeds first/last from Firestore or splits [userName] / OAuth display name.
 (String, String) seedProfileNameFields({
   required String? firstName,

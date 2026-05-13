@@ -20,11 +20,12 @@ class FirestoreService {
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
     required AnalyticsService analytics,
-  })  : _firestore = firestore,
-        _auth = auth,
-        _analytics = analytics;
+  }) : _firestore = firestore,
+       _auth = auth,
+       _analytics = analytics;
 
-  CollectionReference<Map<String, dynamic>> get _usersCollection => _firestore.collection('users');
+  CollectionReference<Map<String, dynamic>> get _usersCollection =>
+      _firestore.collection('users');
 
   String? get _uidOrNull => _auth.currentUser?.uid;
 
@@ -34,10 +35,14 @@ class FirestoreService {
     return _usersCollection.doc(uid);
   }
 
-  CollectionReference<Map<String, dynamic>>? get _daysCollectionOrNull => _userDocOrNull?.collection('days');
+  CollectionReference<Map<String, dynamic>>? get _daysCollectionOrNull =>
+      _userDocOrNull?.collection('days');
 
   /// Writes profile fields and optionally sets [last_login] to server time (sign-up / profile save).
-  Future<void> saveUserProfile(UserModel user, {bool setLastLoginNow = true}) async {
+  Future<void> saveUserProfile(
+    UserModel user, {
+    bool setLastLoginNow = true,
+  }) async {
     final payload = user.toFirestore();
     if (setLastLoginNow) {
       payload['last_login'] = FieldValue.serverTimestamp();
@@ -63,14 +68,16 @@ class FirestoreService {
     // Custom photo is identified by `photo_id` (Storage object path) being present.
     final snapshot = await doc.get();
     final data = snapshot.data();
-    final hasCustomPhoto = (data?['photo_id'] as String?)?.trim().isNotEmpty == true;
+    final hasCustomPhoto =
+        (data?['photo_id'] as String?)?.trim().isNotEmpty == true;
 
     await doc.set(
       <String, dynamic>{
         'email': email,
         'user_name': displayName.isNotEmpty ? displayName : fallbackName,
         'last_login': FieldValue.serverTimestamp(),
-        if (!hasCustomPhoto && authPhotoUrl.isNotEmpty) 'photo_url': authPhotoUrl,
+        if (!hasCustomPhoto && authPhotoUrl.isNotEmpty)
+          'photo_url': authPhotoUrl,
       },
       SetOptions(merge: true),
     );
@@ -112,6 +119,8 @@ class FirestoreService {
     String? email,
     String? firstName,
     String? lastName,
+    bool clearFirstName = false,
+    bool clearLastName = false,
     int? weightKg,
     bool clearWeightKg = false,
     String? gender,
@@ -172,8 +181,16 @@ class FirestoreService {
     } else if (clearQuietHoursEnd) {
       payload['quiet_hours_end'] = FieldValue.delete();
     }
-    if (firstName != null) payload['first_name'] = firstName;
-    if (lastName != null) payload['last_name'] = lastName;
+    if (firstName != null) {
+      payload['first_name'] = firstName;
+    } else if (clearFirstName) {
+      payload['first_name'] = FieldValue.delete();
+    }
+    if (lastName != null) {
+      payload['last_name'] = lastName;
+    } else if (clearLastName) {
+      payload['last_name'] = FieldValue.delete();
+    }
     if (clearWeightKg) {
       payload['weight_kg'] = FieldValue.delete();
     } else if (weightKg != null) {
@@ -194,10 +211,7 @@ class FirestoreService {
     if (trimmedName.isNotEmpty) {
       unawaited(_analytics.logNameUpdated());
     }
-    if (photoId != null ||
-        photoUrl != null ||
-        clearPhotoId ||
-        clearPhotoUrl) {
+    if (photoId != null || photoUrl != null || clearPhotoId || clearPhotoUrl) {
       unawaited(_analytics.logPhotoUpdated());
     }
   }
@@ -285,13 +299,16 @@ class FirestoreService {
     }
     final day = DateTime(calendarDay.year, calendarDay.month, calendarDay.day);
     final dayDocId = _dayDocId(day);
-    await days.doc(dayDocId).update(<String, dynamic>{recordKey: FieldValue.delete()});
+    await days.doc(dayDocId).update(<String, dynamic>{
+      recordKey: FieldValue.delete(),
+    });
   }
 
   /// Real-time updates for a single calendar day (local date parts of [day]).
   Stream<List<WaterRecordModel>> watchDayRecords(DateTime day) {
     final days = _daysCollectionOrNull;
-    if (days == null) return Stream<List<WaterRecordModel>>.value(const <WaterRecordModel>[]);
+    if (days == null)
+      return Stream<List<WaterRecordModel>>.value(const <WaterRecordModel>[]);
 
     final calendarDay = DateTime(day.year, day.month, day.day);
     final dayDocId = _dayDocId(calendarDay);
@@ -304,7 +321,10 @@ class FirestoreService {
   }
 
   /// Parses `users/{uid}/days/{yyyy-MM-dd}` map into records (same rules as [watchDayRecords]).
-  List<WaterRecordModel> _recordsFromDaySnapshot(Map<String, dynamic>? data, DateTime calendarDay) {
+  List<WaterRecordModel> _recordsFromDaySnapshot(
+    Map<String, dynamic>? data,
+    DateTime calendarDay,
+  ) {
     if (data == null || data.isEmpty) return const <WaterRecordModel>[];
 
     final records = <WaterRecordModel>[];
@@ -380,7 +400,11 @@ class FirestoreService {
     }
 
     final snap = await days.get();
-    return _buildStatisticsWeekData(profile: profile, daysSnapshot: snap, dayCount: dayCount);
+    return _buildStatisticsWeekData(
+      profile: profile,
+      daysSnapshot: snap,
+      dayCount: dayCount,
+    );
   }
 
   /// Live updates when `users/{uid}` profile or `days` sub-collection documents change.
@@ -400,7 +424,11 @@ class FirestoreService {
       if (profile == null || daysSnap == null) return;
       try {
         controller.add(
-          _buildStatisticsWeekData(profile: profile!, daysSnapshot: daysSnap!, dayCount: dayCount),
+          _buildStatisticsWeekData(
+            profile: profile!,
+            daysSnapshot: daysSnap!,
+            dayCount: dayCount,
+          ),
         );
       } catch (e, st) {
         controller.addError(e, st);
@@ -444,7 +472,11 @@ class FirestoreService {
     required int dayCount,
   }) {
     final goalMl = profile.dailyGoalMl;
-    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
 
     final byDocId = <String, Map<String, dynamic>>{
       for (final d in daysSnapshot.docs) d.id: d.data(),
@@ -461,13 +493,15 @@ class FirestoreService {
       final raw = byDocId[dayDocId];
       final records = _recordsFromDaySnapshot(raw, calendarDay);
       for (final r in records) {
-        drinkAgg[r.drinkType] = (drinkAgg[r.drinkType] ?? 0) + r.effectiveHydrationMl;
+        drinkAgg[r.drinkType] =
+            (drinkAgg[r.drinkType] ?? 0) + r.effectiveHydrationMl;
       }
       final dayTotal = _effectiveHydrationTotalMl(records);
 
       final weekdayShort = DateFormat('EEE', 'en').format(calendarDay);
-      final axisLabel =
-          weekdayShort.isNotEmpty ? weekdayShort.substring(0, 1).toUpperCase() : '?';
+      final axisLabel = weekdayShort.isNotEmpty
+          ? weekdayShort.substring(0, 1).toUpperCase()
+          : '?';
 
       dayBars.add(
         StatisticsDayBar(
@@ -479,11 +513,17 @@ class FirestoreService {
       );
     }
 
-    final drinkEffectiveTotals = drinkAgg.entries
-        .map((e) => DrinkEffectiveMlBucket(drinkType: e.key, effectiveMl: e.value.round()))
-        .where((b) => b.effectiveMl > 0)
-        .toList()
-      ..sort((a, b) => b.effectiveMl.compareTo(a.effectiveMl));
+    final drinkEffectiveTotals =
+        drinkAgg.entries
+            .map(
+              (e) => DrinkEffectiveMlBucket(
+                drinkType: e.key,
+                effectiveMl: e.value.round(),
+              ),
+            )
+            .where((b) => b.effectiveMl > 0)
+            .toList()
+          ..sort((a, b) => b.effectiveMl.compareTo(a.effectiveMl));
 
     return StatisticsWeekData(
       dailyGoalMl: goalMl,
@@ -504,7 +544,13 @@ class FirestoreService {
     final minute = int.tryParse(parts[1]);
     if (hour == null || minute == null) return null;
 
-    return DateTime(calendarDay.year, calendarDay.month, calendarDay.day, hour, minute);
+    return DateTime(
+      calendarDay.year,
+      calendarDay.month,
+      calendarDay.day,
+      hour,
+      minute,
+    );
   }
 
   String _dayDocId(DateTime date) {
