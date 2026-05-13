@@ -1,7 +1,7 @@
 workflows:
   # 1. DEVELOPMENT BUILD
   android-dev-build:
-    name: Android Development (Master)
+    name: Android Development
     instance_type: mac_mini_m1
     environment:
       groups:
