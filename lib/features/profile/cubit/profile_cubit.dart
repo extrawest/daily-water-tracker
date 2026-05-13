@@ -70,8 +70,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   Future<void> saveProfile({
-    required String firstName,
-    required String lastName,
+    required String fullName,
     required int? weightKg,
     required bool clearWeightKg,
     required ProfileGender? gender,
@@ -83,14 +82,12 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     emit(current.copyWith(isSaving: true, errorMessage: null));
     try {
-      final fn = firstName.trim();
-      final ln = lastName.trim();
-      final fullName = [fn, ln].where((s) => s.isNotEmpty).join(' ').trim();
+      final name = fullName.trim();
 
       await _firestoreService.updateUserProfile(
-        userName: fullName.isEmpty ? null : fullName,
-        firstName: fn.isEmpty ? null : fn,
-        lastName: ln.isEmpty ? null : ln,
+        userName: name.isEmpty ? null : name,
+        clearFirstName: true,
+        clearLastName: true,
         weightKg: weightKg,
         clearWeightKg: clearWeightKg,
         gender: gender?.wire,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Same look as [ProfileSectionCard] with an optional info action top-right.
 class PreferencesSectionShell extends StatelessWidget {
   const PreferencesSectionShell({
     super.key,
@@ -40,8 +39,8 @@ class PreferencesSectionShell extends StatelessWidget {
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

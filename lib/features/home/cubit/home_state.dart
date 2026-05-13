@@ -19,13 +19,10 @@ class HomeState {
   final bool isLoading;
   final String? errorCode;
 
-  /// Calendar day (local) the user is viewing; time fields should be ignored.
   final DateTime selectedDate;
 
-  /// Σ physical volume (ml), no coefficient.
   final int totalRawMl;
 
-  /// Σ(volume × coefficient), rounded — progress ring vs [dailyLimitMl].
   final int totalEffectiveMl;
 
   HomeState copyWith({

@@ -3,9 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// System bars paint behind Flutter content with transparent scrims so the
-/// scaffold background is the single source of truth (fixes OEM/Android tint vs
-/// [ThemeData.scaffoldBackgroundColor] mismatch on physical devices).
 abstract final class AppSystemUiOverlay {
   static const SystemUiOverlayStyle light = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,

@@ -10,7 +10,8 @@ import 'package:pub_semver/pub_semver.dart';
 
 class AppVersionCubit extends Cubit<AppVersionStatus> with AppVersionMixin {
   final Version currentAppVersion;
-  AppVersionCubit({required this.currentAppVersion}) : super(AppVersionStatus.none);
+  AppVersionCubit({required this.currentAppVersion})
+    : super(AppVersionStatus.none);
 
   Future<void> initializeAndCheckVersion() async {
     try {
@@ -32,7 +33,11 @@ class AppVersionCubit extends Cubit<AppVersionStatus> with AppVersionMixin {
         currentAppVersion: currentAppVersion,
       );
 
-      emit(isMinVersionInstalled ? AppVersionStatus.loaded : AppVersionStatus.updateRequired);
+      emit(
+        isMinVersionInstalled
+            ? AppVersionStatus.loaded
+            : AppVersionStatus.updateRequired,
+      );
     } catch (e) {
       emit(AppVersionStatus.error);
     }

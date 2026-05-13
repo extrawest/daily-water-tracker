@@ -17,7 +17,8 @@ class FcmTokenWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<DebugCubit, DebugState>(
-      buildWhen: (p, n) => p.loadingToken != n.loadingToken || p.token != n.token,
+      buildWhen: (p, n) =>
+          p.loadingToken != n.loadingToken || p.token != n.token,
       builder: (context, state) {
         final token = (state.token ?? '').trim();
         final maskedToken = _maskToken(token);
@@ -30,7 +31,10 @@ class FcmTokenWidget extends StatelessWidget {
         }
 
         return ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
           leading: CircleAvatar(
             backgroundColor: Colors.blueAccent.withValues(alpha: 0.1),
             child: const Icon(Icons.key, color: Colors.blueAccent),
@@ -60,13 +64,15 @@ class FcmTokenWidget extends StatelessWidget {
                 onPressed: token.isEmpty
                     ? null
                     : () async {
-                  await Clipboard.setData(ClipboardData(text: token));
-                  if (context.mounted) {
-                    AppSnackBar.showInfo(context,
-                        title: 'Copied',
-                        message: 'FCM Token copied to clipboard');
-                  }
-                },
+                        await Clipboard.setData(ClipboardData(text: token));
+                        if (context.mounted) {
+                          AppSnackBar.showInfo(
+                            context,
+                            title: 'Copied',
+                            message: 'FCM Token copied to clipboard',
+                          );
+                        }
+                      },
               ),
             ],
           ),

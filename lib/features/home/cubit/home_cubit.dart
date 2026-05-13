@@ -18,10 +18,10 @@ class HomeCubit extends Cubit<HomeState> {
     required FirestoreService firestoreService,
     required AnalyticsService analytics,
     required ReminderSchedulerService reminderScheduler,
-  })  : _firestoreService = firestoreService,
-        _analytics = analytics,
-        _reminderScheduler = reminderScheduler,
-        super(HomeState.initial()) {
+  }) : _firestoreService = firestoreService,
+       _analytics = analytics,
+       _reminderScheduler = reminderScheduler,
+       super(HomeState.initial()) {
     _anchoredToLiveToday = true;
     _listenDayRecords(state.selectedDate);
     _dayRolloverTimer = Timer.periodic(
@@ -42,7 +42,12 @@ class HomeCubit extends Cubit<HomeState> {
         );
       },
       onError: (Object error, StackTrace st) {
-        recordCrashlyticsError(error, st, st, reason: 'HomeCubit: watchUserProfile error');
+        recordCrashlyticsError(
+          error,
+          st,
+          st,
+          reason: 'HomeCubit: watchUserProfile error',
+        );
         final code = (error is FirebaseException) ? error.code : 'unknown';
         emit(state.copyWith(isLoading: false, errorCode: code));
       },
@@ -59,15 +64,15 @@ class HomeCubit extends Cubit<HomeState> {
   bool _deferProgressUpdates = false;
   List<WaterRecordModel>? _pendingRecords;
 
-  /// When true, [selectedDate] should track the calendar "today" across midnight.
-  /// Set false when the user opens a past day (arrows or picker); set true when they land on today.
   bool _anchoredToLiveToday = true;
 
   static DateTime _calendarDay(DateTime d) => DateTime(d.year, d.month, d.day);
 
   static DateTime get _todayCalendar => _calendarDay(DateTime.now());
 
-  static ({int raw, int effective}) _totalsFromRecords(List<WaterRecordModel> records) {
+  static ({int raw, int effective}) _totalsFromRecords(
+    List<WaterRecordModel> records,
+  ) {
     var raw = 0;
     var effectiveSum = 0.0;
     for (final r in records) {
@@ -77,7 +82,6 @@ class HomeCubit extends Cubit<HomeState> {
     return (raw: raw, effective: effectiveSum.round());
   }
 
-  /// Selects a calendar day to load records for. Future days are ignored.
   void selectCalendarDay(DateTime day) {
     final next = _calendarDay(day);
     if (next.isAfter(_todayCalendar)) return;
@@ -111,14 +115,20 @@ class HomeCubit extends Cubit<HomeState> {
     return state.selectedDate.isBefore(_todayCalendar);
   }
 
-  /// Persists a drink intake; rethrows so UI can distinguish failure from success.
   Future<void> addWaterRecord({
     required int volumeMl,
     required DrinkType drinkType,
   }) async {
     try {
-      await _firestoreService.addWaterRecord(volumeMl: volumeMl, drinkType: drinkType);
-      unawaited(_reminderScheduler.rescheduleReminders(lastIntakeAnchor: DateTime.now()));
+      await _firestoreService.addWaterRecord(
+        volumeMl: volumeMl,
+        drinkType: drinkType,
+      );
+      unawaited(
+        _reminderScheduler.rescheduleReminders(
+          lastIntakeAnchor: DateTime.now(),
+        ),
+      );
       unawaited(
         _analytics.logDrinkWater(
           volumeMl: volumeMl,
@@ -126,21 +136,26 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     } catch (e, st) {
-      recordCrashlyticsError(e, st, st, reason: 'HomeCubit: addWaterRecord failed');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'HomeCubit: addWaterRecord failed',
+      );
       rethrow;
     }
   }
 
-  /// Updates one existing intake for the currently selected calendar day.
   Future<void> updateWaterRecord({
     required String recordKey,
     required int volumeMl,
     required DrinkType drinkType,
     required DateTime timestamp,
+    DateTime? calendarDay,
   }) async {
     try {
       await _firestoreService.updateDayWaterEntry(
-        calendarDay: state.selectedDate,
+        calendarDay: calendarDay ?? state.selectedDate,
         recordKey: recordKey,
         volumeMl: volumeMl,
         drinkType: drinkType,
@@ -153,27 +168,37 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     } catch (e, st) {
-      recordCrashlyticsError(e, st, st, reason: 'HomeCubit: updateWaterRecord failed');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'HomeCubit: updateWaterRecord failed',
+      );
       rethrow;
     }
   }
 
-  /// Deletes one intake row for the currently selected calendar day.
-  Future<void> deleteWaterRecord(String recordKey) async {
+  Future<void> deleteWaterRecord(
+    String recordKey, {
+    DateTime? calendarDay,
+  }) async {
     try {
       await _firestoreService.deleteDayWaterEntry(
-        calendarDay: state.selectedDate,
+        calendarDay: calendarDay ?? state.selectedDate,
         recordKey: recordKey,
       );
       unawaited(_analytics.logWaterRecordDeleted());
     } catch (e, st) {
-      recordCrashlyticsError(e, st, st, reason: 'HomeCubit: deleteWaterRecord failed');
+      recordCrashlyticsError(
+        e,
+        st,
+        st,
+        reason: 'HomeCubit: deleteWaterRecord failed',
+      );
       rethrow;
     }
   }
 
-  /// Advances to the current calendar day when the user follows "today" and the date rolled over
-  /// (e.g. app stayed open or cubit outlived midnight). Safe from a timer or app lifecycle.
   void syncAnchoredTodayIfNeeded() {
     if (!_anchoredToLiveToday) return;
     final today = _todayCalendar;
@@ -183,21 +208,28 @@ class HomeCubit extends Cubit<HomeState> {
 
   void _listenDayRecords(DateTime day) {
     _recordsSub?.cancel();
-    _recordsSub = _firestoreService.watchDayRecords(day).listen(
-      (records) {
-        final totals = _totalsFromRecords(records);
-        if (_deferProgressUpdates) {
-          _pendingRecords = records;
-          return;
-        }
-        _emitRecords(records: records, totals: totals);
-      },
-      onError: (Object error, StackTrace st) {
-        recordCrashlyticsError(error, st, st, reason: 'HomeCubit: watchDayRecords error');
-        final code = (error is FirebaseException) ? error.code : 'unknown';
-        emit(state.copyWith(isLoading: false, errorCode: code));
-      },
-    );
+    _recordsSub = _firestoreService
+        .watchDayRecords(day)
+        .listen(
+          (records) {
+            final totals = _totalsFromRecords(records);
+            if (_deferProgressUpdates) {
+              _pendingRecords = records;
+              return;
+            }
+            _emitRecords(records: records, totals: totals);
+          },
+          onError: (Object error, StackTrace st) {
+            recordCrashlyticsError(
+              error,
+              st,
+              st,
+              reason: 'HomeCubit: watchDayRecords error',
+            );
+            final code = (error is FirebaseException) ? error.code : 'unknown';
+            emit(state.copyWith(isLoading: false, errorCode: code));
+          },
+        );
   }
 
   void _emitRecords({
@@ -214,8 +246,6 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  /// Prevents progress UI updates while a modal sheet is animating.
-  /// When switching from `true` → `false`, emits the latest pending snapshot (if any).
   void deferProgressUpdates(bool defer) {
     if (_deferProgressUpdates == defer) return;
     _deferProgressUpdates = defer;

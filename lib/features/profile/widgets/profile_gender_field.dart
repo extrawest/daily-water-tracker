@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
+import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart'
+    show profileFieldHintColor;
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class ProfileGenderField extends StatelessWidget {
@@ -14,9 +16,24 @@ class ProfileGenderField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hintColor = profileFieldHintColor(context);
+    final labelBaseStyle = TextStyle(
+      color: hintColor,
+      fontWeight: FontWeight.w500,
+      fontSize: Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16,
+      height: 1.2,
+    );
+    final floatingLabelStyle = WidgetStateTextStyle.resolveWith((states) {
+      if (states.contains(WidgetState.focused)) {
+        return const TextStyle(color: brandBlue, fontWeight: FontWeight.w600);
+      }
+      return TextStyle(color: hintColor, fontWeight: FontWeight.w500);
+    });
+
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: 'Gender',
+        label: Text('Gender', style: labelBaseStyle),
+        floatingLabelStyle: floatingLabelStyle,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -47,7 +64,13 @@ class ProfileGenderField extends StatelessWidget {
         child: DropdownButton<ProfileGender>(
           value: value,
           isExpanded: true,
-          hint: const Text('Select'),
+          hint: Text(
+            'Select',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: hintColor,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
           isDense: true,
           items: ProfileGender.values
               .map(

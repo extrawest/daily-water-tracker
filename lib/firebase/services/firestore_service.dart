@@ -5,8 +5,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
+import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:intl/intl.dart';
 
 class FirestoreService {
   final FirebaseFirestore _firestore;
@@ -17,11 +20,12 @@ class FirestoreService {
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
     required AnalyticsService analytics,
-  })  : _firestore = firestore,
-        _auth = auth,
-        _analytics = analytics;
+  }) : _firestore = firestore,
+       _auth = auth,
+       _analytics = analytics;
 
-  CollectionReference<Map<String, dynamic>> get _usersCollection => _firestore.collection('users');
+  CollectionReference<Map<String, dynamic>> get _usersCollection =>
+      _firestore.collection('users');
 
   String? get _uidOrNull => _auth.currentUser?.uid;
 
@@ -31,10 +35,14 @@ class FirestoreService {
     return _usersCollection.doc(uid);
   }
 
-  CollectionReference<Map<String, dynamic>>? get _daysCollectionOrNull => _userDocOrNull?.collection('days');
+  CollectionReference<Map<String, dynamic>>? get _daysCollectionOrNull =>
+      _userDocOrNull?.collection('days');
 
   /// Writes profile fields and optionally sets [last_login] to server time (sign-up / profile save).
-  Future<void> saveUserProfile(UserModel user, {bool setLastLoginNow = true}) async {
+  Future<void> saveUserProfile(
+    UserModel user, {
+    bool setLastLoginNow = true,
+  }) async {
     final payload = user.toFirestore();
     if (setLastLoginNow) {
       payload['last_login'] = FieldValue.serverTimestamp();
@@ -60,14 +68,16 @@ class FirestoreService {
     // Custom photo is identified by `photo_id` (Storage object path) being present.
     final snapshot = await doc.get();
     final data = snapshot.data();
-    final hasCustomPhoto = (data?['photo_id'] as String?)?.trim().isNotEmpty == true;
+    final hasCustomPhoto =
+        (data?['photo_id'] as String?)?.trim().isNotEmpty == true;
 
     await doc.set(
       <String, dynamic>{
         'email': email,
         'user_name': displayName.isNotEmpty ? displayName : fallbackName,
         'last_login': FieldValue.serverTimestamp(),
-        if (!hasCustomPhoto && authPhotoUrl.isNotEmpty) 'photo_url': authPhotoUrl,
+        if (!hasCustomPhoto && authPhotoUrl.isNotEmpty)
+          'photo_url': authPhotoUrl,
       },
       SetOptions(merge: true),
     );
@@ -109,6 +119,8 @@ class FirestoreService {
     String? email,
     String? firstName,
     String? lastName,
+    bool clearFirstName = false,
+    bool clearLastName = false,
     int? weightKg,
     bool clearWeightKg = false,
     String? gender,
@@ -129,6 +141,7 @@ class FirestoreService {
     bool clearQuietHoursStart = false,
     bool clearQuietHoursEnd = false,
     bool? isAutoGoalEnabled,
+    bool? notificationsEnabled,
   }) async {
     final doc = _userDocOrNull;
     if (doc == null) return;
@@ -143,6 +156,9 @@ class FirestoreService {
     }
     if (isAutoGoalEnabled != null) {
       payload['is_auto_goal_enabled'] = isAutoGoalEnabled;
+    }
+    if (notificationsEnabled != null) {
+      payload['notifications_enabled'] = notificationsEnabled;
     }
     if (drinkPresets != null) payload['drink_presets'] = drinkPresets;
     if (reminderIntervalHours != null) {
@@ -165,8 +181,16 @@ class FirestoreService {
     } else if (clearQuietHoursEnd) {
       payload['quiet_hours_end'] = FieldValue.delete();
     }
-    if (firstName != null) payload['first_name'] = firstName;
-    if (lastName != null) payload['last_name'] = lastName;
+    if (firstName != null) {
+      payload['first_name'] = firstName;
+    } else if (clearFirstName) {
+      payload['first_name'] = FieldValue.delete();
+    }
+    if (lastName != null) {
+      payload['last_name'] = lastName;
+    } else if (clearLastName) {
+      payload['last_name'] = FieldValue.delete();
+    }
     if (clearWeightKg) {
       payload['weight_kg'] = FieldValue.delete();
     } else if (weightKg != null) {
@@ -187,10 +211,7 @@ class FirestoreService {
     if (trimmedName.isNotEmpty) {
       unawaited(_analytics.logNameUpdated());
     }
-    if (photoId != null ||
-        photoUrl != null ||
-        clearPhotoId ||
-        clearPhotoUrl) {
+    if (photoId != null || photoUrl != null || clearPhotoId || clearPhotoUrl) {
       unawaited(_analytics.logPhotoUpdated());
     }
   }
@@ -278,35 +299,237 @@ class FirestoreService {
     }
     final day = DateTime(calendarDay.year, calendarDay.month, calendarDay.day);
     final dayDocId = _dayDocId(day);
-    await days.doc(dayDocId).update(<String, dynamic>{recordKey: FieldValue.delete()});
+    await days.doc(dayDocId).update(<String, dynamic>{
+      recordKey: FieldValue.delete(),
+    });
   }
 
   /// Real-time updates for a single calendar day (local date parts of [day]).
   Stream<List<WaterRecordModel>> watchDayRecords(DateTime day) {
     final days = _daysCollectionOrNull;
-    if (days == null) return Stream<List<WaterRecordModel>>.value(const <WaterRecordModel>[]);
+    if (days == null)
+      return Stream<List<WaterRecordModel>>.value(const <WaterRecordModel>[]);
 
     final calendarDay = DateTime(day.year, day.month, day.day);
     final dayDocId = _dayDocId(calendarDay);
 
     return days.doc(dayDocId).snapshots().map((snapshot) {
-      final data = snapshot.data();
-      if (data == null || data.isEmpty) return const <WaterRecordModel>[];
-
-      final records = <WaterRecordModel>[];
-      data.forEach((key, value) {
-        final record = WaterRecordModel.parseDayField(
-          key: key,
-          value: value,
-          calendarDay: calendarDay,
-          parseTimeKey: _parseTimeKeyForDay,
-        );
-        if (record != null) records.add(record);
-      });
-
+      final records = _recordsFromDaySnapshot(snapshot.data(), calendarDay);
       records.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return records;
     });
+  }
+
+  /// Parses `users/{uid}/days/{yyyy-MM-dd}` map into records (same rules as [watchDayRecords]).
+  List<WaterRecordModel> _recordsFromDaySnapshot(
+    Map<String, dynamic>? data,
+    DateTime calendarDay,
+  ) {
+    if (data == null || data.isEmpty) return const <WaterRecordModel>[];
+
+    final records = <WaterRecordModel>[];
+    data.forEach((key, value) {
+      final record = WaterRecordModel.parseDayField(
+        key: key,
+        value: value,
+        calendarDay: calendarDay,
+        parseTimeKey: _parseTimeKeyForDay,
+      );
+      if (record != null) records.add(record);
+    });
+    return records;
+  }
+
+  static double _effectiveHydrationTotalMl(List<WaterRecordModel> records) {
+    var sum = 0.0;
+    for (final r in records) {
+      sum += r.effectiveHydrationMl;
+    }
+    return sum;
+  }
+
+  /// All drink entries across every day document, newest first (by event time).
+  Stream<List<HydrationLogEntry>> watchHydrationLog() {
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      return Stream<List<HydrationLogEntry>>.value(const <HydrationLogEntry>[]);
+    }
+
+    return days.snapshots().map((snapshot) {
+      final out = <HydrationLogEntry>[];
+      for (final doc in snapshot.docs) {
+        final calendarDay = _calendarDayFromDayDocId(doc.id);
+        if (calendarDay == null) continue;
+        final records = _recordsFromDaySnapshot(doc.data(), calendarDay);
+        for (final r in records) {
+          out.add(HydrationLogEntry(record: r, calendarDay: calendarDay));
+        }
+      }
+      out.sort((a, b) => b.record.timestamp.compareTo(a.record.timestamp));
+      return out;
+    });
+  }
+
+  DateTime? _calendarDayFromDayDocId(String docId) {
+    try {
+      final parts = docId.split('-');
+      if (parts.length != 3) return null;
+      final y = int.parse(parts[0]);
+      final m = int.parse(parts[1]);
+      final d = int.parse(parts[2]);
+      return DateTime(y, m, d);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Per-day totals + drink mix for the statistics screen (oldest day first).
+  Future<StatisticsWeekData> fetchStatisticsWeekData({int dayCount = 7}) async {
+    if (dayCount <= 0) {
+      throw ArgumentError.value(dayCount, 'dayCount', 'Must be positive');
+    }
+
+    final days = _daysCollectionOrNull;
+    if (days == null) {
+      throw StateError('User must be authenticated.');
+    }
+
+    final profile = await getUserProfile();
+    if (profile == null) {
+      throw StateError('User profile not found.');
+    }
+
+    final snap = await days.get();
+    return _buildStatisticsWeekData(
+      profile: profile,
+      daysSnapshot: snap,
+      dayCount: dayCount,
+    );
+  }
+
+  /// Live updates when `users/{uid}` profile or `days` sub-collection documents change.
+  Stream<StatisticsWeekData> watchStatisticsWeekData({int dayCount = 7}) {
+    final daysCol = _daysCollectionOrNull;
+    final userDoc = _userDocOrNull;
+    if (daysCol == null || userDoc == null) {
+      return const Stream.empty();
+    }
+
+    UserModel? profile;
+    QuerySnapshot<Map<String, dynamic>>? daysSnap;
+
+    late final StreamController<StatisticsWeekData> controller;
+
+    void emit() {
+      if (profile == null || daysSnap == null) return;
+      try {
+        controller.add(
+          _buildStatisticsWeekData(
+            profile: profile!,
+            daysSnapshot: daysSnap!,
+            dayCount: dayCount,
+          ),
+        );
+      } catch (e, st) {
+        controller.addError(e, st);
+      }
+    }
+
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? subUser;
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? subDays;
+
+    controller = StreamController<StatisticsWeekData>(
+      onListen: () {
+        subUser = userDoc.snapshots().listen(
+          (snap) {
+            final data = snap.data();
+            if (!snap.exists || data == null) return;
+            profile = UserModel.fromFirestore(id: snap.id, data: data);
+            emit();
+          },
+          onError: controller.addError,
+        );
+        subDays = daysCol.snapshots().listen(
+          (snap) {
+            daysSnap = snap;
+            emit();
+          },
+          onError: controller.addError,
+        );
+      },
+      onCancel: () async {
+        await subUser?.cancel();
+        await subDays?.cancel();
+      },
+    );
+
+    return controller.stream;
+  }
+
+  StatisticsWeekData _buildStatisticsWeekData({
+    required UserModel profile,
+    required QuerySnapshot<Map<String, dynamic>> daysSnapshot,
+    required int dayCount,
+  }) {
+    final goalMl = profile.dailyGoalMl;
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+
+    final byDocId = <String, Map<String, dynamic>>{
+      for (final d in daysSnapshot.docs) d.id: d.data(),
+    };
+
+    final dayBars = <StatisticsDayBar>[];
+    final drinkAgg = <DrinkType, double>{
+      for (final t in DrinkType.values) t: 0.0,
+    };
+
+    for (var k = dayCount - 1; k >= 0; k--) {
+      final calendarDay = today.subtract(Duration(days: k));
+      final dayDocId = _dayDocId(calendarDay);
+      final raw = byDocId[dayDocId];
+      final records = _recordsFromDaySnapshot(raw, calendarDay);
+      for (final r in records) {
+        drinkAgg[r.drinkType] =
+            (drinkAgg[r.drinkType] ?? 0) + r.effectiveHydrationMl;
+      }
+      final dayTotal = _effectiveHydrationTotalMl(records);
+
+      final weekdayShort = DateFormat('EEE', 'en').format(calendarDay);
+      final axisLabel = weekdayShort.isNotEmpty
+          ? weekdayShort.substring(0, 1).toUpperCase()
+          : '?';
+
+      dayBars.add(
+        StatisticsDayBar(
+          date: calendarDay,
+          axisLabel: axisLabel,
+          totalMl: dayTotal.round(),
+          goalMl: goalMl,
+        ),
+      );
+    }
+
+    final drinkEffectiveTotals =
+        drinkAgg.entries
+            .map(
+              (e) => DrinkEffectiveMlBucket(
+                drinkType: e.key,
+                effectiveMl: e.value.round(),
+              ),
+            )
+            .where((b) => b.effectiveMl > 0)
+            .toList()
+          ..sort((a, b) => b.effectiveMl.compareTo(a.effectiveMl));
+
+    return StatisticsWeekData(
+      dailyGoalMl: goalMl,
+      dayBars: dayBars,
+      drinkEffectiveTotals: drinkEffectiveTotals,
+    );
   }
 
   DateTime? _parseTimeKeyForDay(String key, DateTime calendarDay) {
@@ -321,7 +544,13 @@ class FirestoreService {
     final minute = int.tryParse(parts[1]);
     if (hour == null || minute == null) return null;
 
-    return DateTime(calendarDay.year, calendarDay.month, calendarDay.day, hour, minute);
+    return DateTime(
+      calendarDay.year,
+      calendarDay.month,
+      calendarDay.day,
+      hour,
+      minute,
+    );
   }
 
   String _dayDocId(DateTime date) {

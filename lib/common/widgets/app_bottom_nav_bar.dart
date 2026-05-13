@@ -6,7 +6,8 @@ import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-const String _kBottomNavStatisticsPng = 'assets/images/ic_statistics_nav_bar.png';
+const String _kBottomNavStatisticsPng =
+    'assets/images/ic_statistics_nav_bar.png';
 
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
@@ -41,8 +42,7 @@ class AppBottomNavBar extends StatelessWidget {
   static double _pillAnchorBottom(BuildContext context) =>
       math.max(0.0, _pillAnchorBase - _navDownPx(context));
 
-  static const double _pillAnchorBase =
-      _edgeGap + (_fabSize - _pillHeight) / 2;
+  static const double _pillAnchorBase = _edgeGap + (_fabSize - _pillHeight) / 2;
 
   /// Subtle shift toward the physical bottom on iOS (SafeArea sits high vs Android).
   static double _navDownPx(BuildContext context) {

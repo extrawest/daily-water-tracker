@@ -15,9 +15,9 @@ class WebSocketCubit extends Cubit<WebSocketState> {
   StreamSubscription<void>? messagesSubscription;
   StreamSubscription<void>? connectionSubscription;
   WebSocketCubit({required this.webSocketService})
-      : super(
-          const WebSocketState(connectionState: Disconnected()),
-        );
+    : super(
+        const WebSocketState(connectionState: Disconnected()),
+      );
 
   Future<void> connect() async {
     await messagesSubscription?.cancel();
@@ -39,7 +39,9 @@ class WebSocketCubit extends Cubit<WebSocketState> {
       /// Once any other message than unauthorized is received, keep possibility to reconnect next time.
       emit(state.copyWith(canRetry: true));
     });
-    connectionSubscription = webSocketService.connectionStream!.listen((connectionState) {
+    connectionSubscription = webSocketService.connectionStream!.listen((
+      connectionState,
+    ) {
       log.fine('[Web-socket] new connection status: $connectionState');
       emit(state.copyWith(connectionState: connectionState));
       if (connectionState is Disconnected) {

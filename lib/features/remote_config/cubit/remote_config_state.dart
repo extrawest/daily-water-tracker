@@ -23,7 +23,8 @@ class RemoteConfigState extends Equatable {
     List<IssueDisclaimer>? issueDisclaimers,
   }) {
     return RemoteConfigState(
-      progressIndicatorType: progressIndicatorType ?? this.progressIndicatorType,
+      progressIndicatorType:
+          progressIndicatorType ?? this.progressIndicatorType,
       issueDisclaimers: issueDisclaimers ?? this.issueDisclaimers,
     );
   }
@@ -37,8 +38,7 @@ class RemoteConfigState extends Equatable {
 
   @override
   List<Object?> get props => [
-        progressIndicatorType,
-        issueDisclaimers,
-      ];
+    progressIndicatorType,
+    issueDisclaimers,
+  ];
 }
-

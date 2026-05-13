@@ -109,5 +109,3 @@ class _Header extends StatelessWidget {
     );
   }
 }
-
-// Background is intentionally a flat color (no gradients / bubbles).

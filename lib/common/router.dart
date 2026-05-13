@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
@@ -6,9 +8,15 @@ import 'package:flutter_bloc_project_starter/features/app_update/screens/app_upd
 import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
 import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
 import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen.dart';
+import 'package:flutter_bloc_project_starter/features/history/cubit/history_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/history/screens/history_screen.dart';
+import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/screens/preferences_screen.dart';
 import 'package:flutter_bloc_project_starter/features/profile/screens/profile_screen.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
@@ -40,6 +48,8 @@ const String pagesDynamicRoute = ':id';
 const String firstPageRoute = '/pages/1';
 const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
+const String statisticsRoute = '/statistics';
+const String historyRoute = '/history';
 
 final goRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
@@ -53,7 +63,9 @@ final goRouter = GoRouter(
     if (uri.hasScheme && uri.scheme.startsWith('http')) {
       final normalized = Uri(
         path: uri.path.isEmpty ? '/' : uri.path,
-        queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+        queryParameters: uri.queryParameters.isEmpty
+            ? null
+            : uri.queryParameters,
       );
       return normalized.toString();
     }
@@ -125,6 +137,39 @@ final goRouter = GoRouter(
       ),
     ),
     GoRoute(
+      path: statisticsRoute,
+      name: 'Statistics',
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: BlocProvider(
+          create: (_) => StatisticsCubit(
+            firestoreService: InjectorModule.locator<FirestoreService>(),
+          ),
+          child: const StatisticsScreen(),
+        ),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      ),
+    ),
+    GoRoute(
+      path: historyRoute,
+      name: 'History',
+      pageBuilder: (context, state) {
+        final homeCubit = state.extra as HomeCubit?;
+        return _TransitionPage(
+          key: state.pageKey,
+          child: BlocProvider(
+            create: (_) => HistoryCubit(
+              firestoreService: InjectorModule.locator<FirestoreService>(),
+            ),
+            child: HistoryScreen(homeCubit: homeCubit),
+          ),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      },
+    ),
+    GoRoute(
       path: preferencesRoute,
       name: 'Preferences',
       pageBuilder: (context, state) => _TransitionPage(
@@ -180,17 +225,16 @@ class _TransitionPage extends CustomTransitionPage<dynamic> {
     required super.child,
     this.duration = const Duration(milliseconds: 300),
     this.curve = Curves.easeOut,
-  })
-      : super(
-          transitionDuration: duration,
-          reverseTransitionDuration: duration,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(parent: animation, curve: curve);
-            return FadeTransition(opacity: curved, child: child);
-          },
-          // create your own or use an existing one
-          // ScaleTransition(scale: animation, child: child),
-        );
+  }) : super(
+         transitionDuration: duration,
+         reverseTransitionDuration: duration,
+         transitionsBuilder: (context, animation, secondaryAnimation, child) {
+           final curved = CurvedAnimation(parent: animation, curve: curve);
+           return FadeTransition(opacity: curved, child: child);
+         },
+         // create your own or use an existing one
+         // ScaleTransition(scale: animation, child: child),
+       );
 
   final Duration duration;
   final Curve curve;

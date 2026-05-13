@@ -16,9 +16,9 @@ class HomeTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Optional global tweak; keep 0 if nav geometry is enough.
     const bottomLayoutFudgePx = 25.0;
-    final pillTopOffset = AppBottomNavBar.pillTopOffsetFromOverlayBottom(
+    final pillTopOffset =
+        AppBottomNavBar.pillTopOffsetFromOverlayBottom(
           context,
         ) +
         bottomLayoutFudgePx;
@@ -38,8 +38,10 @@ class HomeTabScreen extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final slot =
@@ -132,7 +134,6 @@ class HomeTabScreen extends StatelessWidget {
   }
 }
 
-/// Refresh cubit when app resumes — timers don’t run reliably in background.
 class _HomeAnchoredTodayLifecycle extends StatefulWidget {
   const _HomeAnchoredTodayLifecycle({required this.child});
 
@@ -143,7 +144,8 @@ class _HomeAnchoredTodayLifecycle extends StatefulWidget {
       _HomeAnchoredTodayLifecycleState();
 }
 
-class _HomeAnchoredTodayLifecycleState extends State<_HomeAnchoredTodayLifecycle>
+class _HomeAnchoredTodayLifecycleState
+    extends State<_HomeAnchoredTodayLifecycle>
     with WidgetsBindingObserver {
   @override
   void initState() {

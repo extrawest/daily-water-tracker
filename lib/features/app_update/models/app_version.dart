@@ -12,14 +12,18 @@ class AppVersions extends Equatable {
 
   factory AppVersions.fromJson(Map<String, dynamic> json) {
     return AppVersions(
-      minIosVersion: json['min_ios_version'] != null ? Version.parse(json['min_ios_version']) : null,
-      minAndroidVersion: json['min_android_version'] != null ? Version.parse(json['min_android_version']) : null,
+      minIosVersion: json['min_ios_version'] != null
+          ? Version.parse(json['min_ios_version'])
+          : null,
+      minAndroidVersion: json['min_android_version'] != null
+          ? Version.parse(json['min_android_version'])
+          : null,
     );
   }
 
   @override
   List<Object?> get props => [
-        minIosVersion,
-        minAndroidVersion,
-      ];
+    minIosVersion,
+    minAndroidVersion,
+  ];
 }

@@ -9,7 +9,6 @@ class HomeWaterCardEmpty extends StatelessWidget {
 
   final String title;
 
-  // Slightly paler / “washed” blue like in the reference.
   static const Color _mutedBlueText = Color(0xFFB3C2D4);
 
   @override
@@ -18,9 +17,7 @@ class HomeWaterCardEmpty extends StatelessWidget {
       builder: (context, c) {
         final h = c.maxHeight;
 
-        // Tune these ratios against the reference screenshot.
         final glassW = (h * 0.50).clamp(185.0, 235.0);
-        // Push the content slightly down to match the reference spacing.
         final glassTop = (h * 0.26).clamp(60.0, 100.0);
         final textTop = (h * 0.735).clamp(270.0, h - 84.0);
 
@@ -36,21 +33,15 @@ class HomeWaterCardEmpty extends StatelessWidget {
                   SizedBox(
                     width: glassW,
                     child: Stack(
-                      clipBehavior: Clip.none, // allow glow to spread sideways
+                      clipBehavior: Clip.none,
                       alignment: Alignment.center,
                       children: [
-                        // Soft glow behind the glass.
-                        //
-                        // Requirements from the reference:
-                        // - hard stop at the image bottom edge (no glow below)
-                        // - no side clipping (glow spreads left/right)
                         Positioned(
                           left: -glassW * 0.28,
                           right: -glassW * 0.28,
                           top: 0,
                           bottom: 0,
                           child: const ClipRect(
-                            // Clip only by the image bounds (prevents blur bleeding below bottom).
                             child: IgnorePointer(
                               child: CustomPaint(
                                 painter: _GlassGlowPainter(),
@@ -97,8 +88,6 @@ class _GlassGlowPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The reference glow looks like a “sun”:
-    // strongest near the bottom edge of the image, then fading up and out.
     final r = Rect.fromLTWH(0, 0, size.width, size.height);
 
     final bottom = r.bottom;
@@ -114,11 +103,9 @@ class _GlassGlowPainter extends CustomPainter {
           const Color(0xFFBFD1E6).withValues(alpha: 0.06),
           const Color(0xFFBFD1E6).withValues(alpha: 0.00),
         ],
-        // Fade out a bit sooner to match the reference edges.
         stops: const [0.0, 0.30, 0.52, 1.0],
       ).createShader(Rect.fromCircle(center: sunCenter, radius: sunRadius));
 
-    // Draw an oval so the glow spreads more horizontally (like in the screenshot).
     final ovalRect = Rect.fromCenter(
       center: Offset(sunCenter.dx, bottom - r.height * 0.06),
       width: r.width * 0.92,
@@ -126,7 +113,6 @@ class _GlassGlowPainter extends CustomPainter {
     );
     canvas.drawOval(ovalRect, sunPaint);
 
-    // Bright “hotspot” right at the glass bottom edge.
     final hotspotPaint = Paint()
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
       ..shader =
@@ -152,7 +138,6 @@ class _GlassGlowPainter extends CustomPainter {
       hotspotPaint,
     );
 
-    // Subtle base line right at the bottom edge (clipped by parent).
     final lineRect = Rect.fromCenter(
       center: Offset(r.left + r.width / 2, bottom - 1),
       width: r.width * 0.62,

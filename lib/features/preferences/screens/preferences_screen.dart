@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
@@ -36,41 +38,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       child: BlocConsumer<PreferencesCubit, PreferencesState>(
         listener: (context, state) {
           if (state is PreferencesLoaded) {
-            final justFinished = _wasSaving && !state.isSaving;
-            _wasSaving = state.isSaving;
-
-            if (state.isSaving) {
-              AppLoader.show(context, message: 'Saving…');
-            } else if (AppLoader.isShowing) {
-              AppLoader.hide();
-            }
-
-            if (state.snackMessage != null) {
-              AppSnackBar.showInfo(
-                context,
-                title: 'Preferences',
-                message: state.snackMessage!,
-              );
-              context.read<PreferencesCubit>().clearSnackMessage();
-            }
-
-            if (state.errorMessage != null) {
-              AppSnackBar.showError(context, state.errorMessage!);
-            }
-
-            if (justFinished && state.errorMessage == null && mounted) {
-              Navigator.of(context).pop();
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                final snackContext = rootNavigatorKey.currentContext;
-                if (snackContext == null) return;
-                AppSnackBar.showSuccess(
-                  snackContext,
-                  title: 'Saved',
-                  message: 'Preferences saved.',
-                  dismissAfter: const Duration(seconds: 3),
-                );
-              });
-            }
+            unawaited(_onPreferencesLoaded(context, state));
           }
         },
         builder: (context, state) {
@@ -106,8 +74,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         DailyGoalSection(
                           dailyGoalMl: loaded.dailyGoalMlDraft,
                           isAutoGoalDraft: loaded.isAutoGoalDraft,
-                          onGoalMlChanged: context.read<PreferencesCubit>().setDailyGoalMl,
-                          onAutoGoalChanged: context.read<PreferencesCubit>().setAutoGoalEnabled,
+                          onGoalMlChanged: context
+                              .read<PreferencesCubit>()
+                              .setDailyGoalMl,
+                          onAutoGoalChanged: context
+                              .read<PreferencesCubit>()
+                              .setAutoGoalEnabled,
                         ),
                         const SizedBox(height: 14),
                         const DrinkPresetsSection(),
@@ -130,5 +102,47 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _onPreferencesLoaded(
+    BuildContext context,
+    PreferencesLoaded state,
+  ) async {
+    final justFinished = _wasSaving && !state.isSaving;
+    _wasSaving = state.isSaving;
+
+    if (state.isSaving) {
+      AppLoader.show(context, message: 'Saving…');
+    } else if (AppLoader.isShowing) {
+      await AppLoader.hideWithMinimumVisibleDuration();
+    }
+    if (!context.mounted) return;
+
+    if (state.snackMessage != null) {
+      AppSnackBar.showInfo(
+        context,
+        title: 'Preferences',
+        message: state.snackMessage!,
+      );
+      context.read<PreferencesCubit>().clearSnackMessage();
+    }
+
+    if (state.errorMessage != null) {
+      AppSnackBar.showError(context, state.errorMessage!);
+    }
+
+    if (justFinished && state.errorMessage == null && context.mounted) {
+      Navigator.of(context).pop();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final snackContext = rootNavigatorKey.currentContext;
+        if (snackContext == null) return;
+        AppSnackBar.showSuccess(
+          snackContext,
+          title: 'Saved',
+          message: 'Preferences saved.',
+          dismissAfter: const Duration(seconds: 3),
+        );
+      });
+    }
   }
 }

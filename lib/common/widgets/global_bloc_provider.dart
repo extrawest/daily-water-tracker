@@ -28,10 +28,12 @@ class GlobalBlocProvider extends StatelessWidget {
       providers: [
         // Add here your BLoC/Cubits you are about to use through multiple screens
         BlocProvider(
-          create: (context) => ThemeBloc(Hive.box(ThemeBox.name))..add(const InitTheme()),
+          create: (context) =>
+              ThemeBloc(Hive.box(ThemeBox.name))..add(const InitTheme()),
         ),
         BlocProvider(
-          create: (context) => ConnectivityCubit(credentials: GetIt.I.get<Credentials>()),
+          create: (context) =>
+              ConnectivityCubit(credentials: GetIt.I.get<Credentials>()),
           lazy: false,
         ),
         BlocProvider(
@@ -47,7 +49,8 @@ class GlobalBlocProvider extends StatelessWidget {
           lazy: false,
         ),
         BlocProvider(
-          create: (context) => WebSocketCubit(webSocketService: InjectorModule.locator()),
+          create: (context) =>
+              WebSocketCubit(webSocketService: InjectorModule.locator()),
         ),
       ],
       child: child,

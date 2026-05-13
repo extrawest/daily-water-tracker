@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Bolder than [FontWeight.w900]: duplicate strokes at ±[strokeDx] (logical px).
-/// Shared by “Today's drinks:” and the home date pill lines.
 class MicroFauxBoldText extends StatelessWidget {
   const MicroFauxBoldText({
     super.key,
@@ -26,12 +24,12 @@ class MicroFauxBoldText extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = style ?? const TextStyle();
     Text layer() => Text(
-          text,
-          style: s,
-          maxLines: maxLines,
-          overflow: overflow,
-          textAlign: textAlign,
-        );
+      text,
+      style: s,
+      maxLines: maxLines,
+      overflow: overflow,
+      textAlign: textAlign,
+    );
     final dx = strokeDx;
     return Stack(
       clipBehavior: Clip.none,

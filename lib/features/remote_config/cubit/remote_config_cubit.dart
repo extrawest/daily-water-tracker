@@ -7,8 +7,8 @@ import 'package:flutter_bloc_project_starter/firebase/services/remote_config_ser
 class RemoteConfigCubit extends Cubit<RemoteConfigState> {
   RemoteConfigCubit({
     required RemoteConfigService remoteConfig,
-  })  : _remoteConfig = remoteConfig,
-        super(RemoteConfigState.initial()) {
+  }) : _remoteConfig = remoteConfig,
+       super(RemoteConfigState.initial()) {
     unawaited(_initialize());
   }
 
@@ -30,11 +30,8 @@ class RemoteConfigCubit extends Cubit<RemoteConfigState> {
       (items) => emit(state.copyWith(issueDisclaimers: items)),
     );
 
-    // Make sure we fetch at least once on start.
     unawaited(_remoteConfig.refresh());
 
-    // Remote Config does not push updates by itself; we periodically fetch so
-    // changes in Firebase Console appear in the running app without an update.
     _periodicRefresh = Timer.periodic(_refreshInterval, (_) {
       unawaited(_remoteConfig.refresh());
     });
@@ -48,4 +45,3 @@ class RemoteConfigCubit extends Cubit<RemoteConfigState> {
     return super.close();
   }
 }
-

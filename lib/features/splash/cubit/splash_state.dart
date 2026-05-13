@@ -21,4 +21,3 @@ class SplashNavigateToHome extends SplashState {
 class SplashNavigateToAccount extends SplashState {
   const SplashNavigateToAccount();
 }
-

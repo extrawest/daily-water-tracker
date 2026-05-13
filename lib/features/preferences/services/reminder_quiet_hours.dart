@@ -1,8 +1,6 @@
-/// Parses "HH:mm" and adjusts [DateTime] out of quiet windows.
 class ReminderQuietHours {
   ReminderQuietHours._();
 
-  /// Minutes from midnight [0, 1439], or null if invalid.
   static int? parseMinutes(String? raw) {
     if (raw == null || raw.trim().isEmpty) return null;
     final parts = raw.trim().split(':');
@@ -14,10 +12,14 @@ class ReminderQuietHours {
     return h * 60 + m;
   }
 
-  /// Overnight quiet when [startMin] > [endMin] (e.g. 22:00–08:00).
   static bool isOvernight(int startMin, int endMin) => startMin > endMin;
 
-  static bool _inQuiet(int minuteOfDay, int startMin, int endMin, bool overnight) {
+  static bool _inQuiet(
+    int minuteOfDay,
+    int startMin,
+    int endMin,
+    bool overnight,
+  ) {
     if (overnight) {
       return minuteOfDay >= startMin || minuteOfDay < endMin;
     }
@@ -26,7 +28,6 @@ class ReminderQuietHours {
 
   static int _minuteOfDay(DateTime t) => t.hour * 60 + t.minute;
 
-  /// If [t] falls inside quiet hours, advances minute-by-minute until outside (bounded).
   static DateTime adjustIfInQuiet(
     DateTime t, {
     required int? quietStartMin,

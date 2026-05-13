@@ -66,11 +66,10 @@ class IssueDisclaimer extends Equatable {
 
   @override
   List<Object?> get props => [
-        title,
-        description,
-        screenType,
-        level,
-        isActive,
-      ];
+    title,
+    description,
+    screenType,
+    level,
+    isActive,
+  ];
 }
-

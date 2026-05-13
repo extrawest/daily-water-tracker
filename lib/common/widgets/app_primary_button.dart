@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Primary CTA used across the app (same look as water sheets).
 class AppGradientButton extends StatelessWidget {
   const AppGradientButton({
     super.key,
@@ -105,4 +104,3 @@ class AppGradientButton extends StatelessWidget {
     );
   }
 }
-

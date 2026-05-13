@@ -22,7 +22,8 @@ class _DebugScreenState extends State<DebugScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          DebugCubit(messaging: InjectorModule.locator<MessagingService>())..load(),
+          DebugCubit(messaging: InjectorModule.locator<MessagingService>())
+            ..load(),
       child: const _DebugScreenContent(),
     );
   }

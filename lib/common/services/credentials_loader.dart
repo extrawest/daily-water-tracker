@@ -15,8 +15,9 @@ class CredentialsLoader {
   CredentialsLoader({required this.pathToFile});
 
   Future<Credentials> load() {
-    return rootBundle.loadStructuredData<Credentials>(pathToFile,
-        (jsonStr) async {
+    return rootBundle.loadStructuredData<Credentials>(pathToFile, (
+      jsonStr,
+    ) async {
       final secret = Credentials.fromJson(json.decode(jsonStr));
       log.fine('secret $secret');
       return secret;

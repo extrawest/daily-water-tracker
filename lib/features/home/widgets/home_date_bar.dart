@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
 
-/// Design tokens for the home date pill (light reference).
 const Color _kDateBarNavy = Color(0xFF163A5E);
 
-/// Enabled nav arrows / interactive accent — same as date bar triangles when tappable.
 const Color kHomeDateBarInteractiveAccent = Color(0xFF7A93AD);
 
 const Color _kDateBarIcon = kHomeDateBarInteractiveAccent;
 const Color _kDateBarIconDisabled = Color(0x3D7A93AD);
 
-/// Home top date bar: calendar affordance + date copy + prev / divider / next.
 class HomeDateBar extends StatelessWidget {
   const HomeDateBar({
     super.key,
@@ -29,7 +26,6 @@ class HomeDateBar extends StatelessWidget {
   final VoidCallback onNextDay;
   final bool canGoNext;
 
-  /// Matches vertical space reserved in [HomeTabScreen] layout math.
   static const double preferredHeight = 66;
 
   static const BorderRadius _barRadius = BorderRadius.all(Radius.circular(22));
@@ -237,7 +233,6 @@ class _SolidTrianglePainter extends CustomPainter {
   }
 }
 
-/// Vertical rule with soft alpha falloff at top and bottom (not a hard 1px line).
 class _TaperedVerticalDivider extends StatelessWidget {
   const _TaperedVerticalDivider();
 
@@ -295,7 +290,6 @@ class _TaperedVerticalDividerPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Right-pointing chevron: same geometry and color as enabled “next day” in [HomeDateBar].
 class HomeDateBarChevronRight extends StatelessWidget {
   const HomeDateBarChevronRight({super.key});
 

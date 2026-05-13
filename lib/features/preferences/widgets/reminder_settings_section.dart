@@ -10,7 +10,6 @@ import 'package:flutter_bloc_project_starter/features/preferences/widgets/prefer
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
-/// Reminder interval + optional quiet hours (saved with main Preferences Save).
 class ReminderSettingsSection extends StatelessWidget {
   const ReminderSettingsSection({super.key});
 
@@ -28,7 +27,10 @@ class ReminderSettingsSection extends StatelessWidget {
     return _hourlyDropdownValue(state.reminderIntervalDraft);
   }
 
-  static Future<void> _pickStart(BuildContext context, PreferencesLoaded loaded) async {
+  static Future<void> _pickStart(
+    BuildContext context,
+    PreferencesLoaded loaded,
+  ) async {
     final cubit = context.read<PreferencesCubit>();
     final initial = parseQuietHours(
       loaded.quietHoursStartDraft ?? loaded.profile.quietHoursStart,
@@ -51,7 +53,10 @@ class ReminderSettingsSection extends StatelessWidget {
     }
   }
 
-  static Future<void> _pickEnd(BuildContext context, PreferencesLoaded loaded) async {
+  static Future<void> _pickEnd(
+    BuildContext context,
+    PreferencesLoaded loaded,
+  ) async {
     final cubit = context.read<PreferencesCubit>();
     final initial = parseQuietHours(
       loaded.quietHoursEndDraft ?? loaded.profile.quietHoursEnd,
@@ -88,8 +93,11 @@ class ReminderSettingsSection extends StatelessWidget {
         final remindersOn = ddValue != null;
 
         final startLabel =
-            state.quietHoursStartDraft ?? state.profile.quietHoursStart ?? '22:00';
-        final endLabel = state.quietHoursEndDraft ?? state.profile.quietHoursEnd ?? '08:00';
+            state.quietHoursStartDraft ??
+            state.profile.quietHoursStart ??
+            '22:00';
+        final endLabel =
+            state.quietHoursEndDraft ?? state.profile.quietHoursEnd ?? '08:00';
 
         return PreferencesSectionShell(
           title: 'Reminders',
@@ -111,9 +119,13 @@ class ReminderSettingsSection extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: 'Reminder interval',
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
                   filled: true,
-                  fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                  fillColor: theme.colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.55),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
@@ -121,7 +133,9 @@ class ReminderSettingsSection extends StatelessWidget {
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(
-                      color: theme.colorScheme.outlineVariant.withValues(alpha: 0.85),
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.85,
+                      ),
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
@@ -171,7 +185,9 @@ class ReminderSettingsSection extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Quiet hours (Do not disturb)',
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -238,7 +254,9 @@ class _QuietTimeCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 value,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ],
           ),

@@ -33,10 +33,12 @@ class AccountMenuItem extends StatelessWidget {
 
     final titleStyle = Theme.of(context).textTheme.titleMedium;
     final subtitleStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-          height: 1.1,
-        );
-    final iconColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+      height: 1.1,
+    );
+    final iconColor = Theme.of(
+      context,
+    ).colorScheme.onSurface.withValues(alpha: 0.55);
 
     return Material(
       color: Colors.transparent,
@@ -74,7 +76,9 @@ class AccountMenuItem extends StatelessWidget {
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 32,
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.24),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.24),
                 ),
             ],
           ),
@@ -83,4 +87,3 @@ class AccountMenuItem extends StatelessWidget {
     );
   }
 }
-
