@@ -37,7 +37,9 @@ class AccountProfileHeader extends StatelessWidget {
             photoUrl: photoUrl,
             isLoading: isPhotoLoading,
             isEditable: isEditable,
-            onEditTap: canInteract ? () => _showAvatarActions(context, hasPhoto: hasPhoto) : null,
+            onEditTap: canInteract
+                ? () => _showAvatarActions(context, hasPhoto: hasPhoto)
+                : null,
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -49,9 +51,9 @@ class AccountProfileHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.05,
-                      ),
+                    fontWeight: FontWeight.w800,
+                    height: 1.05,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -59,8 +61,10 @@ class AccountProfileHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                      ),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
                 ),
               ],
             ),
@@ -93,18 +97,17 @@ class AccountProfileHeader extends StatelessWidget {
               onTakePhoto();
             },
           ),
-          if (hasPhoto)
-            ...[
-              AppBottomSheetAction(
-                icon: Icons.delete_outline,
-                title: 'Remove photo',
-                titleColor: Theme.of(context).colorScheme.error,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  if (onRemovePhoto != null) onRemovePhoto!();
-                },
-              ),
-            ],
+          if (hasPhoto) ...[
+            AppBottomSheetAction(
+              icon: Icons.delete_outline,
+              title: 'Remove photo',
+              titleColor: Theme.of(context).colorScheme.error,
+              onTap: () {
+                Navigator.of(context).pop();
+                if (onRemovePhoto != null) onRemovePhoto!();
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -171,7 +174,8 @@ class _Avatar extends StatelessWidget {
                                 photoUrl!,
                                 fit: BoxFit.cover,
                                 filterQuality: FilterQuality.high,
-                                errorBuilder: (_, __, ___) => const _AvatarPlaceholder(),
+                                errorBuilder: (_, __, ___) =>
+                                    const _AvatarPlaceholder(),
                               ),
                             )
                           else
@@ -211,7 +215,11 @@ class _Avatar extends StatelessWidget {
                             color: Colors.black.withValues(alpha: 0.08),
                           ),
                         ),
-                        child: const Icon(Icons.photo_camera_outlined, size: 18, color: brandBlue),
+                        child: const Icon(
+                          Icons.photo_camera_outlined,
+                          size: 18,
+                          color: brandBlue,
+                        ),
                       ),
                     ),
                   )
@@ -266,4 +274,3 @@ class _Card extends StatelessWidget {
     );
   }
 }
-

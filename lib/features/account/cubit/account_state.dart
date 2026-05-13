@@ -30,7 +30,8 @@ final class AccountLoaded extends AccountState {
     bool? isPhotoBusy,
   }) {
     return AccountLoaded(
-      isNotificationsEnabled: isNotificationsEnabled ?? this.isNotificationsEnabled,
+      isNotificationsEnabled:
+          isNotificationsEnabled ?? this.isNotificationsEnabled,
       isNotificationPermissionBusy:
           isNotificationPermissionBusy ?? this.isNotificationPermissionBusy,
       isPhotoBusy: isPhotoBusy ?? this.isPhotoBusy,
@@ -39,10 +40,10 @@ final class AccountLoaded extends AccountState {
 
   @override
   List<Object?> get props => [
-        isNotificationsEnabled,
-        isNotificationPermissionBusy,
-        isPhotoBusy,
-      ];
+    isNotificationsEnabled,
+    isNotificationPermissionBusy,
+    isPhotoBusy,
+  ];
 }
 
 final class AccountSuccess extends AccountState {

@@ -33,4 +33,3 @@ class AccountMenuCard extends StatelessWidget {
     );
   }
 }
-

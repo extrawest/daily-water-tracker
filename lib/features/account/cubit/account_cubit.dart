@@ -22,19 +22,19 @@ class AccountCubit extends Cubit<AccountState> {
     required ReminderSchedulerService reminderScheduler,
     required MessagingService messagingService,
     ImagePicker? imagePicker,
-  })  : _authService = authService,
-        _firestoreService = firestoreService,
-        _storageService = storageService,
-        _reminderScheduler = reminderScheduler,
-        _messagingService = messagingService,
-        _imagePicker = imagePicker ?? ImagePicker(),
-        super(
-          const AccountLoaded(
-            isNotificationsEnabled: false,
-            isNotificationPermissionBusy: true,
-            isPhotoBusy: false,
-          ),
-        ) {
+  }) : _authService = authService,
+       _firestoreService = firestoreService,
+       _storageService = storageService,
+       _reminderScheduler = reminderScheduler,
+       _messagingService = messagingService,
+       _imagePicker = imagePicker ?? ImagePicker(),
+       super(
+         const AccountLoaded(
+           isNotificationsEnabled: false,
+           isNotificationPermissionBusy: true,
+           isPhotoBusy: false,
+         ),
+       ) {
     _snapshot = state as AccountLoaded;
     _profileSub = _firestoreService.watchUserProfile().listen(
       _onProfile,
@@ -116,7 +116,12 @@ class AccountCubit extends Cubit<AccountState> {
       await _recomputeNotifications(null);
       return true;
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'setAppNotificationsEnabled');
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'setAppNotificationsEnabled',
+      );
       await _recomputeNotifications(null);
       return true;
     }
@@ -159,8 +164,15 @@ class AccountCubit extends Cubit<AccountState> {
       emit(const AccountSuccess('Profile photo updated successfully'));
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'pickAndUploadPhoto');
-      emit(const AccountError('Failed to upload photo. Please try again later.'));
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'pickAndUploadPhoto',
+      );
+      emit(
+        const AccountError('Failed to upload photo. Please try again later.'),
+      );
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
@@ -187,8 +199,15 @@ class AccountCubit extends Cubit<AccountState> {
       emit(const AccountSuccess('Profile photo removed successfully'));
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
-      await recordCrashlyticsError(e, StackTrace.current, st, reason: 'removePhoto');
-      emit(const AccountError('Failed to remove photo. Please try again later.'));
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'removePhoto',
+      );
+      emit(
+        const AccountError('Failed to remove photo. Please try again later.'),
+      );
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
