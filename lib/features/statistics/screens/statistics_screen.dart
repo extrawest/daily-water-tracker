@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_state.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_intake_breakdown_card.dart';
@@ -36,7 +37,9 @@ class _StatisticsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<StatisticsCubit, StatisticsState>(
       listenWhen: (prev, next) =>
-          next is StatisticsLoading || next is StatisticsLoaded || next is StatisticsFailure,
+          next is StatisticsLoading ||
+          next is StatisticsLoaded ||
+          next is StatisticsFailure,
       listener: (context, state) {
         if (state is StatisticsLoading) {
           AppLoader.show(context, message: 'Loading statistics…');
@@ -51,45 +54,67 @@ class _StatisticsBody extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: appBackground,
-          appBar: AppBar(
-            backgroundColor: appBackground,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            surfaceTintColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            centerTitle: false,
-            title: const Text(
-              'Statistics',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
           body: SafeArea(
             bottom: false,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return RefreshIndicator(
-                  color: brandBlue,
-                  onRefresh: () => context.read<StatisticsCubit>().refresh(),
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 520),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPad),
-                            child: _StatisticsContent(state: state),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Column(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(20, 2, 20, 10),
+                          child: SizedBox(
+                            height: 44,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                AppScreenTitle(
+                                  title: 'Statistics',
+                                  centered: true,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              return RefreshIndicator(
+                                color: brandBlue,
+                                onRefresh: () =>
+                                    context.read<StatisticsCubit>().refresh(),
+                                child: SingleChildScrollView(
+                                  physics: const BouncingScrollPhysics(
+                                    parent: AlwaysScrollableScrollPhysics(),
+                                  ),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: constraints.maxHeight,
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        20,
+                                        0,
+                                        20,
+                                        bottomPad,
+                                      ),
+                                      child: _StatisticsContent(state: state),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
+                ),
+              ],
             ),
           ),
         );
