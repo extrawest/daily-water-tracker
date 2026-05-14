@@ -122,22 +122,22 @@ workflows:
           sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
 
-      - name: Set up iOS signing profiles (Fetch & Apply)
+      - name: Set up iOS signing profiles (Development)
         script: |
           keychain initialize
           app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
-            --type AD_HOC \
+            --type IOS_APP_DEVELOPMENT \
             --create
           keychain add-certificates
           xcode-project use-profiles
 
-      - name: Build iOS IPA (Ad-Hoc)
+      - name: Build iOS IPA (Development)
         script: |
           flutter build ipa --release \
             --flavor dev \
             --build-name=1.0.0-dev \
             --build-number=$BUILD_NUMBER \
-            --export-method ad-hoc
+            --export-method development
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
