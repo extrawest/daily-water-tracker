@@ -134,6 +134,11 @@ workflows:
             --archive-method ad-hoc \
             --code-signing-setup-verbose-logging
 
+      - name: Pin Ad Hoc profile to Runner (Release-dev / Profile-dev)
+        script: |
+          # use-profiles does not reliably attach profiles to custom XC configs (Release-dev).
+          python3 ios/ci/inject_adhoc_profile.py
+
       - name: Build iOS IPA (Development / Ad Hoc)
         script: |
           flutter build ipa --release \
