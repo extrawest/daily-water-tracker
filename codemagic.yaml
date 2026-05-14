@@ -1,7 +1,7 @@
 workflows:
   # 1. DEVELOPMENT BUILD
   android-dev-build:
-    name: Android Development
+    name: Development Workflow
     instance_type: mac_mini_m1
     environment:
       groups:
@@ -85,7 +85,7 @@ workflows:
 
   # 2. PRODUCTION BUILD
   android-prod-build:
-    name: Android Production (Tag)
+    name: Production Workflow
     instance_type: mac_mini_m1
     environment:
       groups:
