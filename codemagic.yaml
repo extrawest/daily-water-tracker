@@ -262,13 +262,38 @@ workflows:
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
-          sed -i '' 's/ProvisioningStyle = Automatic;/ProvisioningStyle = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
       - name: Set up iOS signing profiles (App Store)
         script: |
+          set -euo pipefail
+          PROFILES_DIR="${CM_BUILD_DIR:-$PWD}/ios/ci/_cm_signing_profiles"
+          mkdir -p "${PROFILES_DIR}"
+
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
+            echo "CERTIFICATE_PRIVATE_KEY is unset. Add the same PEM as for iOS dev to the 'common' or 'production' group (prod workflow does not load the 'development' group)." >&2
+            exit 1
+          fi
+
           keychain initialize
-          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker" --type IOS_APP_STORE --create
+          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker" \
+            --type IOS_APP_STORE \
+            --create \
+            --profiles-dir "${PROFILES_DIR}" \
+            -v \
+            --log-api-calls
+
+          n="$(find "${PROFILES_DIR}" -maxdepth 1 -name "*.mobileprovision" 2>/dev/null | wc -l | tr -d ' ')"
+          if [ "${n}" = "0" ]; then
+            echo "fetch-signing-files wrote no App Store .mobileprovision under ${PROFILES_DIR}. Check App ID, App Store Connect API key role, and Apple Distribution cert limit (max 3)." >&2
+            exit 1
+          fi
+          echo "Fetched ${n} App Store provisioning profile(s) into ${PROFILES_DIR}"
+
           keychain add-certificates
-          xcode-project use-profiles
+          xcode-project use-profiles \
+            --project ios/Runner.xcodeproj \
+            --archive-method app-store \
+            --profile "${PROFILES_DIR}/*.mobileprovision" \
+            --code-signing-setup-verbose-logging
       - name: Build iOS IPA (App Store)
         script: |
           export LATEST_TAG=$(git describe --tags $(git rev-list --tags --max-count=1))
