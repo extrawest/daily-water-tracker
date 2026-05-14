@@ -128,6 +128,11 @@ workflows:
           PROFILES_DIR="${CM_BUILD_DIR:-$PWD}/ios/ci/_cm_signing_profiles"
           mkdir -p "${PROFILES_DIR}"
 
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
+            echo "CERTIFICATE_PRIVATE_KEY is empty or unset. Add the full PEM (BEGIN…END) to the development group in Codemagic; required with --create." >&2
+            exit 1
+          fi
+
           keychain initialize
           app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
             --type IOS_APP_ADHOC \
