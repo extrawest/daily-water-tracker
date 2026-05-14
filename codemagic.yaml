@@ -90,15 +90,6 @@ workflows:
         - pattern: master
           include: true
     scripts:
-      - name: Set up iOS signing profiles (Manual)
-        script: |
-          keychain initialize
-          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
-            --type AD_HOC \
-            --create
-          keychain add-certificates
-          xcode-project use-profiles
-
       - name: Decode iOS Firebase config (DEV)
         script: |
           mkdir -p ios/config/dev
@@ -123,24 +114,30 @@ workflows:
                   f.write(f"FIREBASE_APP_ID_IOS={app_id}\n")
           PY
 
-      - name: Build iOS IPA (Ad-Hoc)
+      - name: Prepare Project & Inject Bundle ID
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
           
-          flutter clean
-          flutter pub get
-          
           sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
-          
+
+      - name: Set up iOS signing profiles (Fetch & Apply)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
+            --type AD_HOC \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      - name: Build iOS IPA (Ad-Hoc)
+        script: |
           flutter build ipa --release \
             --flavor dev \
             --build-name=1.0.0-dev \
             --build-number=$BUILD_NUMBER \
-            --export-method ad-hoc \
-            --dart-define=FLUTTER_FLAVOR=dev
-
+            --export-method ad-hoc
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
