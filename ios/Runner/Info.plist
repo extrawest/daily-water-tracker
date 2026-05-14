@@ -114,5 +114,8 @@
 		<string>Allow access to your photo library to update your profile picture.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>Allow access to your camera to take a new profile picture.</string>
+		<!-- Export compliance: skip manual "encryption" questionnaire in App Store Connect / unblock CI TestFlight submit -->
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 	</dict>
 </plist>
