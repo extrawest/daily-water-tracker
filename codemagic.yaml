@@ -128,11 +128,20 @@ workflows:
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
           
+          cat <<EOF > ios/Flutter/AdHoc.xcconfig
+          #include "Generated.xcconfig"
+          PRODUCT_BUNDLE_IDENTIFIER=com.extrawest.shchypailo.dailywatertracker.dev
+          EOF
+          
+          flutter clean
+          flutter pub get
+          
           flutter build ipa --release \
             --flavor dev \
             --build-name=1.0.0-dev \
             --build-number=$BUILD_NUMBER \
-            --export-method ad-hoc
+            --export-method ad-hoc \
+            --dart-define=FLUTTER_FLAVOR=dev
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
