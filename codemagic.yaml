@@ -128,7 +128,11 @@ workflows:
             --type IOS_APP_ADHOC \
             --create
           keychain add-certificates
-          xcode-project use-profiles
+          # Default **/*.xcodeproj also matches ios/Pods/Pods.xcodeproj — profiles never reach Runner.
+          xcode-project use-profiles \
+            --project ios/Runner.xcodeproj \
+            --archive-method ad-hoc \
+            --code-signing-setup-verbose-logging
 
       - name: Build iOS IPA (Development / Ad Hoc)
         script: |
