@@ -65,6 +65,9 @@ app.*.map.json
 /ios/**/GoogleService-Info.plist
 **/GoogleService-Info.plist
 
+# Codemagic CI (fetch-signing-files output; never commit)
+/ios/ci/_cm_signing_profiles/
+
 # Firebase Flutter config
 # (options are generated; keep them in VCS if you use them)
 

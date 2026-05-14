@@ -123,20 +123,39 @@ workflows:
 
       - name: Set up iOS signing profiles (Ad Hoc)
         script: |
+          set -euo pipefail
+          # Writable, deterministic path (fetch default is under ~/Library/... and may stay empty if API/create fails silently).
+          PROFILES_DIR="${CM_BUILD_DIR:-$PWD}/ios/ci/_cm_signing_profiles"
+          mkdir -p "${PROFILES_DIR}"
+
           keychain initialize
           app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
             --type IOS_APP_ADHOC \
-            --create
+            --create \
+            --profiles-dir "${PROFILES_DIR}" \
+            -v \
+            --log-api-calls
+
+          n="$(find "${PROFILES_DIR}" -maxdepth 1 -name "*.mobileprovision" 2>/dev/null | wc -l | tr -d ' ')"
+          if [ "${n}" = "0" ]; then
+            echo "fetch-signing-files wrote no .mobileprovision under ${PROFILES_DIR}. Check API key role (App Manager+), bundle id, and Ad Hoc devices in Apple Developer." >&2
+            echo "Also ensure CERTIFICATE_PRIVATE_KEY is set in Codemagic if distribution cert must be created (--create)." >&2
+            find "${HOME}/Library" -maxdepth 5 -name "*.mobileprovision" 2>/dev/null | head -20 || true
+            exit 1
+          fi
+          echo "Fetched ${n} provisioning profile(s) into ${PROFILES_DIR}"
+
           keychain add-certificates
-          # Default **/*.xcodeproj also matches ios/Pods/Pods.xcodeproj — profiles never reach Runner.
           xcode-project use-profiles \
             --project ios/Runner.xcodeproj \
             --archive-method ad-hoc \
+            --profile "${PROFILES_DIR}/*.mobileprovision" \
             --code-signing-setup-verbose-logging
 
       - name: Pin Ad Hoc profile to Runner (Release-dev / Profile-dev)
         script: |
-          # use-profiles does not reliably attach profiles to custom XC configs (Release-dev).
+          set -euo pipefail
+          export CM_PROFILES_DIR="${CM_BUILD_DIR:-$PWD}/ios/ci/_cm_signing_profiles"
           python3 ios/ci/inject_adhoc_profile.py
 
       - name: Build iOS IPA (Development / Ad Hoc)

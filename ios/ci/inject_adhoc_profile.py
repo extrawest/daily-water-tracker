@@ -10,6 +10,7 @@ into Runner's Release-dev / Profile-dev Xcode configs.
 
 from __future__ import annotations
 
+import os
 import plistlib
 import subprocess
 import sys
@@ -18,6 +19,54 @@ from pathlib import Path
 
 BUNDLE_ID = "com.extrawest.shchypailo.dailywatertracker.dev"
 PBXPROJ = Path(__file__).resolve().parents[1] / "Runner.xcodeproj" / "project.pbxproj"
+
+
+def _profile_search_roots() -> list[Path]:
+    roots: list[Path] = []
+    env_dir = os.environ.get("CM_PROFILES_DIR", "").strip()
+    if env_dir:
+        roots.append(Path(env_dir))
+    roots.extend(
+        [
+            Path.home() / "Library/MobileDevice/Provisioning Profiles",
+            Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles",
+        ]
+    )
+    # Dedupe while preserving order
+    seen: set[str] = set()
+    out: list[Path] = []
+    for r in roots:
+        key = str(r)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+    return out
+
+
+def _iter_mobileprovisions() -> list[Path]:
+    found: list[Path] = []
+    seen_paths: set[str] = set()
+
+    for root in _profile_search_roots():
+        if root.is_dir():
+            for p in root.glob("*.mobileprovision"):
+                k = str(p.resolve())
+                if k not in seen_paths:
+                    seen_paths.add(k)
+                    found.append(p)
+
+    # CI sometimes leaves profiles only under the clone; shallow search.
+    repo_ios = Path(__file__).resolve().parents[1]
+    for p in repo_ios.rglob("*.mobileprovision"):
+        if ".symlinks" in p.parts or "Pods/" in p.parts:
+            continue
+        k = str(p.resolve())
+        if k not in seen_paths:
+            seen_paths.add(k)
+            found.append(p)
+
+    return found
 
 
 def _decode_provision(path: Path) -> dict | None:
@@ -46,38 +95,50 @@ def _is_ad_hoc(pl: dict) -> bool:
     return True
 
 
+def _bundle_from_application_identifier(appid: str) -> str | None:
+    appid = appid.strip()
+    if not appid:
+        return None
+    parts = appid.split(".", 1)
+    if len(parts) == 2 and len(parts[0]) == 10 and parts[0].isalnum():
+        return parts[1]
+    return appid
+
+
 def _matches_bundle(pl: dict, bundle: str) -> bool:
     ent = pl.get("Entitlements") or {}
     appid = ent.get("application-identifier") or ""
     if isinstance(appid, bytes):
         appid = appid.decode("utf-8", errors="replace")
-    # Format: TEAMID.bundleid
-    return appid.endswith("." + bundle) or appid == bundle
+    bid = _bundle_from_application_identifier(appid)
+    if not bid:
+        return False
+    if bid == bundle:
+        return True
+    if bid.endswith(".*") and bundle.startswith(bid[:-2]):
+        return True
+    return appid.endswith("." + bundle)
 
 
 def find_ad_hoc_profile_name() -> str:
-    roots = [
-        Path.home() / "Library/MobileDevice/Provisioning Profiles",
-        Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles",
-    ]
     candidates: list[tuple[Path, dict]] = []
-    for root in roots:
-        if not root.is_dir():
+    for path in _iter_mobileprovisions():
+        pl = _decode_provision(path)
+        if not pl:
             continue
-        for path in root.glob("*.mobileprovision"):
-            pl = _decode_provision(path)
-            if not pl:
-                continue
-            if not _is_ad_hoc(pl):
-                continue
-            if not _matches_bundle(pl, BUNDLE_ID):
-                continue
-            candidates.append((path, pl))
+        if not _matches_bundle(pl, BUNDLE_ID):
+            continue
+        if not _is_ad_hoc(pl):
+            continue
+        candidates.append((path, pl))
 
     if not candidates:
+        roots = _profile_search_roots()
         print(
-            f"No Ad Hoc .mobileprovision found for {BUNDLE_ID} under:\n"
-            + "\n".join(str(r) for r in roots),
+            f"No Ad Hoc .mobileprovision found for {BUNDLE_ID}.\n"
+            f"Searched: {', '.join(str(r) for r in roots)} + ios/ tree.\n"
+            "If fetch-signing-files failed, verify APP_STORE_CONNECT_* env vars and API key role (App Manager+).\n"
+            "For --create, add CERTIFICATE_PRIVATE_KEY in Codemagic when Apple must mint a new distribution certificate.",
             file=sys.stderr,
         )
         sys.exit(1)
