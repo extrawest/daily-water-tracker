@@ -124,21 +124,23 @@ workflows:
           PY
 
       - name: Build iOS IPA (Ad-Hoc)
-        script: |
-          flutter pub get
-          find . -name "Podfile" -execdir pod install \;
-          
-          flutter clean
-          flutter pub get
-          
-          sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
-          
-          flutter build ipa --release \
-            --flavor dev \
-            --build-name=1.0.0-dev \
-            --build-number=$BUILD_NUMBER \
-            --export-method ad-hoc \
-            --dart-define=FLUTTER_FLAVOR=dev
+                - name: Build iOS IPA (Ad-Hoc)
+                script: |
+                  flutter pub get
+                  find . -name "Podfile" -execdir pod install \;
+                  
+                  flutter clean
+                  flutter pub get
+                  
+                  sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
+                  
+                  sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
+                  
+                  flutter build ipa --release \
+                    --flavor dev \
+                    --build-name=1.0.0-dev \
+                    --build-number=$BUILD_NUMBER \
+                    --export-method ad-hoc
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
