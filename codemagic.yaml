@@ -128,13 +128,10 @@ workflows:
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
           
-          cat <<EOF > ios/Flutter/AdHoc.xcconfig
-          #include "Generated.xcconfig"
-          PRODUCT_BUNDLE_IDENTIFIER=com.extrawest.shchypailo.dailywatertracker.dev
-          EOF
-          
           flutter clean
           flutter pub get
+          
+          sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
           
           flutter build ipa --release \
             --flavor dev \
