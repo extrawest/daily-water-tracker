@@ -85,7 +85,7 @@ workflows:
 
   # 2. iOS DEVELOPMENT BUILD
   ios-dev-build:
-    name: Development Workflow
+    name: iOS Development Workflow
     instance_type: mac_mini_m1
     environment:
       groups:
