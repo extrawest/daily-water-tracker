@@ -83,6 +83,9 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.extrawest.shchypailo.dailywatertracker.dev
     triggering:
       events:
         - push
@@ -94,12 +97,10 @@ workflows:
         script: |
           mkdir -p ios/config/dev
           echo "$IOS_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > ios/config/dev/GoogleService-Info.plist
-
       - name: Decode app credentials config (DEV)
         script: |
           mkdir -p assets
           echo "$CREDENTIALS_DEV_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_development.json
-
       - name: Extract Firebase App ID (iOS DEV)
         script: |
           python3 - <<'PY'
@@ -114,57 +115,13 @@ workflows:
                   f.write(f"FIREBASE_APP_ID_IOS={app_id}\n")
           PY
 
-      - name: Prepare Project & Inject Bundle ID
+      - name: Build iOS IPA (Ad-Hoc)
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
-
+          
           sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
-
-      - name: Set up iOS signing profiles (Ad Hoc)
-        script: |
-          set -euo pipefail
-          # Writable, deterministic path (fetch default is under ~/Library/... and may stay empty if API/create fails silently).
-          PROFILES_DIR="${CM_BUILD_DIR:-$PWD}/ios/ci/_cm_signing_profiles"
-          mkdir -p "${PROFILES_DIR}"
-
-          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
-            echo "CERTIFICATE_PRIVATE_KEY is empty or unset. Add the full PEM (BEGIN…END) to the development group in Codemagic; required with --create." >&2
-            exit 1
-          fi
-
-          keychain initialize
-          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
-            --type IOS_APP_ADHOC \
-            --create \
-            --profiles-dir "${PROFILES_DIR}" \
-            -v \
-            --log-api-calls
-
-          n="$(find "${PROFILES_DIR}" -maxdepth 1 -name "*.mobileprovision" 2>/dev/null | wc -l | tr -d ' ')"
-          if [ "${n}" = "0" ]; then
-            echo "fetch-signing-files wrote no .mobileprovision under ${PROFILES_DIR}. Check API key role (App Manager+), bundle id, and Ad Hoc devices in Apple Developer." >&2
-            echo "Also ensure CERTIFICATE_PRIVATE_KEY is set in Codemagic if distribution cert must be created (--create)." >&2
-            find "${HOME}/Library" -maxdepth 5 -name "*.mobileprovision" 2>/dev/null | head -20 || true
-            exit 1
-          fi
-          echo "Fetched ${n} provisioning profile(s) into ${PROFILES_DIR}"
-
-          keychain add-certificates
-          xcode-project use-profiles \
-            --project ios/Runner.xcodeproj \
-            --archive-method ad-hoc \
-            --profile "${PROFILES_DIR}/*.mobileprovision" \
-            --code-signing-setup-verbose-logging
-
-      - name: Pin Ad Hoc profile to Runner (Release-dev / Profile-dev)
-        script: |
-          set -euo pipefail
-          export CM_PROFILES_DIR="${CM_BUILD_DIR:-$PWD}/ios/ci/_cm_signing_profiles"
-          python3 ios/ci/inject_adhoc_profile.py
-
-      - name: Build iOS IPA (Development / Ad Hoc)
-        script: |
+          
           flutter build ipa --release \
             --flavor dev \
             --build-name=1.0.0-dev \
@@ -177,12 +134,6 @@ workflows:
         - name: Publish to Firebase App Distribution (iOS DEV)
           script: |
             IPA_PATH=$(find build/ios/ipa -name "*.ipa" | head -1)
-            
-            if [ -z "$IPA_PATH" ]; then
-              echo "Error: IPA file not found!" >&2
-              exit 1
-            fi
-            
             npx --yes firebase-tools@latest appdistribution:distribute "$IPA_PATH" \
               --app "$FIREBASE_APP_ID_IOS" \
               --groups "internal-testers" \
