@@ -118,7 +118,10 @@ workflows:
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
-          
+
+          # Align Xcode DEVELOPMENT_TEAM with provisioning profiles (override starter team ID).
+          sed -i '' 's/2SAGAXJN37/5Y74WSDB5B/g' ios/Runner.xcodeproj/project.pbxproj
+
           sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
 
@@ -262,6 +265,9 @@ workflows:
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
+
+          # Align Xcode DEVELOPMENT_TEAM with App Store provisioning profiles (override starter team ID).
+          sed -i '' 's/2SAGAXJN37/5Y74WSDB5B/g' ios/Runner.xcodeproj/project.pbxproj
       - name: Set up iOS signing profiles (App Store)
         script: |
           set -euo pipefail
