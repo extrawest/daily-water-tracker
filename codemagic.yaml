@@ -61,6 +61,9 @@ workflows:
     artifacts:
       - build/app/outputs/flutter-apk/app-dev-release.apk
     publishing:
+      email:
+        recipients:
+          - mykola.shchypailo@extrawest.com
       scripts:
         - name: Publish to Firebase App Distribution (Android DEV)
           script: |
@@ -144,6 +147,11 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
+      email:
+        recipients:
+          - mykola.shchypailo@extrawest.com
+      app_store_connect:
+        auth: integration
       scripts:
         - name: Publish to Firebase App Distribution (iOS DEV)
           script: |
@@ -225,6 +233,9 @@ workflows:
       - build/app/outputs/bundle/prodRelease/*.aab
       - build/app/outputs/flutter-apk/app-prod-release.apk
     publishing:
+      email:
+        recipients:
+          - mykola.shchypailo@extrawest.com
       scripts:
         - name: Publish to Firebase App Distribution (Android PROD)
           script: |
@@ -280,4 +291,9 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
-      app_store_connect: { auth: integration, submit_to_testflight: true }
+      email:
+        recipients:
+          - mykola.shchypailo@extrawest.com
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
