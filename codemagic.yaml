@@ -128,7 +128,6 @@ workflows:
               raise SystemExit("CM_ENV is not set")
           with open(cm_env, "a", encoding="utf-8") as f:
               f.write(f"FIREBASE_APP_ID={app_id}\n")
-              f.write("APK_PATH=build/app/outputs/flutter-apk/app-prod-release.apk\n")
           print(f"FIREBASE_APP_ID={app_id}")
           PY
       - name: Set up keystore
@@ -142,21 +141,29 @@ workflows:
           keyAlias=$CM_KEY_ALIAS
           storeFile=/tmp/upload-keystore.jks
           EOF
-      - name: Build Android Release (PROD Flavor)
+      - name: Build Android Release (Bundle & APK)
         script: |
           flutter pub get
+          export LATEST_TAG=$(git describe --tags $(git rev-list --tags --max-count=1))
+
+          flutter build appbundle --release \
+            --flavor prod \
+            --build-name=$LATEST_TAG \
+            --build-number=$BUILD_NUMBER
+
           flutter build apk --release \
             --flavor prod \
-            --build-name=1.0.0 \
+            --build-name=$LATEST_TAG \
             --build-number=$BUILD_NUMBER
     artifacts:
-      - $APK_PATH
+      - build/app/outputs/bundle/prodRelease/*.aab
+      - build/app/outputs/flutter-apk/*.apk
     publishing:
       scripts:
         - name: Publish to Firebase App Distribution (PROD)
           script: |
-            npx --yes firebase-tools@latest appdistribution:distribute "$APK_PATH" \
+            npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-prod-release.apk" \
               --app "$FIREBASE_APP_ID" \
               --groups "internal-testers" \
-              --release-notes "Production Build $BUILD_NUMBER" \
+              --release-notes "Production Release $LATEST_TAG (Build $BUILD_NUMBER)" \
               --token "$FIREBASE_TOKEN"
