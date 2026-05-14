@@ -83,9 +83,6 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: ad_hoc
-        bundle_identifier: com.extrawest.shchypailo.dailywatertracker.dev
     triggering:
       events:
         - push
@@ -93,14 +90,25 @@ workflows:
         - pattern: master
           include: true
     scripts:
+      - name: Set up iOS signing profiles (Manual)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
+            --type AD_HOC \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+
       - name: Decode iOS Firebase config (DEV)
         script: |
           mkdir -p ios/config/dev
           echo "$IOS_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > ios/config/dev/GoogleService-Info.plist
+
       - name: Decode app credentials config (DEV)
         script: |
           mkdir -p assets
           echo "$CREDENTIALS_DEV_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_development.json
+
       - name: Extract Firebase App ID (iOS DEV)
         script: |
           python3 - <<'PY'
@@ -114,20 +122,20 @@ workflows:
               with open(cm_env, "a", encoding="utf-8") as f:
                   f.write(f"FIREBASE_APP_ID_IOS={app_id}\n")
           PY
+
       - name: Build iOS IPA (Ad-Hoc)
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
+          
           flutter build ipa --release \
             --flavor dev \
             --build-name=1.0.0-dev \
             --build-number=$BUILD_NUMBER \
-            --export-options-plist=/Users/builder/export_options.plist
+            --export-method ad-hoc
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
-      app_store_connect:
-        auth: integration
       scripts:
         - name: Publish to Firebase App Distribution (iOS DEV)
           script: |
