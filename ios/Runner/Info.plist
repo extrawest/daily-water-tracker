@@ -36,7 +36,10 @@
 				<string>Google</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
+					<!-- DEV Firebase iOS client (REVERSED_CLIENT_ID); keep both so dev & prod builds work from one Info.plist -->
 					<string>com.googleusercontent.apps.770094282712-62mcm5vc882eaiakm53vp0eat4c6voqb</string>
+					<!-- PROD Firebase iOS client -->
+					<string>com.googleusercontent.apps.940055301437-2505shj1mlqoe4mip0jhs1hnug313g5e</string>
 				</array>
 			</dict>
 			<dict>
