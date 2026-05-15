@@ -1,81 +1,7 @@
 workflows:
-  # 1. ANDROID DEVELOPMENT
-  android-dev-build:
-    name: Android Development Workflow
-    instance_type: mac_mini_m1
-    environment:
-      groups:
-        - development
-        - common
-      flutter: stable
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: master
-          include: true
-    scripts:
-      - name: Tool versions
-        script: |
-          flutter --version
-          java -version
-      - name: Decode Android Firebase config (DEV)
-        script: |
-          mkdir -p android/app/src/dev
-          echo "$ANDROID_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > android/app/src/dev/google-services.json
-      - name: Decode app credentials config (DEV)
-        script: |
-          if [ -z "${CREDENTIALS_DEV_BASE64:-}" ]; then
-            echo "CREDENTIALS_DEV_BASE64 is not set." >&2
-            exit 1
-          fi
-          mkdir -p assets
-          echo "$CREDENTIALS_DEV_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_development.json
-      - name: Extract Firebase App ID (ANDROID DEV)
-        script: |
-          python3 - <<'PY'
-          import json, os
-          path = "android/app/src/dev/google-services.json"
-          with open(path, "r", encoding="utf-8") as f:
-              data = json.load(f)
-          app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
-          cm_env = os.environ.get("CM_ENV")
-          with open(cm_env, "a", encoding="utf-8") as f:
-              f.write(f"FIREBASE_APP_ID_ANDROID={app_id}\n")
-          PY
-      - name: Set up keystore
-        script: |
-          echo "$CM_KEYSTORE" | tr -d '\n\r ' | base64 --decode > /tmp/upload-keystore.jks
-      - name: Configure Keystore in key.properties
-        script: |
-          cat <<EOF > android/key.properties
-          storePassword=$CM_KEYSTORE_PASSWORD
-          keyPassword=$CM_KEY_PASSWORD
-          keyAlias=$CM_KEY_ALIAS
-          storeFile=/tmp/upload-keystore.jks
-          EOF
-      - name: Build Android Release (DEV Flavor)
-        script: |
-          flutter pub get
-          flutter build apk --release --flavor dev --build-name=1.0.0-dev --build-number=$BUILD_NUMBER
-    artifacts:
-      - build/app/outputs/flutter-apk/app-dev-release.apk
-    publishing:
-      email:
-        recipients:
-          - mykola.shchypailo@extrawest.com
-      scripts:
-        - name: Publish to Firebase App Distribution (Android DEV)
-          script: |
-            npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-dev-release.apk" \
-              --app "$FIREBASE_APP_ID_ANDROID" \
-              --groups "internal-testers" \
-              --release-notes "Android Dev Build $BUILD_NUMBER from master" \
-              --token "$FIREBASE_TOKEN"
-
-  # 2. iOS DEVELOPMENT BUILD
-  ios-dev-build:
-    name: iOS Development Workflow
+  # 1. DEV WORKFLOW (Android + iOS)
+  dev-build:
+    name: Development Workflow
     instance_type: mac_mini_m1
     integrations:
       app_store_connect: codemagic_api_key
@@ -93,90 +19,114 @@ workflows:
         - pattern: master
           include: true
     scripts:
-      - name: Decode iOS Firebase config (DEV)
+      - name: Tool versions
         script: |
+          flutter --version
+          java -version
+
+      - name: Decode Configs (Android & iOS)
+        script: |
+          # Android
+          mkdir -p android/app/src/dev
+          echo "$ANDROID_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > android/app/src/dev/google-services.json
+          
+          # iOS
           mkdir -p ios/config/dev
           echo "$IOS_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > ios/config/dev/GoogleService-Info.plist
-
-      - name: Decode app credentials config (DEV)
-        script: |
+          
+          # Credentials
+          if [ -z "${CREDENTIALS_DEV_BASE64:-}" ]; then
+            echo "CREDENTIALS_DEV_BASE64 is not set." >&2
+            exit 1
+          fi
           mkdir -p assets
           echo "$CREDENTIALS_DEV_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_development.json
 
-      - name: Extract Firebase App ID (iOS DEV)
+      - name: Extract Firebase App IDs
         script: |
           python3 - <<'PY'
-          import plistlib, os
-          path = "ios/config/dev/GoogleService-Info.plist"
-          with open(path, "rb") as f:
-              pl = plistlib.load(f)
-          app_id = pl["GOOGLE_APP_ID"]
+          import json, plistlib, os
           cm_env = os.environ.get("CM_ENV")
+          
+          # Android ID
+          with open("android/app/src/dev/google-services.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          android_app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
+          
+          # iOS ID
+          with open("ios/config/dev/GoogleService-Info.plist", "rb") as f:
+              pl = plistlib.load(f)
+          ios_app_id = pl["GOOGLE_APP_ID"]
+          
           if cm_env:
               with open(cm_env, "a", encoding="utf-8") as f:
-                  f.write(f"FIREBASE_APP_ID_IOS={app_id}\n")
+                  f.write(f"FIREBASE_APP_ID_ANDROID={android_app_id}\n")
+                  f.write(f"FIREBASE_APP_ID_IOS={ios_app_id}\n")
           PY
 
-      - name: Prepare Project & Inject Bundle ID
+      - name: Prepare Android Keystore
+        script: |
+          echo "$CM_KEYSTORE" | tr -d '\n\r ' | base64 --decode > /tmp/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=/tmp/upload-keystore.jks
+          EOF
+
+      - name: Prepare iOS Project & Signing
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
-
-          # Align Xcode DEVELOPMENT_TEAM with provisioning profiles (override starter team ID).
+          
           sed -i '' 's/2SAGAXJN37/5Y74WSDB5B/g' ios/Runner.xcodeproj/project.pbxproj
-
           sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
-
-      - name: Set up iOS signing profiles (Development)
-        script: |
+          
           keychain initialize
-          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
-            --type IOS_APP_DEVELOPMENT \
-            --create
+          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" --type IOS_APP_DEVELOPMENT --create
           keychain add-certificates
           xcode-project use-profiles
 
-      - name: Build iOS IPA (Development)
+      - name: Build Android & iOS
         script: |
-          flutter build ipa --release \
-            --flavor dev \
-            --build-name=1.0.0-dev \
-            --build-number=$BUILD_NUMBER \
-            --export-method development
+          flutter build apk --release --flavor dev --build-name=1.0.0-dev --build-number=$BUILD_NUMBER
+          flutter build ipa --release --flavor dev --build-name=1.0.0-dev --build-number=$BUILD_NUMBER --export-method development
+
     artifacts:
+      - build/app/outputs/flutter-apk/app-dev-release.apk
       - build/ios/ipa/*.ipa
+
     publishing:
       email:
         recipients:
           - mykola.shchypailo@extrawest.com
-      app_store_connect:
-        auth: integration
       scripts:
-        - name: Publish to Firebase App Distribution (iOS DEV)
+        - name: Publish Android & iOS to Firebase App Distribution
           script: |
+            # Android
+            npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-dev-release.apk" \
+              --app "$FIREBASE_APP_ID_ANDROID" --groups "internal-testers" --release-notes "Dev Build $BUILD_NUMBER" --token "$FIREBASE_TOKEN"
+            
+            # iOS
             IPA_PATH=$(find build/ios/ipa -name "*.ipa" | head -1)
-            
-            if [ -z "$IPA_PATH" ]; then
-              echo "Error: IPA file not found!" >&2
-              exit 1
-            fi
-            
             npx --yes firebase-tools@latest appdistribution:distribute "$IPA_PATH" \
-              --app "$FIREBASE_APP_ID_IOS" \
-              --groups "internal-testers" \
-              --release-notes "iOS Dev Build $BUILD_NUMBER from master" \
-              --token "$FIREBASE_TOKEN"
+              --app "$FIREBASE_APP_ID_IOS" --groups "internal-testers" --release-notes "Dev Build $BUILD_NUMBER" --token "$FIREBASE_TOKEN"
 
-  # 3. ANDROID PRODUCTION
-  android-prod-build:
-    name: Android Production Workflow
+
+  # 2. PROD WORKFLOW (Android + iOS)
+  prod-build:
+    name: Production Workflow
     instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: codemagic_api_key
     environment:
       groups:
         - production
         - common
       flutter: stable
+      xcode: latest
+      cocoapods: default
     triggering:
       events:
         - tag
@@ -188,87 +138,52 @@ workflows:
         script: |
           flutter --version
           java -version
-      - name: Decode Android Firebase config (PROD)
+
+      - name: Decode Configs (Android & iOS)
         script: |
+          # Android
           mkdir -p android/app/src/prod
           echo "$ANDROID_FIREBASE_SECRET_PROD" | tr -d '\n\r ' | base64 --decode > android/app/src/prod/google-services.json
-      - name: Decode app credentials config (PROD)
-        script: |
+          
+          # iOS
+          mkdir -p ios/config/prod
+          echo "$IOS_FIREBASE_SECRET_PROD" | tr -d '\n\r ' | base64 --decode > ios/config/prod/GoogleService-Info.plist
+          
+          # Credentials
           if [ -z "${CREDENTIALS_PROD_BASE64:-}" ]; then
             echo "CREDENTIALS_PROD_BASE64 is not set." >&2
             exit 1
           fi
           mkdir -p assets
           echo "$CREDENTIALS_PROD_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_production.json
-      - name: Extract Firebase App ID (ANDROID PROD)
+
+      - name: Extract Firebase App IDs
         script: |
           python3 - <<'PY'
-          import json, os
-          path = "android/app/src/prod/google-services.json"
-          with open(path, "r", encoding="utf-8") as f:
-              data = json.load(f)
-          app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
+          import json, plistlib, os
           cm_env = os.environ.get("CM_ENV")
-          with open(cm_env, "a", encoding="utf-8") as f:
-              f.write(f"FIREBASE_APP_ID_ANDROID_PROD={app_id}\n")
+          
+          # Android ID
+          with open("android/app/src/prod/google-services.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          android_app_id = data["client"][0]["client_info"]["mobilesdk_app_id"]
+          
+          if cm_env:
+              with open(cm_env, "a", encoding="utf-8") as f:
+                  f.write(f"FIREBASE_APP_ID_ANDROID_PROD={android_app_id}\n")
           PY
-      - name: Set up keystore
+
+      - name: Prepare Android Keystore
         script: |
           echo "$CM_KEYSTORE" | tr -d '\n\r ' | base64 --decode > /tmp/upload-keystore.jks
-      - name: Configure Keystore in key.properties
-        script: |
           cat <<EOF > android/key.properties
           storePassword=$CM_KEYSTORE_PASSWORD
           keyPassword=$CM_KEY_PASSWORD
           keyAlias=$CM_KEY_ALIAS
           storeFile=/tmp/upload-keystore.jks
           EOF
-      - name: Build Android Release (Bundle & APK)
-        script: |
-          flutter pub get
-          export LATEST_TAG=$(git describe --tags $(git rev-list --tags --max-count=1))
-          flutter build appbundle --release --flavor prod --build-name=$LATEST_TAG --build-number=$BUILD_NUMBER
-          flutter build apk --release --flavor prod --build-name=$LATEST_TAG --build-number=$BUILD_NUMBER
-    artifacts:
-      - build/app/outputs/bundle/prodRelease/*.aab
-      - build/app/outputs/flutter-apk/app-prod-release.apk
-    publishing:
-      email:
-        recipients:
-          - mykola.shchypailo@extrawest.com
-      scripts:
-        - name: Publish to Firebase App Distribution (Android PROD)
-          script: |
-            npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-prod-release.apk" \
-              --app "$FIREBASE_APP_ID_ANDROID_PROD" \
-              --groups "internal-testers" \
-              --release-notes "Android Prod Release $LATEST_TAG" \
-              --token "$FIREBASE_TOKEN"
 
-  # 4. iOS PRODUCTION
-  ios-prod-build:
-    name: iOS Production Workflow
-    instance_type: mac_mini_m1
-    integrations:
-      app_store_connect: codemagic_api_key
-    environment:
-      groups: [ production, common ]
-      flutter: stable
-      xcode: latest
-      cocoapods: default
-    triggering:
-      events: [ tag ]
-      branch_patterns: [ { pattern: production, include: true } ]
-    scripts:
-      - name: Decode iOS Firebase config (PROD)
-        script: |
-          mkdir -p ios/config/prod
-          echo "$IOS_FIREBASE_SECRET_PROD" | tr -d '\n\r ' | base64 --decode > ios/config/prod/GoogleService-Info.plist
-      - name: Decode app credentials config (PROD)
-        script: |
-          mkdir -p assets
-          echo "$CREDENTIALS_PROD_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_production.json
-      - name: Prepare Project & Fix Signing (PROD)
+      - name: Prepare iOS Project & Signing
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
@@ -276,20 +191,26 @@ workflows:
           sed -i '' 's/2SAGAXJN37/5Y74WSDB5B/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/ProvisioningStyle = Automatic;/ProvisioningStyle = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/PROVISIONING_PROFILE_SPECIFIER = ".*";//g' ios/Runner.xcodeproj/project.pbxproj
-
-      - name: Set up iOS signing profiles (App Store)
-        script: |
+          
           keychain initialize
           app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker" --type IOS_APP_STORE --create
           keychain add-certificates
           xcode-project use-profiles
 
-      - name: Build iOS IPA (App Store)
+      - name: Build Android & iOS
         script: |
           export LATEST_TAG=$(git describe --tags $(git rev-list --tags --max-count=1))
+          
+          flutter build appbundle --release --flavor prod --build-name=$LATEST_TAG --build-number=$BUILD_NUMBER
+          flutter build apk --release --flavor prod --build-name=$LATEST_TAG --build-number=$BUILD_NUMBER
+          
           flutter build ipa --release --flavor prod --build-name=$LATEST_TAG --build-number=$BUILD_NUMBER --export-method app-store
+
     artifacts:
+      - build/app/outputs/bundle/prodRelease/*.aab
+      - build/app/outputs/flutter-apk/app-prod-release.apk
       - build/ios/ipa/*.ipa
+
     publishing:
       email:
         recipients:
@@ -297,3 +218,9 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+      scripts:
+        - name: Publish Android to Firebase App Distribution
+          script: |
+            export LATEST_TAG=$(git describe --tags $(git rev-list --tags --max-count=1))
+            npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-prod-release.apk" \
+              --app "$FIREBASE_APP_ID_ANDROID_PROD" --groups "internal-testers" --release-notes "Prod Release $LATEST_TAG" --token "$FIREBASE_TOKEN"
