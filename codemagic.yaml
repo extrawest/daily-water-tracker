@@ -141,8 +141,14 @@ workflows:
             --build-name=1.0.0-dev \
             --build-number=$BUILD_NUMBER \
             --export-method development
+
+      - name: Upload debug symbols (dSYM) to Firebase
+        script: |
+          set -euo pipefail
+          bash ios/ci/upload_crashlytics_dsyms.sh ios/config/dev/GoogleService-Info.plist
     artifacts:
       - build/ios/ipa/*.ipa
+      - build/ios/archive/Runner.xcarchive/dSYMs/**/*.dSYM
     publishing:
       app_store_connect:
         auth: integration
@@ -279,8 +285,14 @@ workflows:
         script: |
           export LATEST_TAG=$(git describe --tags $(git rev-list --tags --max-count=1))
           flutter build ipa --release --flavor prod --build-name=$LATEST_TAG --build-number=$BUILD_NUMBER --export-method app-store
+
+      - name: Upload debug symbols (dSYM) to Firebase
+        script: |
+          set -euo pipefail
+          bash ios/ci/upload_crashlytics_dsyms.sh ios/config/prod/GoogleService-Info.plist
     artifacts:
       - build/ios/ipa/*.ipa
+      - build/ios/archive/Runner.xcarchive/dSYMs/**/*.dSYM
     publishing:
       email:
         recipients:
