@@ -7,8 +7,7 @@ import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
-import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
-import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
+import 'package:flutter_bloc_project_starter/features/auth/screens/auth_gateway_screen.dart';
 import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen.dart';
 import 'package:flutter_bloc_project_starter/features/history/cubit/history_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/history/screens/history_screen.dart';
@@ -101,17 +100,15 @@ final goRouter = GoRouter(
       path: loginRoute,
       name: 'Login',
       // Keep this as a default MaterialPage to preserve Hero flight animations.
-      builder: (context, state) => const LoginScreen(),
+      builder: (context, state) {
+        final isSignUp = state.uri.queryParameters['mode'] == 'signup';
+        return AuthGatewayScreen(initialSignUp: isSignUp);
+      },
     ),
     GoRoute(
       path: signUpRoute,
       name: 'SignUp',
-      pageBuilder: (context, state) => _adaptivePushedPage(
-        key: state.pageKey,
-        child: const SignUpScreen(),
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOutCubic,
-      ),
+      redirect: (context, state) => '$loginRoute?mode=signup',
     ),
     GoRoute(
       // Share deep link entrypoint: /share?ml=2500
