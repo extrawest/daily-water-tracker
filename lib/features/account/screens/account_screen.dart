@@ -159,7 +159,7 @@ class AccountScreenViewState extends State<AccountScreenView>
                               AccountMenuSection(
                                 onNotificationsToggle: _onNotificationsToggle,
                                 onShareProgress:
-                                    AccountScreenDelegate.shareTodayProgress,
+                                    AccountScreenDelegate.onShareProgressTap,
                                 onComingSoon: AccountScreenDelegate.comingSoon,
                               ),
                               const SizedBox(height: 18),

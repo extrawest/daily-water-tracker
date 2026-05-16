@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
@@ -113,6 +114,14 @@ class AccountScreenDelegate {
         );
       }
     }
+  }
+
+  static Future<void> onShareProgressTap(BuildContext context) async {
+    if (flutterFlavor.isProd) {
+      comingSoon(context, 'Share today’s progress');
+      return;
+    }
+    await shareTodayProgress(context);
   }
 
   static Future<void> shareTodayProgress(BuildContext context) async {
