@@ -77,83 +77,54 @@ workflows:
     integrations:
       app_store_connect: codemagic_api_key
     environment:
-      groups:
-        - development
-        - common
+      groups: [ development, common ]
       flutter: stable
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: development
+        bundle_identifier: com.extrawest.shchypailo.dailywatertracker.dev
     triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: master
-          include: true
+      events: [ push ]
+      branch_patterns: [ { pattern: master, include: true } ]
     scripts:
-      - name: Decode iOS Firebase config (DEV)
+      - name: Decode iOS Configs
         script: |
-          mkdir -p ios/config/dev
+          mkdir -p ios/config/dev assets
           echo "$IOS_FIREBASE_SECRET_DEV" | tr -d '\n\r ' | base64 --decode > ios/config/dev/GoogleService-Info.plist
-
-      - name: Decode app credentials config (DEV)
-        script: |
-          mkdir -p assets
           echo "$CREDENTIALS_DEV_BASE64" | tr -d '\n\r ' | base64 --decode > assets/config_development.json
-
-      - name: Extract Firebase App ID (iOS DEV)
+      - name: Extract Firebase App ID (iOS)
         script: |
-          python3 - <<'PY'
-          import plistlib, os
-          path = "ios/config/dev/GoogleService-Info.plist"
-          with open(path, "rb") as f:
-              pl = plistlib.load(f)
-          app_id = pl["GOOGLE_APP_ID"]
-          cm_env = os.environ.get("CM_ENV")
-          if cm_env:
-              with open(cm_env, "a", encoding="utf-8") as f:
-                  f.write(f"FIREBASE_APP_ID_IOS={app_id}\n")
-          PY
-
-      - name: Prepare Project & Inject Bundle ID
+          python3 -c "import plistlib; print(plistlib.load(open('ios/config/dev/GoogleService-Info.plist', 'rb'))['GOOGLE_APP_ID'])" > ios_id.txt
+          echo "FIREBASE_APP_ID_IOS=$(cat ios_id.txt)" >> $CM_ENV
+      - name: Prepare Project & Fix Signing (DEV)
         script: |
           flutter pub get
           find . -name "Podfile" -execdir pod install \;
-
-          # Align Xcode DEVELOPMENT_TEAM with provisioning profiles (override starter team ID).
           sed -i '' 's/2SAGAXJN37/5Y74WSDB5B/g' ios/Runner.xcodeproj/project.pbxproj
-
           sed -i '' 's/com.extrawest.shchypailo.dailywatertracker/com.extrawest.shchypailo.dailywatertracker.dev/g' ios/Runner.xcodeproj/project.pbxproj
-          sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
-
-      - name: Set up iOS signing profiles (Development)
+          sed -i '' 's/ProvisioningStyle = Automatic;/ProvisioningStyle = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/PROVISIONING_PROFILE_SPECIFIER = ".*";//g' ios/Runner.xcodeproj/project.pbxproj
+      - name: Set up iOS signing profiles (Dev)
         script: |
           keychain initialize
-          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" \
-            --type IOS_APP_DEVELOPMENT \
-            --create
+          app-store-connect fetch-signing-files "com.extrawest.shchypailo.dailywatertracker.dev" --type IOS_APP_DEVELOPMENT --create
           keychain add-certificates
           xcode-project use-profiles
-
       - name: Build iOS IPA (Development)
         script: |
-          flutter build ipa --release \
-            --flavor dev \
-            --build-name=1.0.0-dev \
-            --build-number=$BUILD_NUMBER \
-            --export-method development
-
-      - name: Upload debug symbols (dSYM) to Firebase
+          flutter build ipa --release --flavor dev --build-name=1.0.0-dev --build-number=$BUILD_NUMBER --export-method development
+      - name: Upload dSYMs
         script: |
-          set -euo pipefail
-          bash ios/ci/upload_crashlytics_dsyms.sh ios/config/dev/GoogleService-Info.plist
+          [ -f ios/ci/upload_crashlytics_dsyms.sh ] && bash ios/ci/upload_crashlytics_dsyms.sh ios/config/dev/GoogleService-Info.plist || echo "Skip dSYM upload"
     artifacts:
       - build/ios/ipa/*.ipa
       - build/ios/archive/Runner.xcarchive/dSYMs/**/*.dSYM
     publishing:
-      app_store_connect:
-        auth: integration
+      email:
+        recipients: [ mykola.shchypailo@extrawest.com ]
       scripts:
-        - name: Publish to Firebase App Distribution (iOS DEV)
+        - name: Publish to Firebase
           script: |
             IPA_PATH=$(find build/ios/ipa -name "*.ipa" | head -1)
             
