@@ -39,20 +39,17 @@ class PreferencesCubit extends Cubit<PreferencesState> {
         var autoDraft = prev.isAutoGoalDraft;
         var autoDirty = prev.autoGoalDraftDirty;
         if (!autoDirty && !prev.isSaving) {
-          autoDraft = profile.isAutoGoalEnabled;
+          autoDraft = isAutoGoalEnabledForProfile(
+            isAutoGoalEnabled: profile.isAutoGoalEnabled,
+            weightKg: profile.weightKg,
+          );
         }
 
         var draft = prev.dailyGoalMlDraft;
         final goalDirty = prev.goalDraftDirty;
 
         if (autoDraft) {
-          final w = profile.weightKg;
-          if (w != null && w > 0) {
-            draft = goalMlFromWeightKg(w);
-          } else {
-            autoDraft = false;
-            autoDirty = true;
-          }
+          draft = goalMlFromWeightKg(profile.weightKg!);
         } else if (!goalDirty && !prev.isSaving) {
           draft = profile.dailyGoalMl;
         }
@@ -101,7 +98,10 @@ class PreferencesCubit extends Cubit<PreferencesState> {
           PreferencesLoaded(
             profile: profile,
             dailyGoalMlDraft: profile.dailyGoalMl,
-            isAutoGoalDraft: profile.isAutoGoalEnabled,
+            isAutoGoalDraft: isAutoGoalEnabledForProfile(
+              isAutoGoalEnabled: profile.isAutoGoalEnabled,
+              weightKg: profile.weightKg,
+            ),
             autoGoalDraftDirty: false,
             goalDraftDirty: false,
             drinkPresetsDraft: normalizeDrinkPresetsMl(profile.drinkPresets),
@@ -169,8 +169,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       return;
     }
 
-    final w = s.profile.weightKg;
-    if (w == null || w <= 0) {
+    if (!hasWeightForAutoGoal(s.profile.weightKg)) {
       emit(
         s.copyWith(
           snackMessage: 'Please set your weight in My Profile first.',
@@ -183,7 +182,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       s.copyWith(
         isAutoGoalDraft: true,
         autoGoalDraftDirty: true,
-        dailyGoalMlDraft: goalMlFromWeightKg(w),
+        dailyGoalMlDraft: goalMlFromWeightKg(s.profile.weightKg!),
         goalDraftDirty: false,
       ),
     );

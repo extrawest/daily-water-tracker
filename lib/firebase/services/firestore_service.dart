@@ -220,7 +220,10 @@ class FirestoreService {
   Future<void> reconcileAutoDailyGoalIfNeeded(UserModel profile) async {
     if (!profile.isAutoGoalEnabled) return;
     final w = profile.weightKg;
-    if (w == null || w <= 0) return;
+    if (w == null || w <= 0) {
+      await updateUserProfile(isAutoGoalEnabled: false);
+      return;
+    }
     final computed = goalMlFromWeightKg(w);
     if (computed == profile.dailyGoalMl) return;
     await updateUserProfile(dailyGoalMl: computed);

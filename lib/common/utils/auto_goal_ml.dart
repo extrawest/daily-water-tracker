@@ -11,3 +11,12 @@ int snapDailyGoalMl(int raw) {
 }
 
 int goalMlFromWeightKg(int kg) => snapDailyGoalMl(kg * _mlPerKg);
+
+bool hasWeightForAutoGoal(int? weightKg) => weightKg != null && weightKg > 0;
+
+/// Auto-goal is only active when enabled in profile and a usable weight exists.
+bool isAutoGoalEnabledForProfile({
+  required bool isAutoGoalEnabled,
+  required int? weightKg,
+}) =>
+    isAutoGoalEnabled && hasWeightForAutoGoal(weightKg);
