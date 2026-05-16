@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class AuthScaffold extends StatelessWidget {
@@ -44,11 +45,13 @@ class AuthScaffold extends StatelessWidget {
                           ),
                       const SizedBox(height: 10),
                       Expanded(
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 450),
-                          curve: Curves.easeOut,
-                          opacity: 1,
-                          child: child,
+                        child: DismissKeyboardOnTap(
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 450),
+                            curve: Curves.easeOut,
+                            opacity: 1,
+                            child: child,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
