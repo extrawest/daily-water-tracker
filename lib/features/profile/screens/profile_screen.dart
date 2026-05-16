@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_cubit.dart';
@@ -82,9 +83,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             body: SafeArea(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
+              child: DismissKeyboardOnTap(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
                   child: ListView(
                     physics: const BouncingScrollPhysics(),
@@ -148,6 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ],
                     ],
+                  ),
                   ),
                 ),
               ),

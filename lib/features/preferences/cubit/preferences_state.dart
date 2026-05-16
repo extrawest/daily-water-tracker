@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
 import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 
@@ -57,7 +58,13 @@ class PreferencesLoaded extends PreferencesState {
   final String? snackMessage;
 
   bool get hasUnsavedChanges {
-    if (isAutoGoalDraft != profile.isAutoGoalEnabled) return true;
+    if (isAutoGoalDraft !=
+        isAutoGoalEnabledForProfile(
+          isAutoGoalEnabled: profile.isAutoGoalEnabled,
+          weightKg: profile.weightKg,
+        )) {
+      return true;
+    }
     if (dailyGoalMlDraft != profile.dailyGoalMl) return true;
     final a = normalizeDrinkPresetsMl(drinkPresetsDraft);
     final b = normalizeDrinkPresetsMl(profile.drinkPresets);

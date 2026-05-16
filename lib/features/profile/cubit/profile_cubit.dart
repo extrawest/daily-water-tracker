@@ -90,6 +90,7 @@ class ProfileCubit extends Cubit<ProfileState> {
         clearLastName: true,
         weightKg: weightKg,
         clearWeightKg: clearWeightKg,
+        isAutoGoalEnabled: clearWeightKg ? false : null,
         gender: gender?.wire,
       );
 

@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
@@ -5,8 +7,7 @@ import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses
 import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
 import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
 import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
-import 'package:flutter_bloc_project_starter/features/auth/screens/login_screen.dart';
-import 'package:flutter_bloc_project_starter/features/auth/screens/sign_up_screen.dart';
+import 'package:flutter_bloc_project_starter/features/auth/screens/auth_gateway_screen.dart';
 import 'package:flutter_bloc_project_starter/features/debug/screens/debug_screen.dart';
 import 'package:flutter_bloc_project_starter/features/history/cubit/history_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/history/screens/history_screen.dart';
@@ -99,17 +100,15 @@ final goRouter = GoRouter(
       path: loginRoute,
       name: 'Login',
       // Keep this as a default MaterialPage to preserve Hero flight animations.
-      builder: (context, state) => const LoginScreen(),
+      builder: (context, state) {
+        final isSignUp = state.uri.queryParameters['mode'] == 'signup';
+        return AuthGatewayScreen(initialSignUp: isSignUp);
+      },
     ),
     GoRoute(
       path: signUpRoute,
       name: 'SignUp',
-      pageBuilder: (context, state) => _TransitionPage(
-        key: state.pageKey,
-        child: const SignUpScreen(),
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOutCubic,
-      ),
+      redirect: (context, state) => '$loginRoute?mode=signup',
     ),
     GoRoute(
       // Share deep link entrypoint: /share?ml=2500
@@ -121,7 +120,7 @@ final goRouter = GoRouter(
     GoRoute(
       path: debugRoute,
       name: 'Debug',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: const DebugScreen(),
       ),
@@ -129,7 +128,7 @@ final goRouter = GoRouter(
     GoRoute(
       path: profileRoute,
       name: 'Profile',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: const ProfileScreen(),
         duration: const Duration(milliseconds: 220),
@@ -139,7 +138,7 @@ final goRouter = GoRouter(
     GoRoute(
       path: statisticsRoute,
       name: 'Statistics',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: BlocProvider(
           create: (_) => StatisticsCubit(
@@ -156,7 +155,7 @@ final goRouter = GoRouter(
       name: 'History',
       pageBuilder: (context, state) {
         final homeCubit = state.extra as HomeCubit?;
-        return _TransitionPage(
+        return _adaptivePushedPage(
           key: state.pageKey,
           child: BlocProvider(
             create: (_) => HistoryCubit(
@@ -172,7 +171,7 @@ final goRouter = GoRouter(
     GoRoute(
       path: preferencesRoute,
       name: 'Preferences',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: const PreferencesScreen(),
         duration: const Duration(milliseconds: 220),
@@ -182,7 +181,7 @@ final goRouter = GoRouter(
     GoRoute(
       path: pagesRoute,
       name: 'Pages',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: const PagesListScreen(),
       ),
@@ -193,7 +192,7 @@ final goRouter = GoRouter(
           // builder: (BuildContext context, GoRouterState state) {
           //   return const PageWidget();
           // },
-          pageBuilder: (context, state) => _TransitionPage(
+          pageBuilder: (context, state) => _adaptivePushedPage(
             key: state.pageKey,
             child: const PageWidget(),
           ),
@@ -203,7 +202,7 @@ final goRouter = GoRouter(
     GoRoute(
       path: openSourceLicensesPageRoute,
       name: 'OpenSourceLicenses',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: const OpenSourceLicensesScreen(),
       ),
@@ -211,13 +210,34 @@ final goRouter = GoRouter(
     GoRoute(
       path: appUpdateRequiredRoute,
       name: 'AppUpdateRequired',
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: const AppUpdateRequiredScreen(),
       ),
     ),
   ],
 );
+
+/// Stack pushes opened via [context.push]: native edge-swipe back on iOS
+Page<dynamic> _adaptivePushedPage({
+  required LocalKey? key,
+  required Widget child,
+  Duration duration = const Duration(milliseconds: 300),
+  Curve curve = Curves.easeOut,
+}) {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    return CupertinoPage<void>(
+      key: key,
+      child: child,
+    );
+  }
+  return _TransitionPage(
+    key: key,
+    child: child,
+    duration: duration,
+    curve: curve,
+  );
+}
 
 class _TransitionPage extends CustomTransitionPage<dynamic> {
   _TransitionPage({
