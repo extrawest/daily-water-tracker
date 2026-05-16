@@ -153,7 +153,7 @@ class AuthService {
         nonce: hashedNonce,
       );
     } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) {
+      if (_isAppleSignInUserDismissed(e)) {
         throw FirebaseAuthException(code: 'sign-in-cancelled');
       }
       rethrow;
@@ -190,6 +190,11 @@ class AuthService {
       _signOutGoogleBestEffort(),
       _signOutFacebookBestEffort(),
     ]));
+  }
+
+  static bool _isAppleSignInUserDismissed(SignInWithAppleAuthorizationException e) {
+    return e.code == AuthorizationErrorCode.canceled ||
+        e.code == AuthorizationErrorCode.unknown;
   }
 
   Future<void> _signOutGoogleBestEffort() async {
