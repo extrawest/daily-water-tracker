@@ -19,10 +19,11 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
     final background = Theme.of(context).brightness == Brightness.light
         ? appBackground
-        : scheme.surface;
+        : colors.screenBackground;
 
     return Scaffold(
       body: Stack(
