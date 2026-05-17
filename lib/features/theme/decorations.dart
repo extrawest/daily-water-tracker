@@ -67,16 +67,36 @@ abstract final class AppAuthStyle {
     ),
   ];
 
+  static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(28));
   static const BorderRadius fieldRadius = BorderRadius.all(Radius.circular(16));
 
-  static ColorScheme _schemeFor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.light
-        ? _lightAuthScheme
-        : Theme.of(context).colorScheme;
+  static bool _isLight(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.light;
   }
 
+  static ColorScheme _schemeFor(BuildContext context) {
+    return _isLight(context) ? _lightAuthScheme : Theme.of(context).colorScheme;
+  }
+
+  /// Light: frosted surface on grey scaffold. Dark: same elevated card as Home tab.
   static Color cardSurface(BuildContext context) {
-    return _lightAuthScheme.surface.withValues(alpha: 0.92);
+    if (_isLight(context)) {
+      return _lightAuthScheme.surface.withValues(alpha: 0.92);
+    }
+    return context.appColors.cardSurface;
+  }
+
+  static List<BoxShadow> cardShadow(BuildContext context) {
+    if (_isLight(context)) return cardShadowLight;
+    return context.appColors.cardShadow;
+  }
+
+  static BoxDecoration cardDecoration(BuildContext context) {
+    return BoxDecoration(
+      color: cardSurface(context),
+      borderRadius: cardRadius,
+      boxShadow: cardShadow(context),
+    );
   }
 
   static Color fieldFill(BuildContext context) {

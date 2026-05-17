@@ -9,11 +9,7 @@ class AuthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppAuthStyle.cardSurface(context),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: AppAuthStyle.cardShadowLight,
-      ),
+      decoration: AppAuthStyle.cardDecoration(context),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: child,
