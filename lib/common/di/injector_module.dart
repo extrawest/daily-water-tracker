@@ -21,6 +21,7 @@ import 'package:flutter_bloc_project_starter/firebase/services/messaging_service
 import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/user_account_deletion_service.dart';
 import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -99,6 +100,16 @@ class InjectorModule {
     locator.registerLazySingleton<StorageService>(
       () => StorageService(
         storage: FirebaseStorage.instance,
+      ),
+    );
+
+    locator.registerLazySingleton<UserAccountDeletionService>(
+      () => UserAccountDeletionService(
+        authService: locator<AuthService>(),
+        firestoreService: locator<FirestoreService>(),
+        storageService: locator<StorageService>(),
+        messagingService: locator<MessagingService>(),
+        reminderScheduler: locator<ReminderSchedulerService>(),
       ),
     );
 

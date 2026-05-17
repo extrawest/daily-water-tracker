@@ -177,6 +177,15 @@ class AuthService {
     return _auth.signInWithCredential(credential);
   }
 
+  /// Permanently deletes the Firebase Auth user. Call only after Firestore/Storage cleanup.
+  Future<void> deleteCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('User must be signed in.');
+    }
+    await user.delete();
+  }
+
   Future<void> signOut() async {
     final signedOut = _auth.currentUser == null
         ? Future<User?>.value()
