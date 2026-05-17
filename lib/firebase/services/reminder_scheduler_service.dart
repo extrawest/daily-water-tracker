@@ -11,7 +11,6 @@ import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -180,8 +179,7 @@ class ReminderSchedulerService {
         return;
       }
 
-      final notifStatus = await Permission.notification.status;
-      if (!notifStatus.isGranted) {
+      if (!await _local.areOsNotificationsEnabled()) {
         await cancelAllScheduled();
         return;
       }
@@ -195,7 +193,7 @@ class ReminderSchedulerService {
       await cancelAllScheduled();
 
       await _local.ensureAndroidSchedulingPermissions();
-      await _local.requestIosNotificationPermissions();
+      await _local.requestOsNotificationPermissions();
 
       final anchor = lastIntakeAnchor ?? DateTime.now();
       final qs = ReminderQuietHours.parseMinutes(profile.quietHoursStart);

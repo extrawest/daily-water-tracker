@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class MessagingService {
@@ -12,13 +13,16 @@ class MessagingService {
     required FirebaseMessaging messaging,
     required AuthService authService,
     required FirestoreService firestoreService,
+    required LocalNotificationsService localNotifications,
   })  : _messaging = messaging,
         _authService = authService,
-        _firestoreService = firestoreService;
+        _firestoreService = firestoreService,
+        _localNotifications = localNotifications;
 
   final FirebaseMessaging _messaging;
   final AuthService _authService;
   final FirestoreService _firestoreService;
+  final LocalNotificationsService _localNotifications;
 
   StreamSubscription<String>? _tokenRefreshSub;
   bool _started = false;
@@ -38,6 +42,9 @@ class MessagingService {
     try {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         await Permission.notification.request();
+      }
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+        await _localNotifications.requestOsNotificationPermissions();
       }
       await requestPermission();
       await startTokenSync();
@@ -114,9 +121,9 @@ class MessagingService {
     }
     try {
       final profile = await _firestoreService.getUserProfile();
-      final os = await Permission.notification.status;
+      final os = await _localNotifications.areOsNotificationsEnabled();
       final pref = profile?.notificationsEnabled ?? true;
-      final shouldSubscribe = pref && os.isGranted;
+      final shouldSubscribe = pref && os;
 
       if (!shouldSubscribe) {
         await unsubscribeFromTopic('reminder');
@@ -139,8 +146,7 @@ class MessagingService {
     if (_authService.currentUser == null) return false;
     final profile = await _firestoreService.getUserProfile();
     if (profile != null && !profile.notificationsEnabled) return false;
-    final os = await Permission.notification.status;
-    return os.isGranted;
+    return _localNotifications.areOsNotificationsEnabled();
   }
 
   /// Routes are handled in UI layer; here we only expose streams/hooks.

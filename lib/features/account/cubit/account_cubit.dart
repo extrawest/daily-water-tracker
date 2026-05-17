@@ -1,16 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import 'account_state.dart';
 
@@ -21,12 +23,14 @@ class AccountCubit extends Cubit<AccountState> {
     required StorageService storageService,
     required ReminderSchedulerService reminderScheduler,
     required MessagingService messagingService,
+    required LocalNotificationsService localNotifications,
     ImagePicker? imagePicker,
   }) : _authService = authService,
        _firestoreService = firestoreService,
        _storageService = storageService,
        _reminderScheduler = reminderScheduler,
        _messagingService = messagingService,
+       _localNotifications = localNotifications,
        _imagePicker = imagePicker ?? ImagePicker(),
        super(
          const AccountLoaded(
@@ -48,6 +52,7 @@ class AccountCubit extends Cubit<AccountState> {
   final StorageService _storageService;
   final ReminderSchedulerService _reminderScheduler;
   final MessagingService _messagingService;
+  final LocalNotificationsService _localNotifications;
   final ImagePicker _imagePicker;
 
   StreamSubscription<UserModel?>? _profileSub;
@@ -66,8 +71,7 @@ class AccountCubit extends Cubit<AccountState> {
 
   Future<void> _recomputeNotifications(UserModel? profile) async {
     final p = profile ?? await _firestoreService.getUserProfile();
-    final status = await Permission.notification.status;
-    final os = status.isGranted;
+    final os = await _localNotifications.areOsNotificationsEnabled();
     final pref = p?.notificationsEnabled ?? true;
     final effective = pref && os;
     final cur = _snapshot;
@@ -98,14 +102,23 @@ class AccountCubit extends Cubit<AccountState> {
         return false;
       }
 
-      var status = await Permission.notification.status;
-      if (!status.isGranted) {
-        status = await Permission.notification.request();
+      var osGranted = await _localNotifications.areOsNotificationsEnabled();
+      if (!osGranted) {
+        osGranted = await _localNotifications.requestOsNotificationPermissions();
+      }
+      if (!osGranted && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+        final settings = await _messagingService.requestPermission();
+        osGranted = settings.authorizationStatus == AuthorizationStatus.authorized ||
+            settings.authorizationStatus == AuthorizationStatus.provisional;
+        if (osGranted) {
+          osGranted = await _localNotifications.areOsNotificationsEnabled();
+        }
       }
 
-      if (status.isGranted) {
+      if (osGranted) {
         await _firestoreService.updateUserProfile(notificationsEnabled: true);
         await _reminderScheduler.rescheduleReminders();
+        await _messagingService.syncReminderTopicWithPreferences();
         await _recomputeNotifications(null);
         return false;
       }
