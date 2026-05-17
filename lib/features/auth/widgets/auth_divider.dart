@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 
 class AuthDivider extends StatelessWidget {
   final String label;
@@ -7,13 +8,12 @@ class AuthDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lineColor = AppAuthStyle.dividerColor(context);
     final scheme = Theme.of(context).colorScheme;
 
     return Row(
       children: [
-        Expanded(
-          child: Divider(color: scheme.outlineVariant.withValues(alpha: 0.8)),
-        ),
+        Expanded(child: Divider(color: lineColor)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
@@ -24,9 +24,7 @@ class AuthDivider extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(
-          child: Divider(color: scheme.outlineVariant.withValues(alpha: 0.8)),
-        ),
+        Expanded(child: Divider(color: lineColor)),
       ],
     );
   }

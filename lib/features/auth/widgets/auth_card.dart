@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 
 class AuthCard extends StatelessWidget {
   final Widget child;
@@ -8,13 +8,11 @@ class AuthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.authCardSurface,
+        color: AppAuthStyle.cardSurface(context),
         borderRadius: BorderRadius.circular(28),
-        boxShadow: colors.authCardShadow,
+        boxShadow: AppAuthStyle.cardShadowLight,
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
