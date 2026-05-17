@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 class ProfileAvatarCard extends StatelessWidget {
   const ProfileAvatarCard({
@@ -43,7 +44,7 @@ class ProfileAvatarCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF68B5F4), Color(0xFF028FE8)],
+                        colors: AppPalette.avatarGradientColors,
                       ),
                     ),
                     child: Padding(
@@ -98,7 +99,7 @@ class ProfileAvatarCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.black.withValues(alpha: 0.08),
+                              color: AppPalette.blackShade.withValues(alpha: 0.08),
                             ),
                           ),
                           child: const Icon(

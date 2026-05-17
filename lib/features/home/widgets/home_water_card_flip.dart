@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_today_drinks_panel.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/remote_config/cubit/remote_config_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/remote_config/models/issue_disclaimer.dart';
@@ -42,7 +43,7 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
-    const accent = kHomeDateBarInteractiveAccent;
+    final accent = context.appColors.dateBarIcon;
 
     final toggleLabel = _drinksPanelOpen ? 'Overall volume' : "Today's drinks";
 

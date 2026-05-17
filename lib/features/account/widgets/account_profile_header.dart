@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 class AccountProfileHeader extends StatelessWidget {
   const AccountProfileHeader({
@@ -146,21 +148,8 @@ class _Avatar extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF68B5F4),
-                      Color(0xFF028FE8),
-                    ],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
+                  gradient: AppDecorations.avatar,
+                  boxShadow: AppShadows.softElevation(),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(3),
@@ -215,7 +204,7 @@ class _Avatar extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.black.withValues(alpha: 0.08),
+                            color: AppPalette.blackShade.withValues(alpha: 0.08),
                           ),
                         ),
                         child: const Icon(

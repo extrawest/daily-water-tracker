@@ -7,6 +7,7 @@ import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 
 const int _kVolumeStep = 50;
@@ -20,8 +21,8 @@ Future<void> showAddWaterBottomSheet(BuildContext context) {
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    backgroundColor: AppDecorations.transparent,
+    barrierColor: AppDecorations.modalBarrier(),
     builder: (ctx) {
       final maxH = MediaQuery.sizeOf(ctx).height * 0.92;
       return Stack(

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
@@ -24,15 +26,16 @@ class WaterProgressIndicator extends StatefulWidget {
   final double progressStrokeWidth;
   final Duration animationDuration;
 
-  static const Color gradientTailSoft = Color(0xFF6AB6FF);
-  static const Color gradientMid = Color(0xFF2D86E1);
-  static const Color gradientHeadDeep = Color(0xFF006FFF);
+  static const Color gradientTailSoft = AppPalette.progressGradientTail;
+  static const Color gradientMid = AppPalette.progressGradientMid;
+  static const Color gradientHeadDeep = AppPalette.progressGradientHead;
 
+  /// Light-theme fallback for `const` call sites — prefer [AppColors] in widgets.
   @Deprecated('Use context.appColors.progressLabelMuted')
-  static const Color labelMuted = Color(0xFF9EADBD);
+  static const Color labelMuted = AppPalette.progressLabelMutedLight;
 
   @Deprecated('Use context.appColors.progressValueText')
-  static const Color valueGraphite = Color(0xFF2C3E50);
+  static const Color valueGraphite = AppPalette.progressValueLight;
 
   @override
   State<WaterProgressIndicator> createState() => _WaterProgressIndicatorState();
@@ -55,35 +58,19 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
           Text(
             'done',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.2,
-              fontWeight: FontWeight.w900,
-              color: colors.progressLabelMuted,
-            ),
+            style: AppTypography.progressRingCaption(colors.progressLabelMuted),
           ),
           const SizedBox(height: 6),
           Text(
             '${widget.currentAmount}',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 50,
-              height: 1.02,
-              fontWeight: FontWeight.w100,
-              letterSpacing: -0.5,
-              color: colors.progressValueText,
-            ),
+            style: AppTypography.progressRingValue(colors.progressValueText),
           ),
           const SizedBox(height: 4),
           Text(
             'of ${widget.goalAmount} ml',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.25,
-              fontWeight: FontWeight.w900,
-              color: colors.progressLabelMuted,
-            ),
+            style: AppTypography.progressRingSubtitle(colors.progressLabelMuted),
           ),
         ],
       ),
@@ -283,7 +270,7 @@ class _GrooveWaterRingPainter extends CustomPainter {
     final shadowPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(5.0, trackStrokeWidth * 0.14)
-      ..color = const Color(0x10000000)
+      ..color = AppPalette.progressRingTrackShadow
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
 
     canvas.drawArc(rect, 0.03, 2 * math.pi - 0.06, false, shadowPaint);

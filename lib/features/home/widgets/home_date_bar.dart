@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
-const Color kHomeDateBarInteractiveAccent = Color(0xFF7A93AD);
-
 class HomeDateBar extends StatelessWidget {
   const HomeDateBar({
     super.key,

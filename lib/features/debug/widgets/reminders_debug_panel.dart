@@ -185,8 +185,8 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
                 margin: const EdgeInsets.only(top: 4, right: 10),
                 decoration: BoxDecoration(
                   color: _remindersEnabled
-                      ? const Color(0xFF1B9A59)
-                      : const Color(0xFFE44125),
+                      ? successGreen
+                      : redLight,
                   shape: BoxShape.circle,
                 ),
               ),

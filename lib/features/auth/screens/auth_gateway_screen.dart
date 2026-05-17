@@ -14,7 +14,8 @@ import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dar
 import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_state.dart';
 import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
@@ -415,20 +416,16 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
           height: 40,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [brandBlue, Color(0xFF76A9C2)],
-            ),
-            boxShadow: const [
+            gradient: AppDecorations.authLogo,
+            boxShadow: [
               BoxShadow(
-                color: Color(0x3312A0E6),
+                color: AppPalette.authLogoShadow,
                 blurRadius: 18,
-                offset: Offset(0, 10),
+                offset: const Offset(0, 10),
               ),
             ],
           ),
-          child: const Icon(Icons.water_drop, color: Colors.white),
+          child: const Icon(Icons.water_drop, color: AppPalette.white),
         ),
         const SizedBox(width: 12),
         Expanded(

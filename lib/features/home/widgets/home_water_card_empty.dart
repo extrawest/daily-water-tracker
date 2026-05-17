@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 class HomeWaterCardEmpty extends StatelessWidget {
   const HomeWaterCardEmpty({
@@ -98,10 +99,10 @@ class _GlassGlowPainter extends CustomPainter {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30)
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFFBFD1E6).withValues(alpha: 0.50),
-          const Color(0xFFBFD1E6).withValues(alpha: 0.24),
-          const Color(0xFFBFD1E6).withValues(alpha: 0.06),
-          const Color(0xFFBFD1E6).withValues(alpha: 0.00),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0.50),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0.24),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0.06),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0.00),
         ],
         stops: const [0.0, 0.30, 0.52, 1.0],
       ).createShader(Rect.fromCircle(center: sunCenter, radius: sunRadius));
@@ -118,9 +119,9 @@ class _GlassGlowPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              const Color(0xFFBFD1E6).withValues(alpha: 0.62),
-              const Color(0xFFBFD1E6).withValues(alpha: 0.22),
-              const Color(0xFFBFD1E6).withValues(alpha: 0.00),
+              AppPalette.homeEmptyCardMist.withValues(alpha: 0.62),
+              AppPalette.homeEmptyCardMist.withValues(alpha: 0.22),
+              AppPalette.homeEmptyCardMist.withValues(alpha: 0.00),
             ],
             stops: const [0.0, 0.55, 1.0],
           ).createShader(
@@ -145,12 +146,12 @@ class _GlassGlowPainter extends CustomPainter {
     );
     final linePaint = Paint()
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12)
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         colors: [
-          Color(0x00BFD1E6),
-          Color(0x80BFD1E6),
-          Color(0x80BFD1E6),
-          Color(0x00BFD1E6),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0.5),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0.5),
+          AppPalette.homeEmptyCardMist.withValues(alpha: 0),
         ],
       ).createShader(lineRect);
     canvas.drawRRect(
