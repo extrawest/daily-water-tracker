@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class AccountLogoutFooter extends StatelessWidget {
   const AccountLogoutFooter({
@@ -53,7 +54,7 @@ class AccountLogoutFooter extends StatelessWidget {
               width: 18,
               height: 18,
               filterQuality: FilterQuality.high,
-              color: Colors.white,
+              color: white,
             ),
             label: const Text('Log out'),
           ),

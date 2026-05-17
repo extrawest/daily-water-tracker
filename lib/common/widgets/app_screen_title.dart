@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
 
 class AppScreenTitle extends StatelessWidget {
   const AppScreenTitle({
@@ -12,9 +13,10 @@ class AppScreenTitle extends StatelessWidget {
 
   /// Screen header typography (Account body title, pushed-route AppBar titles).
   static TextStyle? headerStyle(BuildContext context) {
-    return Theme.of(context).textTheme.headlineSmall?.copyWith(
-      fontWeight: FontWeight.w800,
-      height: 1.05,
+    final theme = Theme.of(context);
+    return AppTypography.screenHeader(
+      theme.textTheme,
+      theme.colorScheme.onSurface,
     );
   }
 

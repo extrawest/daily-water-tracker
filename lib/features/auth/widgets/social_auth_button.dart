@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 enum SocialBrand { google, facebook, apple }
 
@@ -70,21 +71,21 @@ _BrandSpec _specFor(SocialBrand brand) {
     case SocialBrand.google:
       return const _BrandSpec(
         label: 'Continue with Google',
-        background: Colors.white,
-        foreground: Color(0xFF1F1F1F),
-        outline: Color(0x140B1A33),
+        background: SocialAuthColors.googleBackground,
+        foreground: SocialAuthColors.googleForeground,
+        outline: SocialAuthColors.googleOutline,
       );
     case SocialBrand.facebook:
       return const _BrandSpec(
         label: 'Continue with Facebook',
-        background: Color(0xFF1877F2),
-        foreground: Colors.white,
+        background: SocialAuthColors.facebookBackground,
+        foreground: SocialAuthColors.facebookForeground,
       );
     case SocialBrand.apple:
       return const _BrandSpec(
         label: 'Continue with Apple',
-        background: Colors.black,
-        foreground: Colors.white,
+        background: SocialAuthColors.appleBackground,
+        foreground: SocialAuthColors.appleForeground,
       );
   }
 }
@@ -102,7 +103,7 @@ class _BrandMark extends StatelessWidget {
       SocialBrand.facebook => facebookMark,
     };
     final tint = switch (brand) {
-      SocialBrand.apple => Colors.white,
+      SocialBrand.apple => SocialAuthColors.appleForeground,
       SocialBrand.google => null,
       SocialBrand.facebook => null,
     };

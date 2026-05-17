@@ -3,6 +3,7 @@ import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.d
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -13,11 +14,11 @@ Color waterSheetHydrationLineColor(DrinkType type) {
     case DrinkType.water:
       return WaterProgressIndicator.gradientMid;
     case DrinkType.coffee:
-      return const Color(0xFFB07A4A);
+      return AppPalette.drinkCoffee;
     case DrinkType.greenTea:
-      return const Color(0xFF7CB342);
+      return AppPalette.drinkGreenTea;
     case DrinkType.milk:
-      return const Color(0xFF7EB8E8);
+      return AppPalette.drinkMilk;
   }
 }
 

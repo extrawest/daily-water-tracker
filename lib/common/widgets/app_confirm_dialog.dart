@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 
 enum AppConfirmIntent {
   destructive,
@@ -21,7 +22,7 @@ Future<bool?> showAppConfirmDialog({
   return showDialog<bool>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: AppDecorations.modalBarrier(),
     builder: (dialogContext) {
       return AppConfirmDialog(
         title: title,
@@ -90,13 +91,13 @@ class AppConfirmDialog extends StatelessWidget {
         (intent == AppConfirmIntent.destructive ? cs.error : cs.primary);
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppDecorations.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Material(
         color: cs.surface,
         elevation: 20,
-        shadowColor: Colors.black.withValues(alpha: 0.18),
+        shadowColor: AppDecorations.modalBarrier(0.18),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_kRadius),
           side: BorderSide(

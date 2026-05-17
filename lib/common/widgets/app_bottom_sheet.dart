@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
@@ -11,7 +12,7 @@ Future<T?> showAppBottomSheet<T>({
     useSafeArea: useSafeArea,
     isScrollControlled: true,
     showDragHandle: false,
-    backgroundColor: Colors.transparent,
+    backgroundColor: AppDecorations.transparent,
     builder: (context) => AppBottomSheet(child: child),
   );
 }
@@ -33,7 +34,7 @@ class AppBottomSheet extends StatelessWidget {
       // Keep only bottom inset so it sits above keyboard / system UI.
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Material(
-        color: Colors.white,
+        color: colors.sheetSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         clipBehavior: Clip.antiAlias,
         child: SafeArea(

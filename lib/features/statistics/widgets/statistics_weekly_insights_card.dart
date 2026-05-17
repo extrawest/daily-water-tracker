@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
 import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
 
 class StatisticsWeeklyInsightsCard extends StatelessWidget {
@@ -11,8 +12,8 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
 
   final WeeklyInsightsVm insights;
 
-  static const Color _gold = Color(0xFFD4A024);
-  static const Color _ember = Color(0xFFE86B3A);
+  static const Color _gold = AppPalette.statisticsGold;
+  static const Color _ember = AppPalette.statisticsEmber;
 
   @override
   Widget build(BuildContext context) {
