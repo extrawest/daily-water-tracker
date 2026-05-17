@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/dismiss_keyboard_on_tap.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class AuthScaffold extends StatelessWidget {
   final Widget child;
@@ -23,9 +22,9 @@ class AuthScaffold extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(
-              decoration: BoxDecoration(color: appBackground),
+              decoration: BoxDecoration(color: scheme.surface),
             ),
           ),
           SafeArea(

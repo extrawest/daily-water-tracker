@@ -6,6 +6,7 @@ import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 
 const int _kVolumeStep = 50;
@@ -192,8 +193,9 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    const graphite = WaterProgressIndicator.valueGraphite;
-    const muted = WaterProgressIndicator.labelMuted;
+    final colors = context.appColors;
+    final graphite = colors.progressValueText;
+    final muted = colors.progressLabelMuted;
     final theme = Theme.of(context).textTheme;
     final coeffLabel = _formatCoefficient(_drinkType.defaultCoefficient);
     final presetVolumes = context.watch<HomeCubit>().state.drinkPresetsMl;
@@ -201,7 +203,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       child: Material(
-        color: Colors.white,
+        color: colors.sheetSurface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,7 +238,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
                       decoration: BoxDecoration(
-                        color: kWaterSheetCardBg,
+                        color: context.appColors.waterSheetCardBg,
                         borderRadius: BorderRadius.circular(
                           kWaterSheetCardRadius,
                         ),
@@ -280,7 +282,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                     Container(
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: kWaterSheetCardBg,
+                        color: context.appColors.waterSheetCardBg,
                         borderRadius: BorderRadius.circular(
                           kWaterSheetCardRadius,
                         ),
@@ -310,7 +312,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                       children: [
                                         Text(
                                           '$_volume',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 52,
                                             height: 1.0,
                                             fontWeight: FontWeight.w200,
@@ -390,7 +392,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                   ],
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: Colors.white,
+                                    fillColor: colors.chipUnselectedBg,
                                     hintText: 'e.g. 175',
                                     hintStyle: theme.bodyMedium?.copyWith(
                                       color: muted,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 const String _kBottomNavStatisticsPng =
@@ -129,18 +130,13 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.navBarSurface,
         borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C000000),
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
-        ],
+        boxShadow: colors.navBarShadow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),

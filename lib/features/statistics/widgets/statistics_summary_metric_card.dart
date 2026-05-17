@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
 class StatisticsSummaryMetricCard extends StatelessWidget {
   const StatisticsSummaryMetricCard({
@@ -12,17 +13,8 @@ class StatisticsSummaryMetricCard extends StatelessWidget {
   final String title;
   final Widget hero;
 
-  static BoxDecoration tileDecoration = BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(24),
-    boxShadow: [
-      BoxShadow(
-        color: const Color(0xFF000000).withValues(alpha: 0.04),
-        blurRadius: 15,
-        offset: const Offset(0, 5),
-      ),
-    ],
-  );
+  static BoxDecoration tileDecoration(BuildContext context) =>
+      appCardDecoration(context, radius: 24);
 
   static const EdgeInsets tilePadding = EdgeInsets.all(20);
 
@@ -44,7 +36,7 @@ class StatisticsSummaryMetricCard extends StatelessWidget {
 
     return Container(
       padding: tilePadding,
-      decoration: tileDecoration,
+      decoration: tileDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -34,16 +34,12 @@ class _DebugScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = const Color(0xFFF4F8FB);
-
     return Scaffold(
-      backgroundColor: bgColor,
       appBar: AppBar(
         title: const Text(
           'FCM Debug',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
-        backgroundColor: bgColor,
         elevation: 0,
         centerTitle: true,
       ),

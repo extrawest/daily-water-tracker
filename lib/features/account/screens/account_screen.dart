@@ -126,7 +126,7 @@ class AccountScreenViewState extends State<AccountScreenView>
         }
       },
       child: Scaffold(
-        backgroundColor: appBackground,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SafeArea(
           bottom: false,
           child: Stack(

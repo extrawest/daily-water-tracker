@@ -20,6 +20,7 @@ import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_st
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -69,17 +70,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final isFormValid = _isFormValid();
 
           return Scaffold(
-            backgroundColor: appBackground,
             appBar: AppBar(
-              backgroundColor: appBackground,
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
               shadowColor: Colors.transparent,
               centerTitle: true,
-              title: const Text(
+              title: Text(
                 'My Profile',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                style: AppScreenTitle.headerStyle(context),
               ),
             ),
             body: SafeArea(

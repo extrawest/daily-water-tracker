@@ -33,7 +33,7 @@ class StatisticsWeeklyActivityCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: StatisticsSummaryMetricCard.tilePadding,
-      decoration: StatisticsSummaryMetricCard.tileDecoration,
+      decoration: StatisticsSummaryMetricCard.tileDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

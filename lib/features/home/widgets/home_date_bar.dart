@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
-
-const Color _kDateBarNavy = Color(0xFF163A5E);
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
 const Color kHomeDateBarInteractiveAccent = Color(0xFF7A93AD);
-
-const Color _kDateBarIcon = kHomeDateBarInteractiveAccent;
-const Color _kDateBarIconDisabled = Color(0x3D7A93AD);
 
 class HomeDateBar extends StatelessWidget {
   const HomeDateBar({
@@ -29,26 +25,20 @@ class HomeDateBar extends StatelessWidget {
   static const double preferredHeight = 66;
 
   static const BorderRadius _barRadius = BorderRadius.all(Radius.circular(22));
-  static const List<BoxShadow> _shadow = <BoxShadow>[
-    BoxShadow(
-      color: Color(0x0C000000),
-      blurRadius: 12,
-      offset: Offset(0, 6),
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
 
     return Semantics(
       container: true,
       label: 'Selected day $weekdayLine $dateLine',
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: colors.dateBarSurface,
           borderRadius: _barRadius,
-          boxShadow: _shadow,
+          boxShadow: colors.cardShadow,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -69,10 +59,10 @@ class HomeDateBar extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
                         child: Row(
                           children: [
-                            const _SolidTriangle(
+                            _SolidTriangle(
                               kind: _TriangleKind.down,
-                              size: Size(10, 6),
-                              color: _kDateBarIcon,
+                              size: const Size(10, 6),
+                              color: colors.dateBarIcon,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -88,7 +78,7 @@ class HomeDateBar extends StatelessWidget {
                                       height: 1.1,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: -0.15,
-                                      color: _kDateBarNavy,
+                                      color: colors.dateBarTitle,
                                     ),
                                   ),
                                   const SizedBox(height: 1),
@@ -99,7 +89,7 @@ class HomeDateBar extends StatelessWidget {
                                       height: 1.1,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: -0.2,
-                                      color: _kDateBarNavy,
+                                      color: colors.dateBarTitle,
                                     ),
                                   ),
                                 ],
@@ -116,12 +106,16 @@ class HomeDateBar extends StatelessWidget {
                   pointLeft: true,
                   tooltip: 'Previous day',
                   onPressed: onPreviousDay,
+                  enabledColor: colors.dateBarIcon,
+                  disabledColor: colors.dateBarIconDisabled,
                 ),
-                const _TaperedVerticalDivider(),
+                _TaperedVerticalDivider(accent: colors.dateBarIcon),
                 _NavArrow(
                   pointLeft: false,
                   tooltip: 'Next day',
                   onPressed: canGoNext ? onNextDay : null,
+                  enabledColor: colors.dateBarIcon,
+                  disabledColor: colors.dateBarIconDisabled,
                 ),
                 const SizedBox(width: 2),
               ],
@@ -138,16 +132,20 @@ class _NavArrow extends StatelessWidget {
     required this.pointLeft,
     required this.tooltip,
     required this.onPressed,
+    required this.enabledColor,
+    required this.disabledColor,
   });
 
   final bool pointLeft;
   final String tooltip;
   final VoidCallback? onPressed;
+  final Color enabledColor;
+  final Color disabledColor;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final color = enabled ? _kDateBarIcon : _kDateBarIconDisabled;
+    final color = enabled ? enabledColor : disabledColor;
 
     return Tooltip(
       message: tooltip,
@@ -234,22 +232,26 @@ class _SolidTrianglePainter extends CustomPainter {
 }
 
 class _TaperedVerticalDivider extends StatelessWidget {
-  const _TaperedVerticalDivider();
+  const _TaperedVerticalDivider({required this.accent});
+
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: 14,
       height: 58,
       child: CustomPaint(
-        painter: _TaperedVerticalDividerPainter(),
+        painter: _TaperedVerticalDividerPainter(accent: accent),
       ),
     );
   }
 }
 
 class _TaperedVerticalDividerPainter extends CustomPainter {
-  const _TaperedVerticalDividerPainter();
+  _TaperedVerticalDividerPainter({required this.accent});
+
+  final Color accent;
 
   static const double _lineWidth = 1.1;
 
@@ -269,25 +271,27 @@ class _TaperedVerticalDividerPainter extends CustomPainter {
       const Radius.circular(_lineWidth / 2),
     );
 
-    final shader = const LinearGradient(
+    final shader = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Color(0x00AEBDCA),
-        Color(0x66AEBDCA),
-        Color(0xE8AEBDCA),
-        Color(0xE8AEBDCA),
-        Color(0x66AEBDCA),
-        Color(0x00AEBDCA),
+        accent.withValues(alpha: 0),
+        accent.withValues(alpha: 0.4),
+        accent.withValues(alpha: 0.91),
+        accent.withValues(alpha: 0.91),
+        accent.withValues(alpha: 0.4),
+        accent.withValues(alpha: 0),
       ],
-      stops: [0.0, 0.12, 0.22, 0.78, 0.88, 1.0],
+      stops: const [0.0, 0.12, 0.22, 0.78, 0.88, 1.0],
     ).createShader(rect);
 
     canvas.drawRRect(rrect, Paint()..shader = shader);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TaperedVerticalDividerPainter oldDelegate) {
+    return oldDelegate.accent != accent;
+  }
 }
 
 class HomeDateBarChevronRight extends StatelessWidget {
@@ -295,10 +299,10 @@ class HomeDateBarChevronRight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _SolidTriangle(
+    return _SolidTriangle(
       kind: _TriangleKind.right,
-      size: Size(7, 11),
-      color: kHomeDateBarInteractiveAccent,
+      size: const Size(7, 11),
+      color: context.appColors.dateBarIcon,
     );
   }
 }

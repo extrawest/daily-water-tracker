@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
 class AccountMenuCard extends StatelessWidget {
   const AccountMenuCard({
@@ -12,17 +13,7 @@ class AccountMenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: appCardDecoration(context),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: Column(

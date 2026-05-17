@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
@@ -23,13 +24,14 @@ class WaterProgressIndicator extends StatefulWidget {
   final double progressStrokeWidth;
   final Duration animationDuration;
 
-  static const Color trackColor = Color(0xFFF0F4F8);
-
   static const Color gradientTailSoft = Color(0xFF6AB6FF);
   static const Color gradientMid = Color(0xFF2D86E1);
   static const Color gradientHeadDeep = Color(0xFF006FFF);
 
+  @Deprecated('Use context.appColors.progressLabelMuted')
   static const Color labelMuted = Color(0xFF9EADBD);
+
+  @Deprecated('Use context.appColors.progressValueText')
   static const Color valueGraphite = Color(0xFF2C3E50);
 
   @override
@@ -42,44 +44,45 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
     return (widget.currentAmount / widget.goalAmount).clamp(0.0, 2.0);
   }
 
-  Widget _centerContent() {
+  Widget _centerContent(BuildContext context) {
+    final colors = context.appColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             'done',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
               height: 1.2,
               fontWeight: FontWeight.w900,
-              color: WaterProgressIndicator.labelMuted,
+              color: colors.progressLabelMuted,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             '${widget.currentAmount}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 50,
               height: 1.02,
               fontWeight: FontWeight.w100,
               letterSpacing: -0.5,
-              color: WaterProgressIndicator.valueGraphite,
+              color: colors.progressValueText,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'of ${widget.goalAmount} ml',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.25,
               fontWeight: FontWeight.w900,
-              color: WaterProgressIndicator.labelMuted,
+              color: colors.progressLabelMuted,
             ),
           ),
         ],
@@ -89,6 +92,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final ratio = _progressRatio();
     final percent = ratio.clamp(0.0, 1.0);
 
@@ -105,7 +109,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
               trackStrokeWidth: widget.trackStrokeWidth,
               progressStrokeWidth: widget.progressStrokeWidth,
               animationDuration: widget.animationDuration,
-              center: _centerContent(),
+              center: _centerContent(context),
             );
           case ProgressIndicatorType.linear:
             const horizontalPadding = 6.0;
@@ -120,7 +124,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _centerContent(),
+                  _centerContent(context),
                   const SizedBox(height: 18),
                   LinearPercentIndicator(
                     width: availableWidth,
@@ -129,7 +133,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
                     animation: true,
                     animationDuration: widget.animationDuration.inMilliseconds,
                     animateFromLastPercent: true,
-                    backgroundColor: WaterProgressIndicator.trackColor,
+                    backgroundColor: colors.progressTrack,
                     linearGradient: const LinearGradient(
                       colors: [
                         WaterProgressIndicator.gradientTailSoft,
@@ -221,6 +225,7 @@ class _LegacyCircularWaterRingState extends State<_LegacyCircularWaterRing> {
         curve: Curves.easeInOutCubic,
         tween: Tween<double>(begin: _tweenBegin, end: _tweenEnd),
         builder: (context, animatedProgress, child) {
+          final trackColor = context.appColors.progressTrack;
           return Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,
@@ -232,6 +237,7 @@ class _LegacyCircularWaterRingState extends State<_LegacyCircularWaterRing> {
                   trackStrokeWidth: widget.trackStrokeWidth,
                   progressStrokeWidth: widget.progressStrokeWidth,
                   layoutMargin: maxStroke / 2,
+                  trackColor: trackColor,
                 ),
               ),
               child!,
@@ -250,12 +256,14 @@ class _GrooveWaterRingPainter extends CustomPainter {
     required this.trackStrokeWidth,
     required this.progressStrokeWidth,
     required this.layoutMargin,
+    required this.trackColor,
   });
 
   final double progress;
   final double trackStrokeWidth;
   final double progressStrokeWidth;
   final double layoutMargin;
+  final Color trackColor;
 
   static const double _startAngle = -math.pi / 2;
 
@@ -281,7 +289,7 @@ class _GrooveWaterRingPainter extends CustomPainter {
     canvas.drawArc(rect, 0.03, 2 * math.pi - 0.06, false, shadowPaint);
 
     final trackPaint = Paint()
-      ..color = WaterProgressIndicator.trackColor
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = trackStrokeWidth
       ..strokeCap = StrokeCap.round;
@@ -388,6 +396,7 @@ class _GrooveWaterRingPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.trackStrokeWidth != trackStrokeWidth ||
         oldDelegate.progressStrokeWidth != progressStrokeWidth ||
-        oldDelegate.layoutMargin != layoutMargin;
+        oldDelegate.layoutMargin != layoutMargin ||
+        oldDelegate.trackColor != trackColor;
   }
 }
