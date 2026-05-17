@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
 
 class StatisticsWeeklyInsightsCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: StatisticsSummaryMetricCard.tilePadding,
-      decoration: StatisticsSummaryMetricCard.tileDecoration,
+      decoration: StatisticsSummaryMetricCard.tileDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -100,9 +101,9 @@ class _InsightTile extends StatelessWidget {
     final theme = Theme.of(context);
     final softBg = Color.lerp(
       iconTint,
-      Colors.white,
+      context.appColors.cardSurface,
       0.88,
-    )!.withValues(alpha: 1);
+    )!;
     final titleStyle = theme.textTheme.labelSmall?.copyWith(
       fontWeight: FontWeight.w700,
       letterSpacing: 0.2,
@@ -137,7 +138,7 @@ class _InsightTile extends StatelessWidget {
                   height: 30,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: context.appColors.cardSurface.withValues(alpha: 0.72),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(

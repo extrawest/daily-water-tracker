@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-const Color kWaterSheetCardBg = Color(0xFFF8FAFC);
 
 const double kWaterSheetCardRadius = 24;
 
@@ -27,7 +26,7 @@ class WaterSheetHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = WaterProgressIndicator.labelMuted;
+    final muted = context.appColors.progressLabelMuted;
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 8),
       child: Center(
@@ -61,7 +60,8 @@ class WaterDrinkChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = WaterProgressIndicator.labelMuted;
+    final colors = context.appColors;
+    final muted = colors.progressLabelMuted;
 
     final svg = SvgPicture.asset(
       drinkTypeRowSvgAsset(type),
@@ -95,12 +95,12 @@ class WaterDrinkChoiceChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? WaterProgressIndicator.gradientTailSoft
-                : Colors.white,
+                : colors.chipUnselectedBg,
             borderRadius: BorderRadius.circular(_kChipRadius),
             border: Border.all(
               color: selected
                   ? Colors.white.withValues(alpha: 0.22)
-                  : const Color(0xFFE2E8EF),
+                  : colors.chipUnselectedBorder,
             ),
             boxShadow: selected
                 ? [
@@ -172,8 +172,9 @@ class _WaterSpringStepButtonState extends State<WaterSpringStepButton> {
 
   @override
   Widget build(BuildContext context) {
-    const graphite = WaterProgressIndicator.valueGraphite;
-    const muted = WaterProgressIndicator.labelMuted;
+    final colors = context.appColors;
+    final graphite = colors.progressValueText;
+    final muted = colors.progressLabelMuted;
 
     return AnimatedScale(
       scale: _pressed ? 0.9 : 1.0,
@@ -189,7 +190,7 @@ class _WaterSpringStepButtonState extends State<WaterSpringStepButton> {
             height: 58,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFFEEF2F7),
+              color: colors.chipUnselectedBg,
               border: Border.all(
                 color: muted.withValues(alpha: 0.22),
               ),
@@ -231,8 +232,9 @@ class WaterCapsuleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const graphite = WaterProgressIndicator.valueGraphite;
-    const muted = WaterProgressIndicator.labelMuted;
+    final colors = context.appColors;
+    final graphite = colors.progressValueText;
+    final muted = colors.progressLabelMuted;
 
     final borderColor = selected
         ? WaterProgressIndicator.gradientTailSoft.withValues(alpha: 0.55)
@@ -240,7 +242,7 @@ class WaterCapsuleButton extends StatelessWidget {
 
     final bg = selected
         ? WaterProgressIndicator.gradientTailSoft.withValues(alpha: 0.12)
-        : Colors.white;
+        : colors.chipUnselectedBg;
 
     final textColor = selected
         ? WaterProgressIndicator.gradientHeadDeep

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/remote_config/models/issue_disclaimer.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
 class IssueDisclaimerWidget extends StatelessWidget {
   const IssueDisclaimerWidget({
@@ -20,7 +21,7 @@ class IssueDisclaimerWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final palette = _paletteFor(disclaimer.level);
+    final palette = _paletteFor(context, disclaimer.level);
 
     return Container(
       margin: margin,
@@ -77,30 +78,31 @@ class IssueDisclaimerWidget extends StatelessWidget {
 }
 
 ({Color bg, Color border, Color text, Color textMuted, IconData icon})
-_paletteFor(IssueDisclaimerLevel level) {
+_paletteFor(BuildContext context, IssueDisclaimerLevel level) {
+  final colors = context.appColors;
   switch (level) {
     case IssueDisclaimerLevel.warning:
       return (
-        bg: const Color(0xFFFFF3E0),
-        border: const Color(0xFFF59E0B),
-        text: const Color(0xFF3B2B10),
-        textMuted: const Color(0xFF5A4420),
+        bg: colors.disclaimerWarning.bg,
+        border: colors.disclaimerWarning.border,
+        text: colors.disclaimerWarning.text,
+        textMuted: colors.disclaimerWarning.textMuted,
         icon: Icons.warning_amber_rounded,
       );
     case IssueDisclaimerLevel.error:
       return (
-        bg: const Color(0xFFFFEBEE),
-        border: const Color(0xFFEF4444),
-        text: const Color(0xFF3C1111),
-        textMuted: const Color(0xFF5C1E1E),
+        bg: colors.disclaimerError.bg,
+        border: colors.disclaimerError.border,
+        text: colors.disclaimerError.text,
+        textMuted: colors.disclaimerError.textMuted,
         icon: Icons.error_outline_rounded,
       );
     case IssueDisclaimerLevel.neutral:
       return (
-        bg: const Color(0xFFEFF6FF),
-        border: const Color(0xFF3B82F6),
-        text: const Color(0xFF102A43),
-        textMuted: const Color(0xFF243B53),
+        bg: colors.disclaimerInfo.bg,
+        border: colors.disclaimerInfo.border,
+        text: colors.disclaimerInfo.text,
+        textMuted: colors.disclaimerInfo.textMuted,
         icon: Icons.info_outline_rounded,
       );
   }

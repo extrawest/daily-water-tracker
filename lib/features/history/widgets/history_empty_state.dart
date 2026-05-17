@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class HistoryEmptyState extends StatelessWidget {
@@ -29,15 +30,9 @@ class HistoryEmptyState extends StatelessWidget {
               width: 96,
               height: 96,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.appColors.cardSurface,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                boxShadow: context.appColors.cardShadow,
               ),
               child: Icon(
                 Icons.local_drink_outlined,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
 class HomeWaterCardEmpty extends StatelessWidget {
   const HomeWaterCardEmpty({
@@ -9,10 +10,9 @@ class HomeWaterCardEmpty extends StatelessWidget {
 
   final String title;
 
-  static const Color _mutedBlueText = Color(0xFFB3C2D4);
-
   @override
   Widget build(BuildContext context) {
+    final mutedBlueText = context.appColors.homeEmptyMutedText;
     return LayoutBuilder(
       builder: (context, c) {
         final h = c.maxHeight;
@@ -70,7 +70,7 @@ class HomeWaterCardEmpty extends StatelessWidget {
                   fontSize:
                       (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) +
                       2,
-                  color: _mutedBlueText,
+                  color: mutedBlueText,
                   height: 1.25,
                   fontWeight: FontWeight.w600,
                 ),

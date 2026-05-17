@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
@@ -26,6 +27,7 @@ class AppBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final colors = context.appColors;
     return Padding(
       // No side margins — sheet spans full width.
       // Keep only bottom inset so it sits above keyboard / system UI.
@@ -44,7 +46,7 @@ class AppBottomSheet extends StatelessWidget {
                 width: 44,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF000000).withValues(alpha: 0.10),
+                  color: colors.sheetDragHandle,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),

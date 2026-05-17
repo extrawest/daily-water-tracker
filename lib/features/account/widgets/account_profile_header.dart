@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 class AccountProfileHeader extends StatelessWidget {
@@ -165,7 +166,7 @@ class _Avatar extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   child: ClipOval(
                     child: ColoredBox(
-                      color: Colors.white,
+                      color: context.appColors.cardSurface,
                       child: Stack(
                         children: [
                           if (hasPhoto)
@@ -183,7 +184,9 @@ class _Avatar extends StatelessWidget {
                           if (isLoading)
                             Positioned.fill(
                               child: ColoredBox(
-                                color: Colors.white.withValues(alpha: 0.60),
+                                color: context.appColors.cardSurface.withValues(
+                                  alpha: 0.60,
+                                ),
                                 child: const SizedBox.shrink(),
                               ),
                             ),
@@ -200,7 +203,7 @@ class _Avatar extends StatelessWidget {
             bottom: -2,
             child: isEditable
                 ? Material(
-                    color: Colors.white,
+                    color: context.appColors.cardSurface,
                     shape: const CircleBorder(),
                     elevation: 0,
                     child: InkWell(
@@ -237,7 +240,7 @@ class _AvatarPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: appBackground,
+      color: context.appColors.avatarPlaceholderBg,
       child: Icon(
         Icons.person_rounded,
         size: 36,
@@ -256,17 +259,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: appCardDecoration(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: child,

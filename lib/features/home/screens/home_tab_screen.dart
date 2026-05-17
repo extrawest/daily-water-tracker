@@ -8,7 +8,7 @@ import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_empty.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_flip.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:intl/intl.dart';
 
 class HomeTabScreen extends StatelessWidget {
@@ -30,7 +30,6 @@ class HomeTabScreen extends StatelessWidget {
 
     return _HomeAnchoredTodayLifecycle(
       child: Scaffold(
-        backgroundColor: appBackground,
         body: SafeArea(
           bottom: false,
           child: Align(
@@ -72,17 +71,7 @@ class HomeTabScreen extends StatelessWidget {
                             height: cardH,
                             child: Container(
                               width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(22),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x0C000000),
-                                    blurRadius: 12,
-                                    offset: Offset(0, 6),
-                                  ),
-                                ],
-                              ),
+                              decoration: appCardDecoration(context),
                               child: BlocBuilder<HomeCubit, HomeState>(
                                 builder: (context, state) {
                                   if (state.isLoading) {

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 
 Color profileFieldHintColor(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFB0B0B0)
-      : const Color(0xFF6E6E6E);
+  return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
 }
 
 class ProfileTextField extends StatelessWidget {

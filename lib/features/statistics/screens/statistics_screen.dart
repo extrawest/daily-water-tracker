@@ -46,7 +46,6 @@ class _StatisticsBody extends StatelessWidget {
             : MediaQuery.paddingOf(context).bottom + 20;
 
         return Scaffold(
-          backgroundColor: appBackground,
           body: SafeArea(
             bottom: false,
             child: Stack(

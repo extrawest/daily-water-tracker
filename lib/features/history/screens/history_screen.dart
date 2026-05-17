@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/features/history/cubit/history_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/history/cubit/history_state.dart';
 import 'package:flutter_bloc_project_starter/features/history/widgets/history_day_header.dart';
@@ -22,17 +23,15 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: appBackground,
       appBar: AppBar(
-        backgroundColor: appBackground,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'History',
-          style: TextStyle(fontWeight: FontWeight.w800),
+          style: AppScreenTitle.headerStyle(context),
         ),
       ),
       body: SafeArea(
@@ -123,7 +122,7 @@ class _HistoryLogBody extends StatelessWidget {
                   ),
                   Container(
                     width: double.infinity,
-                    decoration: StatisticsSummaryMetricCard.tileDecoration,
+                    decoration: StatisticsSummaryMetricCard.tileDecoration(context),
                     padding: StatisticsSummaryMetricCard.tilePadding,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -44,8 +45,9 @@ class HydrationInfoSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    const graphite = WaterProgressIndicator.valueGraphite;
-    const muted = WaterProgressIndicator.labelMuted;
+    final colors = context.appColors;
+    final graphite = colors.progressValueText;
+    final muted = colors.progressLabelMuted;
     final formulaCardBg = WaterProgressIndicator.gradientTailSoft.withValues(
       alpha: 0.12,
     );
@@ -53,7 +55,7 @@ class HydrationInfoSheet extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       child: Material(
-        color: Colors.white,
+        color: colors.sheetSurface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

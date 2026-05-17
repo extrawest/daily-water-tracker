@@ -92,7 +92,7 @@ class HomeTodayDrinksPanel extends StatelessWidget {
 
     final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w900,
-      color: const Color(0xFF163A5E),
+      color: kHomeDateBarInteractiveAccent,
       letterSpacing: -0.25,
     );
 

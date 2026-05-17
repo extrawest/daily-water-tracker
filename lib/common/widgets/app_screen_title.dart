@@ -10,6 +10,14 @@ class AppScreenTitle extends StatelessWidget {
   final String title;
   final bool centered;
 
+  /// Screen header typography (Account body title, pushed-route AppBar titles).
+  static TextStyle? headerStyle(BuildContext context) {
+    return Theme.of(context).textTheme.headlineSmall?.copyWith(
+      fontWeight: FontWeight.w800,
+      height: 1.05,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -19,10 +27,7 @@ class AppScreenTitle extends StatelessWidget {
         child: Text(
           title,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            height: 1.05,
-          ),
+          style: headerStyle(context),
         ),
       ),
     );
