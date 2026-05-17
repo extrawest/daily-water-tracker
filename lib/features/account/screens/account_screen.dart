@@ -167,9 +167,7 @@ class AccountScreenViewState extends State<AccountScreenView>
                               const SizedBox(height: 18),
                               AccountLogoutFooter(
                                 onDeletePressed: () =>
-                                    AccountScreenDelegate.confirmDeleteAccount(
-                                      context,
-                                    ),
+                                    _delegate.deleteAccount(context),
                                 onLogOutPressed: () =>
                                     _delegate.logOut(context),
                               ),

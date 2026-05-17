@@ -43,6 +43,33 @@ class StorageService {
     );
   }
 
+  /// Deletes all objects under `users/{uid}/` (profile photo, etc.).
+  Future<void> deleteUserStorage({required String uid}) async {
+    await _deleteReferenceTree(_storage.ref().child('users/$uid'));
+  }
+
+  Future<void> _deleteReferenceTree(Reference ref) async {
+    try {
+      final list = await ref.listAll();
+      await Future.wait<void>([
+        for (final item in list.items) _deleteItemBestEffort(item),
+        for (final prefix in list.prefixes) _deleteReferenceTree(prefix),
+      ]);
+    } on FirebaseException catch (e) {
+      if (e.code == 'object-not-found') return;
+      rethrow;
+    }
+  }
+
+  Future<void> _deleteItemBestEffort(Reference item) async {
+    try {
+      await item.delete();
+    } on FirebaseException catch (e) {
+      if (e.code == 'object-not-found') return;
+      rethrow;
+    }
+  }
+
   /// Removes the profile photo from Firebase Storage.
   Future<void> removeProfilePhoto({required String objectPath}) async {
     final ref = _storage.ref().child(objectPath);

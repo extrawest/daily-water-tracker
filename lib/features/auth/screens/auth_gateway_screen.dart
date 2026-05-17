@@ -193,24 +193,26 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            AuthTextField(
               controller: _passwordController,
+              label: 'Password',
               textInputAction: TextInputAction.done,
               obscureText: !_isPasswordVisible,
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                onPressed: () => setState(
+                  () => _isPasswordVisible = !_isPasswordVisible,
+                ),
+                icon: Icon(
+                  _isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                ),
+              ),
               validator: (v) {
                 final value = v ?? '';
                 if (value.isEmpty) return 'Password is required.';
                 return null;
               },
               onFieldSubmitted: (_) => _onSignInPressed(context),
-              decoration: _passwordDecoration(
-                context,
-                label: 'Password',
-                visible: _isPasswordVisible,
-                onToggleVisibility: () => setState(
-                  () => _isPasswordVisible = !_isPasswordVisible,
-                ),
-              ),
             ),
             const SizedBox(height: 16),
             BlocBuilder<LoginCubit, LoginState>(
@@ -300,30 +302,44 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            AuthTextField(
               controller: _passwordController,
+              label: 'Password',
               textInputAction: TextInputAction.next,
               obscureText: !_isPasswordVisible,
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                onPressed: () => setState(
+                  () => _isPasswordVisible = !_isPasswordVisible,
+                ),
+                icon: Icon(
+                  _isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                ),
+              ),
               validator: (v) {
                 final value = v ?? '';
                 if (value.isEmpty) return 'Password is required.';
                 if (value.length < 6) return 'At least 6 characters.';
                 return null;
               },
-              decoration: _passwordDecoration(
-                context,
-                label: 'Password',
-                visible: _isPasswordVisible,
-                onToggleVisibility: () => setState(
-                  () => _isPasswordVisible = !_isPasswordVisible,
-                ),
-              ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            AuthTextField(
               controller: _confirmPasswordController,
+              label: 'Confirm password',
               textInputAction: TextInputAction.done,
               obscureText: !_isConfirmPasswordVisible,
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                onPressed: () => setState(
+                  () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible,
+                ),
+                icon: Icon(
+                  _isConfirmPasswordVisible
+                      ? Icons.visibility_off
+                      : Icons.visibility,
+                ),
+              ),
               validator: (v) {
                 final value = v ?? '';
                 if (value.isEmpty) return 'Confirm your password.';
@@ -333,14 +349,6 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                 return null;
               },
               onFieldSubmitted: (_) => _onSignUpPressed(context),
-              decoration: _passwordDecoration(
-                context,
-                label: 'Confirm password',
-                visible: _isConfirmPasswordVisible,
-                onToggleVisibility: () => setState(
-                  () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible,
-                ),
-              ),
             ),
             const SizedBox(height: 16),
             BlocBuilder<SignUpCubit, SignUpState>(
@@ -474,59 +482,6 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
           SocialAuthButton(brand: SocialBrand.facebook, onPressed: onFacebook),
         ],
       ],
-    );
-  }
-
-  InputDecoration _passwordDecoration(
-    BuildContext context, {
-    required String label,
-    required bool visible,
-    required VoidCallback onToggleVisibility,
-  }) {
-    return InputDecoration(
-      labelText: label,
-      prefixIcon: const Icon(Icons.lock_outline),
-      filled: true,
-      fillColor: Theme.of(
-        context,
-      ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: Theme.of(
-            context,
-          ).colorScheme.outlineVariant.withValues(alpha: 0.85),
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.primary,
-          width: 1.4,
-        ),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.error,
-          width: 1.2,
-        ),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.error,
-          width: 1.4,
-        ),
-      ),
-      suffixIcon: IconButton(
-        onPressed: onToggleVisibility,
-        icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
-      ),
     );
   }
 

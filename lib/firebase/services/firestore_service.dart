@@ -561,4 +561,23 @@ class FirestoreService {
     final day = date.day.toString().padLeft(2, '0');
     return '${date.year}-$month-$day';
   }
+
+  /// Deletes `users/{uid}/days/*` in batches, then the root user document.
+  Future<void> deleteUserAccountData({required String uid}) async {
+    final userRef = _usersCollection.doc(uid);
+    final daysRef = userRef.collection('days');
+
+    while (true) {
+      final snapshot = await daysRef.limit(450).get();
+      if (snapshot.docs.isEmpty) break;
+
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+
+    await userRef.delete();
+  }
 }
