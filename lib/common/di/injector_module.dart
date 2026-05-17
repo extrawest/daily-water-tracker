@@ -71,16 +71,17 @@ class InjectorModule {
       ),
     );
 
+    locator.registerLazySingleton<LocalNotificationsService>(
+      () => LocalNotificationsService(),
+    );
+
     locator.registerLazySingleton<MessagingService>(
       () => MessagingService(
         authService: locator<AuthService>(),
         firestoreService: locator<FirestoreService>(),
         messaging: FirebaseMessaging.instance,
+        localNotifications: locator<LocalNotificationsService>(),
       ),
-    );
-
-    locator.registerLazySingleton<LocalNotificationsService>(
-      () => LocalNotificationsService(),
     );
 
     locator.registerLazySingleton<ReminderSchedulerService>(

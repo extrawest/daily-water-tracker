@@ -123,12 +123,71 @@ class LocalNotificationsService {
     );
   }
 
-  Future<void> requestIosNotificationPermissions() async {
+  /// Whether the OS allows showing notifications (Android POST_NOTIFICATIONS / iOS UN center).
+  Future<bool> areOsNotificationsEnabled() async {
+    if (kIsWeb) return false;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        return (await Permission.notification.status).isGranted;
+      } catch (e, s) {
+        _err(e, s);
+        return false;
+      }
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return _areIosNotificationsEnabled();
+    }
+    return false;
+  }
+
+  Future<bool> _areIosNotificationsEnabled() async {
     try {
-      final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-      await ios?.requestPermissions(alert: true, badge: true, sound: true);
+      final ios =
+          _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      final options = await ios?.checkPermissions();
+      return options?.isEnabled ?? false;
     } catch (e, s) {
       _err(e, s);
+      return false;
+    }
+  }
+
+  /// Requests OS notification permission. Returns whether alerts are allowed afterward.
+  Future<bool> requestOsNotificationPermissions() async {
+    if (kIsWeb) return false;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        var status = await Permission.notification.status;
+        if (!status.isGranted) {
+          status = await Permission.notification.request();
+        }
+        return status.isGranted;
+      } catch (e, s) {
+        _err(e, s);
+        return false;
+      }
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return requestIosNotificationPermissions();
+    }
+    return false;
+  }
+
+  Future<bool> requestIosNotificationPermissions() async {
+    try {
+      final ios =
+          _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      if (await _areIosNotificationsEnabled()) return true;
+      final granted = await ios?.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      if (granted == true) return true;
+      return _areIosNotificationsEnabled();
+    } catch (e, s) {
+      _err(e, s);
+      return false;
     }
   }
 
@@ -246,7 +305,7 @@ class LocalNotificationsService {
     final nowWall = DateTime.now();
     if (!when.isAfter(nowWall.subtract(const Duration(milliseconds: 400)))) return;
 
-    final scheduled = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, when.millisecondsSinceEpoch);
+    final scheduled = tz.TZDateTime.from(when, tz.local);
     final details = NotificationDetails(
       android: _androidDetails(ticker: title, bodyForBigText: body),
       iOS: _darwinDetails(),
