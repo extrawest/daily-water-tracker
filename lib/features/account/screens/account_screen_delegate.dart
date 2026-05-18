@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
 import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cu
 import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/user_account_deletion_service.dart';
 import 'package:share_plus/share_plus.dart';
 
 typedef AccountSigningStateSetter =
@@ -31,6 +33,7 @@ class AccountScreenDelegate {
   final AccountSigningStateSetter setSigningState;
 
   static const Duration _logoutMinDisplay = Duration(seconds: 1);
+  static const Duration _deleteMinDisplay = Duration(seconds: 1);
   static const Duration _logoutProfileTimeout = Duration(milliseconds: 450);
 
   Future<void> logOut(BuildContext context) async {
@@ -115,6 +118,14 @@ class AccountScreenDelegate {
     }
   }
 
+  static Future<void> onShareProgressTap(BuildContext context) async {
+    if (flutterFlavor.isProd) {
+      comingSoon(context, 'Share today’s progress');
+      return;
+    }
+    await shareTodayProgress(context);
+  }
+
   static Future<void> shareTodayProgress(BuildContext context) async {
     final firestore = InjectorModule.locator<FirestoreService>();
     final deepLinks = InjectorModule.locator<WaterDeepLinkService>();
@@ -157,23 +168,59 @@ class AccountScreenDelegate {
     AppSnackBar.showInfo(context, title: 'Coming soon', message: feature);
   }
 
-  static Future<void> confirmDeleteAccount(BuildContext context) async {
+  Future<void> deleteAccount(BuildContext context) async {
+    if (isSigningOut()) return;
+
     final confirmed = await showAppConfirmDialog(
       context: context,
       title: 'Delete account?',
       message:
-          'This will permanently remove your data from this device flow when implemented. '
-          'For now this is a placeholder — nothing is deleted yet.',
+          'This permanently deletes your profile, hydration history, and reminders. '
+          'This action cannot be undone.',
       confirmText: 'Delete account',
+      intent: AppConfirmIntent.destructive,
       icon: Icons.person_off_outlined,
     );
+    if (confirmed != true || !context.mounted || isSigningOut()) return;
 
-    if (confirmed == true && context.mounted) {
-      AppSnackBar.showInfo(
-        context,
-        title: 'Coming soon',
-        message: 'Delete account',
+    setSigningState(signingOut: true, freeze: null);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!context.mounted) return;
+
+    AppLoader.show(context, message: 'Deleting account…');
+
+    try {
+      final deletion = InjectorModule.locator<UserAccountDeletionService>();
+      await Future.wait<void>([
+        deletion.deleteCurrentUserAccount(),
+        Future<void>.delayed(_deleteMinDisplay),
+      ]);
+
+      await AppLoader.hideWithMinimumVisibleDuration(_deleteMinDisplay);
+      goRouter.go(loginRoute);
+    } on UserAccountDeletionException catch (e) {
+      await AppLoader.hideWithMinimumVisibleDuration(_deleteMinDisplay);
+      setSigningState(signingOut: false, freeze: null);
+      final root = rootNavigatorKey.currentContext;
+      if (root != null && root.mounted) {
+        AppSnackBar.showError(root, e.message);
+      }
+    } catch (e, st) {
+      await AppLoader.hideWithMinimumVisibleDuration(_deleteMinDisplay);
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'account deletion',
       );
+      setSigningState(signingOut: false, freeze: null);
+      final root = rootNavigatorKey.currentContext;
+      if (root != null && root.mounted) {
+        AppSnackBar.showError(
+          root,
+          'Could not delete your account. Please try again.',
+        );
+      }
     }
   }
 }

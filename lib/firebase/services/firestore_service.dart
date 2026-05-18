@@ -220,7 +220,10 @@ class FirestoreService {
   Future<void> reconcileAutoDailyGoalIfNeeded(UserModel profile) async {
     if (!profile.isAutoGoalEnabled) return;
     final w = profile.weightKg;
-    if (w == null || w <= 0) return;
+    if (w == null || w <= 0) {
+      await updateUserProfile(isAutoGoalEnabled: false);
+      return;
+    }
     final computed = goalMlFromWeightKg(w);
     if (computed == profile.dailyGoalMl) return;
     await updateUserProfile(dailyGoalMl: computed);
@@ -557,5 +560,24 @@ class FirestoreService {
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
     return '${date.year}-$month-$day';
+  }
+
+  /// Deletes `users/{uid}/days/*` in batches, then the root user document.
+  Future<void> deleteUserAccountData({required String uid}) async {
+    final userRef = _usersCollection.doc(uid);
+    final daysRef = userRef.collection('days');
+
+    while (true) {
+      final snapshot = await daysRef.limit(450).get();
+      if (snapshot.docs.isEmpty) break;
+
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+
+    await userRef.delete();
   }
 }

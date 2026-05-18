@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/edit_water_record_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_drink_row.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_info_sheet.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
@@ -48,15 +49,16 @@ class _HorizontalTaperedDividerPainter extends CustomPainter {
       const Radius.circular(_HorizontalRulePainter.lineThickness / 2),
     );
 
-    final shader = const LinearGradient(
+    final base = AppPalette.drinksListFade;
+    final shader = LinearGradient(
       colors: [
-        Color(0x00AEBDCA),
-        Color(0x1AAEBDCA),
-        Color(0x3AAEBDCA),
-        Color(0x4AAEBDCA),
-        Color(0x3AAEBDCA),
-        Color(0x1AAEBDCA),
-        Color(0x00AEBDCA),
+        base.withValues(alpha: 0),
+        base.withValues(alpha: 0.10),
+        base.withValues(alpha: 0.22),
+        base.withValues(alpha: 0.29),
+        base.withValues(alpha: 0.22),
+        base.withValues(alpha: 0.10),
+        base.withValues(alpha: 0),
       ],
       stops: [0.0, 0.10, 0.22, 0.5, 0.78, 0.90, 1.0],
     ).createShader(rect);
@@ -80,10 +82,9 @@ class HomeTodayDrinksPanel extends StatelessWidget {
 
   final List<WaterRecordModel> records;
 
-  static const Color _muted = WaterProgressIndicator.labelMuted;
-
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final locale = Localizations.localeOf(context).toString();
     final timeFormat = DateFormat('HH:mm', locale);
 
@@ -92,7 +93,7 @@ class HomeTodayDrinksPanel extends StatelessWidget {
 
     final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w900,
-      color: const Color(0xFF163A5E),
+      color: context.appColors.dateBarIcon,
       letterSpacing: -0.25,
     );
 
@@ -140,7 +141,7 @@ class HomeTodayDrinksPanel extends StatelessWidget {
                 record: r,
                 timeLabel: timeFormat.format(r.timestamp),
                 coeffLabel: formatCoefficientUi(r.coefficient),
-                mutedColor: _muted.withValues(alpha: 0.95),
+                mutedColor: colors.progressLabelMuted.withValues(alpha: 0.95),
                 onTap: () => showEditWaterRecordSheet(context, record: r),
                 trailing: const SizedBox(
                   height: 22,

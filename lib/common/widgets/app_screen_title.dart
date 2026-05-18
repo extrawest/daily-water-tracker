@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
 
 class AppScreenTitle extends StatelessWidget {
   const AppScreenTitle({
@@ -10,6 +11,15 @@ class AppScreenTitle extends StatelessWidget {
   final String title;
   final bool centered;
 
+  /// Screen header typography (Account body title, pushed-route AppBar titles).
+  static TextStyle? headerStyle(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppTypography.screenHeader(
+      theme.textTheme,
+      theme.colorScheme.onSurface,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -19,10 +29,7 @@ class AppScreenTitle extends StatelessWidget {
         child: Text(
           title,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            height: 1.05,
-          ),
+          style: headerStyle(context),
         ),
       ),
     );

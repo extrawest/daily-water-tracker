@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 class AppGradientButton extends StatelessWidget {
   const AppGradientButton({
@@ -25,13 +27,7 @@ class AppGradientButton extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final canInteract = enabled && !busy;
 
-    // Keep these aligned with the home bottom-sheet CTA style.
-    const gradient = LinearGradient(
-      colors: [
-        Color(0xFF2D86E1),
-        Color(0xFF006FFF),
-      ],
-    );
+    const gradient = AppDecorations.primaryButton;
 
     return Opacity(
       opacity: enabled ? 1 : 0.45,
@@ -50,18 +46,7 @@ class AppGradientButton extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(radius),
                 gradient: gradient,
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF006FFF).withValues(alpha: 0.38),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: AppDecorations.primaryButtonShadow(),
               ),
               child: Center(
                 child: busy
@@ -70,7 +55,7 @@ class AppGradientButton extends StatelessWidget {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.4,
-                          color: Colors.white,
+                          color: AppPalette.white,
                         ),
                       )
                     : Row(
@@ -78,7 +63,7 @@ class AppGradientButton extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (icon != null) ...[
-                            Icon(icon, color: Colors.white, size: 22),
+                            Icon(icon, color: AppPalette.white, size: 22),
                             const SizedBox(width: 10),
                           ],
                           Flexible(
@@ -88,7 +73,7 @@ class AppGradientButton extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.titleSmall?.copyWith(
-                                color: Colors.white,
+                                color: AppPalette.white,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.05,
                               ),

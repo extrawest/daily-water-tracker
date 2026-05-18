@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
 import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
@@ -45,23 +47,22 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           final loaded = state is PreferencesLoaded ? state : null;
 
           return Scaffold(
-            backgroundColor: appBackground,
             appBar: AppBar(
-              backgroundColor: appBackground,
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
               shadowColor: Colors.transparent,
               centerTitle: true,
-              title: const Text(
+              title: Text(
                 'Daily goal',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                style: AppScreenTitle.headerStyle(context),
               ),
             ),
             body: SafeArea(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
+              child: DismissKeyboardOnTap(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
                   child: ListView(
                     physics: const BouncingScrollPhysics(),
@@ -94,6 +95,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         ),
                       ],
                     ],
+                  ),
                   ),
                 ),
               ),

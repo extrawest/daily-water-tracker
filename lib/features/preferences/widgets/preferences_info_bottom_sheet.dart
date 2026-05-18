@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 
 Future<void> showPreferencesInfoSheet(
   BuildContext context, {
@@ -9,8 +11,8 @@ Future<void> showPreferencesInfoSheet(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    backgroundColor: AppDecorations.transparent,
+    barrierColor: AppDecorations.modalBarrier(),
     builder: (ctx) {
       final maxH = MediaQuery.sizeOf(ctx).height * 0.92;
       return Stack(
@@ -44,7 +46,7 @@ class _PreferencesInfoShell extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       child: Material(
-        color: Colors.white,
+        color: context.appColors.sheetSurface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -153,7 +153,7 @@ class AuthService {
         nonce: hashedNonce,
       );
     } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) {
+      if (_isAppleSignInUserDismissed(e)) {
         throw FirebaseAuthException(code: 'sign-in-cancelled');
       }
       rethrow;
@@ -177,6 +177,15 @@ class AuthService {
     return _auth.signInWithCredential(credential);
   }
 
+  /// Permanently deletes the Firebase Auth user. Call only after Firestore/Storage cleanup.
+  Future<void> deleteCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('User must be signed in.');
+    }
+    await user.delete();
+  }
+
   Future<void> signOut() async {
     final signedOut = _auth.currentUser == null
         ? Future<User?>.value()
@@ -190,6 +199,11 @@ class AuthService {
       _signOutGoogleBestEffort(),
       _signOutFacebookBestEffort(),
     ]));
+  }
+
+  static bool _isAppleSignInUserDismissed(SignInWithAppleAuthorizationException e) {
+    return e.code == AuthorizationErrorCode.canceled ||
+        e.code == AuthorizationErrorCode.unknown;
   }
 
   Future<void> _signOutGoogleBestEffort() async {

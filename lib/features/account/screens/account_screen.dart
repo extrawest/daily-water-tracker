@@ -16,6 +16,7 @@ import 'package:flutter_bloc_project_starter/features/account/widgets/account_us
 import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
@@ -32,6 +33,7 @@ class AccountScreen extends StatelessWidget {
         storageService: InjectorModule.locator<StorageService>(),
         reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
         messagingService: InjectorModule.locator<MessagingService>(),
+        localNotifications: InjectorModule.locator<LocalNotificationsService>(),
       ),
       child: const AccountScreenView(),
     );
@@ -124,7 +126,7 @@ class AccountScreenViewState extends State<AccountScreenView>
         }
       },
       child: Scaffold(
-        backgroundColor: appBackground,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SafeArea(
           bottom: false,
           child: Stack(
@@ -159,15 +161,13 @@ class AccountScreenViewState extends State<AccountScreenView>
                               AccountMenuSection(
                                 onNotificationsToggle: _onNotificationsToggle,
                                 onShareProgress:
-                                    AccountScreenDelegate.shareTodayProgress,
+                                    AccountScreenDelegate.onShareProgressTap,
                                 onComingSoon: AccountScreenDelegate.comingSoon,
                               ),
                               const SizedBox(height: 18),
                               AccountLogoutFooter(
                                 onDeletePressed: () =>
-                                    AccountScreenDelegate.confirmDeleteAccount(
-                                      context,
-                                    ),
+                                    _delegate.deleteAccount(context),
                                 onLogOutPressed: () =>
                                     _delegate.logOut(context),
                               ),

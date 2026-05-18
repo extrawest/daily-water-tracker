@@ -5,9 +5,10 @@ class AccountMenuDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(
-      context,
-    ).colorScheme.outlineVariant.withValues(alpha: 0.16);
+    final theme = Theme.of(context);
+    final color =
+        theme.dividerTheme.color ??
+        theme.colorScheme.outlineVariant.withValues(alpha: 0.85);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(height: 1, color: color),

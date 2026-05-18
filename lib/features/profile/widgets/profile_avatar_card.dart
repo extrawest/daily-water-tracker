@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 class ProfileAvatarCard extends StatelessWidget {
   const ProfileAvatarCard({
@@ -26,17 +28,7 @@ class ProfileAvatarCard extends StatelessWidget {
     final hasPhoto = photoUrl.trim().isNotEmpty;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C000000),
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: appCardDecoration(context),
       child: Column(
         children: [
           SizedBox(
@@ -52,14 +44,14 @@ class ProfileAvatarCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF68B5F4), Color(0xFF028FE8)],
+                        colors: AppPalette.avatarGradientColors,
                       ),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(3),
                       child: ClipOval(
                         child: ColoredBox(
-                          color: Colors.white,
+                          color: context.appColors.cardSurface,
                           child: Stack(
                             children: [
                               if (hasPhoto)
@@ -79,7 +71,9 @@ class ProfileAvatarCard extends StatelessWidget {
                               if (isLoading)
                                 Positioned.fill(
                                   child: ColoredBox(
-                                    color: Colors.white.withValues(alpha: 0.62),
+                                    color: context.appColors.cardSurface.withValues(
+                                      alpha: 0.62,
+                                    ),
                                   ),
                                 ),
                             ],
@@ -94,7 +88,7 @@ class ProfileAvatarCard extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: Material(
-                      color: Colors.white,
+                      color: context.appColors.cardSurface,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -105,7 +99,7 @@ class ProfileAvatarCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.black.withValues(alpha: 0.08),
+                              color: AppPalette.blackShade.withValues(alpha: 0.08),
                             ),
                           ),
                           child: const Icon(
@@ -152,7 +146,7 @@ class _AvatarPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: appBackground,
+      color: context.appColors.avatarPlaceholderBg,
       child: Icon(
         Icons.person_rounded,
         size: 42,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 class AccountProfileHeader extends StatelessWidget {
   const AccountProfileHeader({
@@ -145,27 +148,14 @@ class _Avatar extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF68B5F4),
-                      Color(0xFF028FE8),
-                    ],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
+                  gradient: AppDecorations.avatar,
+                  boxShadow: AppShadows.softElevation(),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(3),
                   child: ClipOval(
                     child: ColoredBox(
-                      color: Colors.white,
+                      color: context.appColors.cardSurface,
                       child: Stack(
                         children: [
                           if (hasPhoto)
@@ -183,7 +173,9 @@ class _Avatar extends StatelessWidget {
                           if (isLoading)
                             Positioned.fill(
                               child: ColoredBox(
-                                color: Colors.white.withValues(alpha: 0.60),
+                                color: context.appColors.cardSurface.withValues(
+                                  alpha: 0.60,
+                                ),
                                 child: const SizedBox.shrink(),
                               ),
                             ),
@@ -200,7 +192,7 @@ class _Avatar extends StatelessWidget {
             bottom: -2,
             child: isEditable
                 ? Material(
-                    color: Colors.white,
+                    color: context.appColors.cardSurface,
                     shape: const CircleBorder(),
                     elevation: 0,
                     child: InkWell(
@@ -212,7 +204,7 @@ class _Avatar extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.black.withValues(alpha: 0.08),
+                            color: AppPalette.blackShade.withValues(alpha: 0.08),
                           ),
                         ),
                         child: const Icon(
@@ -237,7 +229,7 @@ class _AvatarPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: appBackground,
+      color: context.appColors.avatarPlaceholderBg,
       child: Icon(
         Icons.person_rounded,
         size: 36,
@@ -256,17 +248,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: appCardDecoration(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: child,

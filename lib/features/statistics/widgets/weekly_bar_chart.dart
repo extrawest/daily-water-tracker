@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
 
 class WeeklyBarChart extends StatelessWidget {
@@ -21,7 +22,7 @@ class WeeklyBarChart extends StatelessWidget {
     WaterProgressIndicator.gradientHeadDeep,
   ];
 
-  static const Color _stubGrey = Color(0x229E9E9E);
+  static const Color _stubGrey = AppPalette.chartStubGrey;
   static const double _barWidth = 18;
   static const BorderRadius _radius = BorderRadius.vertical(
     top: Radius.circular(8),
@@ -95,7 +96,8 @@ class WeeklyBarChart extends StatelessWidget {
     return BarTouchData(
       enabled: true,
       touchTooltipData: BarTouchTooltipData(
-        getTooltipColor: (_) => const Color(0xFF2C2C2E).withValues(alpha: 0.95),
+        getTooltipColor: (_) =>
+            AppPalette.chartTooltipBackground.withValues(alpha: 0.95),
         tooltipPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 10,
@@ -109,8 +111,8 @@ class WeeklyBarChart extends StatelessWidget {
 
           return BarTooltipItem(
             '$ml ml\n',
-            const TextStyle(
-              color: Colors.white,
+            TextStyle(
+              color: AppPalette.white,
               fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
@@ -119,16 +121,16 @@ class WeeklyBarChart extends StatelessWidget {
                 TextSpan(
                   text: '$remain ml left',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: AppPalette.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w500,
                     fontSize: 11,
                   ),
                 ),
               if (remain == 0)
-                const TextSpan(
+                TextSpan(
                   text: 'Goal reached! 🎉',
                   style: TextStyle(
-                    color: Color(0xFF4ADE80),
+                    color: AppPalette.chartPositive,
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
                   ),

@@ -50,7 +50,7 @@ class StatisticsIntakeBreakdownCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: StatisticsSummaryMetricCard.tilePadding,
-      decoration: StatisticsSummaryMetricCard.tileDecoration,
+      decoration: StatisticsSummaryMetricCard.tileDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -99,13 +99,7 @@ class _BreakdownRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lineColor = waterSheetHydrationLineColor(row.drinkType);
-    final track =
-        Color.lerp(
-          Theme.of(context).colorScheme.surfaceContainerHighest,
-          Colors.white,
-          0.35,
-        ) ??
-        const Color(0xFFE8ECF0);
+    final track = Theme.of(context).colorScheme.surfaceContainerHighest;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

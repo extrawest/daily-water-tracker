@@ -58,7 +58,7 @@ class DailyGoalSection extends StatelessWidget {
               trackHeight: 5,
               activeTrackColor: brandBlue,
               inactiveTrackColor: brandBlue.withValues(alpha: 0.22),
-              thumbColor: Colors.white,
+              thumbColor: white,
               overlayColor: brandBlue.withValues(alpha: 0.16),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 13),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),

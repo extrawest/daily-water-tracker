@@ -43,7 +43,7 @@ class _MessagingListenersState extends State<MessagingListeners> {
       if (!mounted) return;
       await ReminderSchedulerService.ensureTimeZonesInitialized();
       await _localNotifications.ensureAndroidSchedulingPermissions();
-      await _localNotifications.requestIosNotificationPermissions();
+      await _localNotifications.requestOsNotificationPermissions();
       if (mounted && _auth.currentUser != null) {
         await InjectorModule.locator<ReminderSchedulerService>()
             .rescheduleReminders();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 // ignore: avoid_classes_with_only_static_members
 class AppSnackBar {
@@ -51,11 +52,11 @@ class AppSnackBar {
       context,
       dismissAfter: dismissAfter,
       icon: Icons.check_circle_outline,
-      iconColor: const Color(0xFF1B9A59),
+      iconColor: AppPalette.successGreen,
       title: title,
       message: message,
       background: Theme.of(context).colorScheme.surface,
-      borderColor: const Color(0xFF1B9A59).withValues(alpha: 0.28),
+      borderColor: AppPalette.successGreen.withValues(alpha: 0.28),
     );
   }
 

@@ -9,6 +9,8 @@ import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.d
 import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
 import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
 import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
@@ -27,8 +29,8 @@ Future<void> showEditWaterRecordSheet(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    backgroundColor: AppDecorations.transparent,
+    barrierColor: AppDecorations.modalBarrier(),
     builder: (ctx) {
       final maxH = MediaQuery.sizeOf(ctx).height * 0.92;
       final sheet = EditWaterRecordSheet(
@@ -200,15 +202,16 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    const graphite = WaterProgressIndicator.valueGraphite;
-    const muted = WaterProgressIndicator.labelMuted;
+    final colors = context.appColors;
+    final graphite = colors.progressValueText;
+    final muted = colors.progressLabelMuted;
 
     final theme = Theme.of(context).textTheme;
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       child: Material(
-        color: Colors.white,
+        color: colors.sheetSurface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,7 +239,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
                       decoration: BoxDecoration(
-                        color: kWaterSheetCardBg,
+                        color: context.appColors.waterSheetCardBg,
                         borderRadius: BorderRadius.circular(
                           kWaterSheetCardRadius,
                         ),
@@ -262,7 +265,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                     Container(
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: kWaterSheetCardBg,
+                        color: context.appColors.waterSheetCardBg,
                         borderRadius: BorderRadius.circular(
                           kWaterSheetCardRadius,
                         ),
@@ -292,7 +295,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                                       children: [
                                         Text(
                                           '$_volume',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 52,
                                             height: 1.0,
                                             fontWeight: FontWeight.w200,

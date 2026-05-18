@@ -4,7 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc_project_starter/common/assets.dart';
 import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
+import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
 
 const String _kBottomNavStatisticsPng =
     'assets/images/ic_statistics_nav_bar.png';
@@ -129,18 +132,13 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.navBarSurface,
         borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C000000),
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
-        ],
+        boxShadow: colors.navBarShadow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppBottomNavBar._pillRadius),
@@ -209,30 +207,6 @@ class _PlusButton extends StatelessWidget {
 
   final bool selected;
 
-  static const List<Color> _fabGradient = [
-    Color(0xFF58ADF5),
-    Color(0xFF0178D9),
-  ];
-
-  static const List<BoxShadow> _fabShadows = [
-    BoxShadow(
-      color: Color(0x0C000000),
-      blurRadius: 12,
-      offset: Offset(0, 6),
-    ),
-    BoxShadow(
-      color: Color(0xD00178D9),
-      blurRadius: 20,
-      spreadRadius: -19,
-      offset: Offset(0, 15),
-    ),
-    BoxShadow(
-      color: Color(0x660178D9),
-      blurRadius: 34,
-      spreadRadius: -22,
-      offset: Offset(0, 19),
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -242,14 +216,10 @@ class _PlusButton extends StatelessWidget {
       height: AppBottomNavBar._fabSize,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppBottomNavBar._fabRadius),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: _fabGradient,
-        ),
-        boxShadow: _fabShadows,
+        gradient: AppDecorations.navFab,
+        boxShadow: AppShadows.navFab,
       ),
-      child: const Icon(Icons.add, color: Colors.white, size: 60),
+      child: const Icon(Icons.add, color: AppPalette.white, size: 60),
     );
   }
 }
