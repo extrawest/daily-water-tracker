@@ -13,7 +13,6 @@ import 'package:flutter_bloc_project_starter/features/account/widgets/account_lo
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_logout_ui_freeze.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_section.dart';
 import 'package:flutter_bloc_project_starter/features/account/widgets/account_user_info_section.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';

@@ -7,6 +7,7 @@ import 'package:flutter_bloc_project_starter/common/router.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
+import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
 import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_cubit.dart';
 import 'package:flutter_bloc_project_starter/features/profile/cubit/profile_state.dart';
@@ -17,10 +18,8 @@ import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_pe
 import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_physical_section.dart';
 import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
 import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_stat_tiles.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
 
 class ProfileScreen extends StatefulWidget {

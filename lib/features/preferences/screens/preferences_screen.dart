@@ -14,7 +14,6 @@ import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferen
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/daily_goal_section.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/drink_presets_section.dart';
 import 'package:flutter_bloc_project_starter/features/preferences/widgets/reminder_settings_section.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
 import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
