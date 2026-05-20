@@ -22,8 +22,8 @@ import 'package:daily_water_tracker/features/profile/widgets/profile_physical_se
 import 'package:daily_water_tracker/features/profile/widgets/profile_section_card.dart';
 import 'package:daily_water_tracker/features/profile/widgets/profile_stat_tiles.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
-import 'package:daily_water_tracker/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -60,8 +60,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return BlocProvider(
       create: (_) => ProfileCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreService: InjectorModule.locator<FirestoreService>(),
-        storageService: InjectorModule.locator<StorageService>(),
+        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+        storageRepository: InjectorModule.locator<StorageRepository>(),
       )..initialize(),
       child: BlocConsumer<ProfileCubit, ProfileState>(
         listener: (context, state) =>

@@ -21,11 +21,11 @@ import 'package:daily_water_tracker/features/account/widgets/account_menu_sectio
 import 'package:daily_water_tracker/features/account/widgets/account_user_info_section.dart';
 import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
-import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
-import 'package:daily_water_tracker/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
 import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -36,10 +36,10 @@ class AccountScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => AccountCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreService: InjectorModule.locator<FirestoreService>(),
-        storageService: InjectorModule.locator<StorageService>(),
+        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+        storageRepository: InjectorModule.locator<StorageRepository>(),
         reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
-        messagingService: InjectorModule.locator<MessagingService>(),
+        messagingRepository: InjectorModule.locator<MessagingRepository>(),
         localNotifications: InjectorModule.locator<LocalNotificationsService>(),
         accountDeletionService:
             InjectorModule.locator<UserAccountDeletionService>(),

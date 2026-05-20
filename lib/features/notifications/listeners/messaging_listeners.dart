@@ -8,7 +8,7 @@ import 'package:daily_water_tracker/common/router.dart';
 import 'package:daily_water_tracker/common/utils/local_notification_route_actions.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
-import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 class MessagingListeners extends StatefulWidget {
@@ -24,8 +24,8 @@ class MessagingListeners extends StatefulWidget {
 }
 
 class _MessagingListenersState extends State<MessagingListeners> {
-  final MessagingService _messaging =
-      InjectorModule.locator<MessagingService>();
+  final MessagingRepository _messaging =
+      InjectorModule.locator<MessagingRepository>();
   final AuthService _auth = InjectorModule.locator<AuthService>();
   final LocalNotificationsService _localNotifications =
       InjectorModule.locator<LocalNotificationsService>();
@@ -107,11 +107,11 @@ class _MessagingListenersState extends State<MessagingListeners> {
   void _routeFromMessage(RemoteMessage message) {
     final isSignedIn = _messaging.currentUser != null;
     if (!isSignedIn) {
-      _messaging.setPendingRoute(MessagingService.routeFromMessage(message));
+      _messaging.setPendingRoute(MessagingRepository.routeFromMessage(message));
       goRouter.go(loginRoute);
       return;
     }
-    final route = MessagingService.routeFromMessage(message);
+    final route = MessagingRepository.routeFromMessage(message);
     _routeByName(route);
   }
 

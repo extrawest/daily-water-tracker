@@ -13,7 +13,7 @@ import 'package:daily_water_tracker/features/locale/widgets/locale_rebuild.dart'
 import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:daily_water_tracker/features/statistics/cubit/statistics_cubit.dart';
 import 'package:daily_water_tracker/features/statistics/screens/statistics_screen.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -31,7 +31,7 @@ class HomeScreen extends StatelessWidget {
         BlocProvider(create: (_) => MainNavCubit(initialTab: initialTab)),
         BlocProvider(
           create: (_) => HomeCubit(
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
             analytics: InjectorModule.locator<AnalyticsService>(),
             reminderScheduler:
                 InjectorModule.locator<ReminderSchedulerService>(),
@@ -39,7 +39,7 @@ class HomeScreen extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => StatisticsCubit(
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
         ),
       ],

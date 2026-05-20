@@ -8,11 +8,11 @@ import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
-import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
-import 'package:daily_water_tracker/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
 import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
 import 'package:daily_water_tracker/features/account/widgets/account_user_display.dart';
 import 'package:image_picker/image_picker.dart';
@@ -22,23 +22,23 @@ import 'account_state.dart';
 class AccountCubit extends Cubit<AccountState> {
   AccountCubit({
     required AuthService authService,
-    required FirestoreService firestoreService,
-    required StorageService storageService,
+    required FirestoreRepository firestoreRepository,
+    required StorageRepository storageRepository,
     required ReminderSchedulerService reminderScheduler,
-    required MessagingService messagingService,
+    required MessagingRepository messagingRepository,
     required LocalNotificationsService localNotifications,
     required UserAccountDeletionService accountDeletionService,
     ImagePicker? imagePicker,
   }) : _authService = authService,
-       _firestoreService = firestoreService,
-       _storageService = storageService,
+       _firestoreRepository = firestoreRepository,
+       _storageRepository = storageRepository,
        _reminderScheduler = reminderScheduler,
-       _messagingService = messagingService,
+       _messagingRepository = messagingRepository,
        _localNotifications = localNotifications,
        _accountDeletionService = accountDeletionService,
        _imagePicker = imagePicker ?? ImagePicker(),
        super(const AccountState()) {
-    _profileSub = _firestoreService.watchUserProfile().listen(
+    _profileSub = _firestoreRepository.watchUserProfile().listen(
       _onProfile,
       onError: (_) {},
     );
@@ -46,10 +46,10 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   final AuthService _authService;
-  final FirestoreService _firestoreService;
-  final StorageService _storageService;
+  final FirestoreRepository _firestoreRepository;
+  final StorageRepository _storageRepository;
   final ReminderSchedulerService _reminderScheduler;
-  final MessagingService _messagingService;
+  final MessagingRepository _messagingRepository;
   final LocalNotificationsService _localNotifications;
   final UserAccountDeletionService _accountDeletionService;
   final ImagePicker _imagePicker;
@@ -81,7 +81,7 @@ class AccountCubit extends Cubit<AccountState> {
 
     UserModel? profile;
     try {
-      profile = await _firestoreService.getUserProfile().timeout(
+      profile = await _firestoreRepository.getUserProfile().timeout(
         _logoutProfileTimeout,
         onTimeout: () => null,
       );
@@ -187,7 +187,7 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   Future<void> _recomputeNotifications(UserModel? profile) async {
-    final p = profile ?? await _firestoreService.getUserProfile();
+    final p = profile ?? await _firestoreRepository.getUserProfile();
     final os = await _localNotifications.areOsNotificationsEnabled();
     final pref = p?.notificationsEnabled ?? true;
     final effective = pref && os;
@@ -197,7 +197,7 @@ class AccountCubit extends Cubit<AccountState> {
         isNotificationPermissionBusy: false,
       ),
     );
-    unawaited(_messagingService.syncReminderTopicWithPreferences());
+    unawaited(_messagingRepository.syncReminderTopicWithPreferences());
   }
 
   Future<void> refreshOsNotificationSync() async {
@@ -210,7 +210,7 @@ class AccountCubit extends Cubit<AccountState> {
 
     try {
       if (!enable) {
-        await _firestoreService.updateUserProfile(notificationsEnabled: false);
+        await _firestoreRepository.updateUserProfile(notificationsEnabled: false);
         await _reminderScheduler.cancelAllReminders();
         await _recomputeNotifications(null);
         return false;
@@ -221,7 +221,7 @@ class AccountCubit extends Cubit<AccountState> {
         osGranted = await _localNotifications.requestOsNotificationPermissions();
       }
       if (!osGranted && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-        final settings = await _messagingService.requestPermission();
+        final settings = await _messagingRepository.requestPermission();
         osGranted = settings.authorizationStatus == AuthorizationStatus.authorized ||
             settings.authorizationStatus == AuthorizationStatus.provisional;
         if (osGranted) {
@@ -230,9 +230,9 @@ class AccountCubit extends Cubit<AccountState> {
       }
 
       if (osGranted) {
-        await _firestoreService.updateUserProfile(notificationsEnabled: true);
+        await _firestoreRepository.updateUserProfile(notificationsEnabled: true);
         await _reminderScheduler.rescheduleReminders();
-        await _messagingService.syncReminderTopicWithPreferences();
+        await _messagingRepository.syncReminderTopicWithPreferences();
         await _recomputeNotifications(null);
         return false;
       }
@@ -280,12 +280,12 @@ class AccountCubit extends Cubit<AccountState> {
 
       final file = File(pickedFile.path);
 
-      final upload = await _storageService.uploadProfilePhoto(
+      final upload = await _storageRepository.uploadProfilePhoto(
         uid: user.uid,
         file: file,
       );
 
-      await _firestoreService.updateUserProfile(
+      await _firestoreRepository.updateUserProfile(
         photoId: upload.objectPath,
         photoUrl: upload.downloadUrl,
       );
@@ -331,9 +331,9 @@ class AccountCubit extends Cubit<AccountState> {
 
       const objectPathTemplate = 'users/{uid}/profile_{uid}.jpg';
       final objectPath = objectPathTemplate.replaceAll('{uid}', user.uid);
-      await _storageService.removeProfilePhoto(objectPath: objectPath);
+      await _storageRepository.removeProfilePhoto(objectPath: objectPath);
 
-      await _firestoreService.updateUserProfile(
+      await _firestoreRepository.updateUserProfile(
         clearPhotoId: true,
         clearPhotoUrl: true,
       );

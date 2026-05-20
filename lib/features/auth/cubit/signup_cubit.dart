@@ -5,21 +5,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import 'signup_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
   final AuthService _authService;
-  final FirestoreService _firestoreService;
+  final FirestoreRepository _firestoreRepository;
   static const Duration _postSignUpSyncTimeout = Duration(seconds: 3);
 
   SignUpCubit({
     required AuthService authService,
-    required FirestoreService firestoreService,
+    required FirestoreRepository firestoreRepository,
   }) : _authService = authService,
-       _firestoreService = firestoreService,
+       _firestoreRepository = firestoreRepository,
        super(const SignUpInitial());
 
   Future<void> signUp({
@@ -304,7 +304,7 @@ class SignUpCubit extends Cubit<SignUpState> {
       dailyGoalMl: 3000,
     );
 
-    await _firestoreService.saveUserProfile(profile);
+    await _firestoreRepository.saveUserProfile(profile);
   }
 
   String _nameFromEmail(String email) {

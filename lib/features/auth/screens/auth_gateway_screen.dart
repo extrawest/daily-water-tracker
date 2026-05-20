@@ -17,8 +17,8 @@ import 'package:daily_water_tracker/features/auth/widgets/widgets.dart';
 import 'package:daily_water_tracker/features/theme/decorations.dart';
 import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
-import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:go_router/go_router.dart';
@@ -77,13 +77,13 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
         BlocProvider(
           create: (_) => LoginCubit(
             authService: InjectorModule.locator<AuthService>(),
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
         ),
         BlocProvider(
           create: (_) => SignUpCubit(
             authService: InjectorModule.locator<AuthService>(),
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
         ),
       ],
@@ -98,7 +98,7 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               }
 
               if (state is LoginSuccess) {
-                final pending = InjectorModule.locator<MessagingService>()
+                final pending = InjectorModule.locator<MessagingRepository>()
                     .consumePendingRoute();
                 if ((pending ?? '').trim() == 'account') {
                   context.go(accountRoute);
@@ -119,7 +119,7 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               }
 
               if (state is SignUpSuccess) {
-                final pending = InjectorModule.locator<MessagingService>()
+                final pending = InjectorModule.locator<MessagingRepository>()
                     .consumePendingRoute();
                 if ((pending ?? '').trim() == 'account') {
                   context.go(accountRoute);

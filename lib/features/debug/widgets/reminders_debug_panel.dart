@@ -12,7 +12,7 @@ import 'package:daily_water_tracker/features/preferences/reminder_messages.dart'
 import 'package:daily_water_tracker/features/theme/theme_info.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 import 'package:intl/intl.dart';
@@ -29,8 +29,8 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
       InjectorModule.locator<ReminderSchedulerService>();
   final LocalNotificationsService _local =
       InjectorModule.locator<LocalNotificationsService>();
-  final FirestoreService _firestore =
-      InjectorModule.locator<FirestoreService>();
+  final FirestoreRepository _firestore =
+      InjectorModule.locator<FirestoreRepository>();
   final AuthService _auth = InjectorModule.locator<AuthService>();
 
   static final _dateFmt = DateFormat('yyyy-MM-dd HH:mm:ss');

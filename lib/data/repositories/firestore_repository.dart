@@ -11,14 +11,14 @@ import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
 import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
-import 'package:intl/intl.dart';
 
-class FirestoreService {
+/// Firestore-backed persistence for user profile, hydration logs and statistics
+class FirestoreRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
   final AnalyticsService _analytics;
 
-  FirestoreService({
+  FirestoreRepository({
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
     required AnalyticsService analytics,
@@ -52,10 +52,7 @@ class FirestoreService {
     await _usersCollection.doc(user.id).set(payload, SetOptions(merge: true));
   }
 
-  /// Merges Auth identity into `users/{uid}` and bumps [last_login].
-  ///
-  /// Use after email/social sign-in and on cold start when a session exists, so the root user
-  /// document is materialized (Firestore allows sub-collections under a “missing” parent doc).
+  /// Merges Auth identity into `users/{uid}` and bumps [last_login]
   Future<void> syncUserRootFromAuth() async {
     final user = _auth.currentUser;
     final doc = _userDocOrNull;

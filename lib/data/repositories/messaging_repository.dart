@@ -3,25 +3,26 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class MessagingService {
-  MessagingService({
+/// FCM token, topic subscription and deep-link route coordination for push
+class MessagingRepository {
+  MessagingRepository({
     required FirebaseMessaging messaging,
     required AuthService authService,
-    required FirestoreService firestoreService,
+    required FirestoreRepository firestoreRepository,
     required LocalNotificationsService localNotifications,
   })  : _messaging = messaging,
         _authService = authService,
-        _firestoreService = firestoreService,
+        _firestoreRepository = firestoreRepository,
         _localNotifications = localNotifications;
 
   final FirebaseMessaging _messaging;
   final AuthService _authService;
-  final FirestoreService _firestoreService;
+  final FirestoreRepository _firestoreRepository;
   final LocalNotificationsService _localNotifications;
 
   StreamSubscription<String>? _tokenRefreshSub;
@@ -75,7 +76,6 @@ class MessagingService {
     if (_started) return;
     _started = true;
 
-    // Always try to persist the latest token when a user is logged in.
     await syncTokenNow();
 
     _tokenRefreshSub = _messaging.onTokenRefresh.listen((token) async {
@@ -104,7 +104,7 @@ class MessagingService {
     if (trimmed.isEmpty) return;
 
     try {
-      await _firestoreService.updateUserProfile(fcmToken: trimmed);
+      await _firestoreRepository.updateUserProfile(fcmToken: trimmed);
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
@@ -113,14 +113,14 @@ class MessagingService {
     }
   }
 
-  /// Subscribes to `reminder` only when Firestore allows reminders **and** OS notification permission is granted.
+  /// Subscribes to `reminder` when Firestore allows reminders and OS permission is granted.
   Future<void> syncReminderTopicWithPreferences() async {
     if (_authService.currentUser == null) {
       _lastSyncedReminderTopicSubscribed = null;
       return;
     }
     try {
-      final profile = await _firestoreService.getUserProfile();
+      final profile = await _firestoreRepository.getUserProfile();
       final os = await _localNotifications.areOsNotificationsEnabled();
       final pref = profile?.notificationsEnabled ?? true;
       final shouldSubscribe = pref && os;
@@ -141,35 +141,32 @@ class MessagingService {
     }
   }
 
-  /// Whether FCM “reminder” pushes should be surfaced (foreground mirror / UI).
+  /// Whether FCM reminder pushes should be surfaced (foreground mirror / UI).
   Future<bool> remoteReminderNotificationsAllowed() async {
     if (_authService.currentUser == null) return false;
-    final profile = await _firestoreService.getUserProfile();
+    final profile = await _firestoreRepository.getUserProfile();
     if (profile != null && !profile.notificationsEnabled) return false;
     return _localNotifications.areOsNotificationsEnabled();
   }
 
-  /// Routes are handled in UI layer; here we only expose streams/hooks.
   Stream<RemoteMessage> get onForegroundMessage => FirebaseMessaging.onMessage;
 
-  Stream<RemoteMessage> get onMessageOpenedApp => FirebaseMessaging.onMessageOpenedApp;
+  Stream<RemoteMessage> get onMessageOpenedApp =>
+      FirebaseMessaging.onMessageOpenedApp;
 
   Future<RemoteMessage?> getInitialMessage() => _messaging.getInitialMessage();
 
-  /// Store a pending navigation route (used for terminated-state taps).
   void setPendingRoute(String? route) {
     final trimmed = (route ?? '').trim();
     _pendingRoute = trimmed.isEmpty ? null : trimmed;
   }
 
-  /// Returns and clears any pending route.
   String? consumePendingRoute() {
     final v = _pendingRoute;
     _pendingRoute = null;
     return v;
   }
 
-  /// Returns the pending route without clearing it.
   String? peekPendingRoute() => _pendingRoute;
 
   static String? routeFromMessage(RemoteMessage message) {
@@ -178,13 +175,10 @@ class MessagingService {
     return raw?.toString().trim();
   }
 
-  /// Convenience: whether the incoming message was tapped from system tray.
   static bool isNotificationTap(RemoteMessage message) {
-    // When opened from tray, message contains a notification or data.
     return message.notification != null || message.data.isNotEmpty;
   }
 
-  /// Optional: subscribe to a topic (deferred per your request).
   Future<void> subscribeToTopic(String topic) async {
     if (topic == 'reminder') {
       _lastSyncedReminderTopicSubscribed = null;
@@ -195,7 +189,6 @@ class MessagingService {
     }
   }
 
-  /// Optional: unsubscribe from topic.
   Future<void> unsubscribeFromTopic(String topic) async {
     if (topic == 'reminder') {
       _lastSyncedReminderTopicSubscribed = null;
@@ -208,7 +201,5 @@ class MessagingService {
 
   bool get isReminderTopicSubscribed => _reminderTopicSubscribed;
 
-  /// Helpful for debugging auth state decisions during routing.
   User? get currentUser => _authService.currentUser;
 }
-

@@ -8,7 +8,7 @@ import 'package:daily_water_tracker/features/preferences/reminder_messages.dart'
 import 'package:daily_water_tracker/features/preferences/services/reminder_quiet_hours.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -18,18 +18,18 @@ import 'package:timezone/timezone.dart' as tz;
 class ReminderSchedulerService {
   ReminderSchedulerService({
     required AuthService authService,
-    required FirestoreService firestoreService,
+    required FirestoreRepository firestoreRepository,
     required LocalNotificationsService localNotifications,
     required bool Function() isDevBuild,
     Future<void> Function()? onAfterReminderPipeline,
   })  : _auth = authService,
-        _firestore = firestoreService,
+        _firestore = firestoreRepository,
         _local = localNotifications,
         _isDevBuild = isDevBuild,
         _onAfterReminderPipeline = onAfterReminderPipeline;
 
   final AuthService _auth;
-  final FirestoreService _firestore;
+  final FirestoreRepository _firestore;
   final LocalNotificationsService _local;
   final bool Function() _isDevBuild;
   final Future<void> Function()? _onAfterReminderPipeline;

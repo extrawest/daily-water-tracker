@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 
 import 'debug_state.dart';
 
 class DebugCubit extends Cubit<DebugState> {
-  DebugCubit({required MessagingService messaging})
+  DebugCubit({required MessagingRepository messaging})
     : _messaging = messaging,
       super(const DebugState.initial());
 
-  final MessagingService _messaging;
+  final MessagingRepository _messaging;
 
   Future<void> load() async {
     emit(state.copyWith(loadingToken: true));

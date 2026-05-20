@@ -18,7 +18,7 @@ import 'package:daily_water_tracker/features/preferences/widgets/daily_goal_sect
 import 'package:daily_water_tracker/features/preferences/widgets/drink_presets_section.dart';
 import 'package:daily_water_tracker/features/preferences/widgets/reminder_settings_section.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
@@ -36,7 +36,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     return BlocProvider(
       create: (_) => PreferencesCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreService: InjectorModule.locator<FirestoreService>(),
+        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
         reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
       )..initialize(),
       child: BlocConsumer<PreferencesCubit, PreferencesState>(

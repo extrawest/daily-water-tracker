@@ -9,7 +9,7 @@ import 'package:daily_water_tracker/features/account/cubit/account_state.dart';
 import 'package:daily_water_tracker/features/account/widgets/account_profile_header.dart';
 import 'package:daily_water_tracker/features/account/widgets/account_user_display.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AccountUserInfoSection extends StatelessWidget {
@@ -25,7 +25,7 @@ class AccountUserInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
-      stream: InjectorModule.locator<FirestoreService>().watchUserProfile(),
+      stream: InjectorModule.locator<FirestoreRepository>().watchUserProfile(),
       builder: (context, snapshot) {
         final freeze = logoutFreeze;
         if (signingOut && freeze != null) {

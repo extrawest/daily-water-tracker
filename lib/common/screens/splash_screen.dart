@@ -6,7 +6,7 @@ import 'package:daily_water_tracker/common/assets.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/features/splash/cubit/splash_cubit.dart';
 import 'package:daily_water_tracker/features/splash/cubit/splash_state.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
 
@@ -57,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return BlocProvider(
       create: (context) {
         final cubit = SplashCubit(
-          firestoreService: InjectorModule.locator<FirestoreService>(),
+          firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
         );
         // On Android the splash init may complete "immediately" and emit a navigation state
         // before BlocListener subscribes. Running it post-frame guarantees the listener catches it.

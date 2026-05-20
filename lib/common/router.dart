@@ -17,7 +17,7 @@ import 'package:daily_water_tracker/features/preferences/screens/preferences_scr
 import 'package:daily_water_tracker/features/profile/screens/profile_screen.dart';
 import 'package:daily_water_tracker/features/statistics/cubit/statistics_cubit.dart';
 import 'package:daily_water_tracker/features/statistics/screens/statistics_screen.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';
@@ -142,7 +142,7 @@ final goRouter = GoRouter(
         key: state.pageKey,
         child: BlocProvider(
           create: (_) => StatisticsCubit(
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
           child: const StatisticsScreen(),
         ),
@@ -159,7 +159,7 @@ final goRouter = GoRouter(
           key: state.pageKey,
           child: BlocProvider(
             create: (_) => HistoryCubit(
-              firestoreService: InjectorModule.locator<FirestoreService>(),
+              firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
             ),
             child: HistoryScreen(homeCubit: homeCubit),
           ),

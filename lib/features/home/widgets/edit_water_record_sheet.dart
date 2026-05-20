@@ -16,7 +16,7 @@ import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 import 'package:daily_water_tracker/features/theme/decorations.dart';
 import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 
 const int _kVolumeStep = 50;
 const int _kVolumeMin = 1;
@@ -120,7 +120,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
           calendarDay: _calendarDay,
         );
       } else {
-        await InjectorModule.locator<FirestoreService>().updateDayWaterEntry(
+        await InjectorModule.locator<FirestoreRepository>().updateDayWaterEntry(
           calendarDay: _calendarDay,
           recordKey: widget.record.recordKey,
           volumeMl: _volume,
@@ -171,7 +171,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
           calendarDay: _calendarDay,
         );
       } else {
-        await InjectorModule.locator<FirestoreService>().deleteDayWaterEntry(
+        await InjectorModule.locator<FirestoreRepository>().deleteDayWaterEntry(
           calendarDay: _calendarDay,
           recordKey: widget.record.recordKey,
         );

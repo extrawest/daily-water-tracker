@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import 'login_state.dart';
@@ -12,13 +12,13 @@ import 'login_state.dart';
 class LoginCubit extends Cubit<LoginState> {
   LoginCubit({
     required AuthService authService,
-    required FirestoreService firestoreService,
+    required FirestoreRepository firestoreRepository,
   }) : _authService = authService,
-       _firestoreService = firestoreService,
+       _firestoreRepository = firestoreRepository,
        super(const LoginInitial());
 
   final AuthService _authService;
-  final FirestoreService _firestoreService;
+  final FirestoreRepository _firestoreRepository;
   static const Duration _postLoginSyncTimeout = Duration(seconds: 3);
 
   Future<void> signIn({
@@ -32,7 +32,7 @@ class LoginCubit extends Cubit<LoginState> {
         email: email,
         password: password,
       );
-      await _firestoreService.syncUserRootFromAuth().timeout(
+      await _firestoreRepository.syncUserRootFromAuth().timeout(
         _postLoginSyncTimeout,
         onTimeout: () => null,
       );
@@ -60,7 +60,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithGoogle();
-      await _firestoreService.syncUserRootFromAuth().timeout(
+      await _firestoreRepository.syncUserRootFromAuth().timeout(
         _postLoginSyncTimeout,
         onTimeout: () => null,
       );
@@ -121,7 +121,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithFacebook();
-      await _firestoreService.syncUserRootFromAuth().timeout(
+      await _firestoreRepository.syncUserRootFromAuth().timeout(
         _postLoginSyncTimeout,
         onTimeout: () => null,
       );
@@ -182,7 +182,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginLoading());
     try {
       await _authService.signInWithApple();
-      await _firestoreService.syncUserRootFromAuth().timeout(
+      await _firestoreRepository.syncUserRootFromAuth().timeout(
         _postLoginSyncTimeout,
         onTimeout: () => null,
       );

@@ -6,7 +6,7 @@ import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
 import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
 import 'package:daily_water_tracker/features/locale/widgets/locale_rebuild.dart';
-import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import '../widgets/debug_section_card.dart';
@@ -27,7 +27,7 @@ class _DebugScreenState extends State<DebugScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          DebugCubit(messaging: InjectorModule.locator<MessagingService>())
+          DebugCubit(messaging: InjectorModule.locator<MessagingRepository>())
             ..load(),
       child: LocaleRebuild(
         builder: (context) => const _DebugScreenContent(),

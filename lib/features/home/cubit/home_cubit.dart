@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/services/analytics_service.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/common/utils/drink_presets_utils.dart';
-import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 import '../../../firebase/models/drink_type.dart';
@@ -15,10 +15,10 @@ import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit({
-    required FirestoreService firestoreService,
+    required FirestoreRepository firestoreRepository,
     required AnalyticsService analytics,
     required ReminderSchedulerService reminderScheduler,
-  }) : _firestoreService = firestoreService,
+  }) : _firestoreRepository = firestoreRepository,
        _analytics = analytics,
        _reminderScheduler = reminderScheduler,
        super(HomeState.initial()) {
@@ -29,10 +29,10 @@ class HomeCubit extends Cubit<HomeState> {
       (_) => syncAnchoredTodayIfNeeded(),
     );
 
-    _profileSub = _firestoreService.watchUserProfile().listen(
+    _profileSub = _firestoreRepository.watchUserProfile().listen(
       (profile) {
         if (profile == null) return;
-        unawaited(_firestoreService.reconcileAutoDailyGoalIfNeeded(profile));
+        unawaited(_firestoreRepository.reconcileAutoDailyGoalIfNeeded(profile));
         emit(
           state.copyWith(
             dailyLimitMl: profile.dailyWaterLimit,
@@ -54,7 +54,7 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  final FirestoreService _firestoreService;
+  final FirestoreRepository _firestoreRepository;
   final AnalyticsService _analytics;
   final ReminderSchedulerService _reminderScheduler;
   StreamSubscription<List<WaterRecordModel>>? _recordsSub;
@@ -120,7 +120,7 @@ class HomeCubit extends Cubit<HomeState> {
     required DrinkType drinkType,
   }) async {
     try {
-      await _firestoreService.addWaterRecord(
+      await _firestoreRepository.addWaterRecord(
         volumeMl: volumeMl,
         drinkType: drinkType,
       );
@@ -154,7 +154,7 @@ class HomeCubit extends Cubit<HomeState> {
     DateTime? calendarDay,
   }) async {
     try {
-      await _firestoreService.updateDayWaterEntry(
+      await _firestoreRepository.updateDayWaterEntry(
         calendarDay: calendarDay ?? state.selectedDate,
         recordKey: recordKey,
         volumeMl: volumeMl,
@@ -183,7 +183,7 @@ class HomeCubit extends Cubit<HomeState> {
     DateTime? calendarDay,
   }) async {
     try {
-      await _firestoreService.deleteDayWaterEntry(
+      await _firestoreRepository.deleteDayWaterEntry(
         calendarDay: calendarDay ?? state.selectedDate,
         recordKey: recordKey,
       );
@@ -208,7 +208,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   void _listenDayRecords(DateTime day) {
     _recordsSub?.cancel();
-    _recordsSub = _firestoreService
+    _recordsSub = _firestoreRepository
         .watchDayRecords(day)
         .listen(
           (records) {
