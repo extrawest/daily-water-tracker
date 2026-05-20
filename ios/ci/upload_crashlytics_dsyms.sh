@@ -7,6 +7,11 @@ GSP="${1:?Usage: upload_crashlytics_dsyms.sh <GoogleService-Info.plist>}"
 ROOT="${CM_BUILD_DIR:-$PWD}"
 ARCHIVE_DSYMS="${ROOT}/build/ios/archive/Runner.xcarchive/dSYMs"
 
+# Keep in sync with FirebaseCrashlytics in ios/Podfile.lock (fallback download).
+FIREBASE_IOS_SDK_VERSION="${FIREBASE_IOS_SDK_VERSION:-12.12.1}"
+UPLOAD_SYMBOLS_CACHE="${ROOT}/ios/ci/.crashlytics/upload-symbols"
+UPLOAD_SYMBOLS_URL="https://raw.githubusercontent.com/firebase/firebase-ios-sdk/${FIREBASE_IOS_SDK_VERSION}/Crashlytics/upload-symbols"
+
 # Symbols required for readable Flutter/Crashlytics stack traces.
 REQUIRED_DSYM_NAMES=(
   "Runner.app.dSYM"
@@ -19,14 +24,80 @@ if [[ ! -f "$GSP" ]]; then
   exit 1
 fi
 
-find_upload_symbols() {
-  find "${ROOT}/ios/Pods" "${ROOT}/ios/.symlinks" \
-    -path '*/FirebaseCrashlytics/upload-symbols' -type f 2>/dev/null | head -1
+is_upload_symbols_binary() {
+  local path="$1"
+  [[ -f "$path" && -s "$path" ]]
 }
 
-UPLOAD_SYMBOLS="$(find_upload_symbols)"
-if [[ -z "$UPLOAD_SYMBOLS" ]]; then
-  echo "FirebaseCrashlytics upload-symbols not found (Pods/SPM). Run pod install before build." >&2
+find_upload_symbols_in_tree() {
+  local dir="$1"
+  [[ -d "$dir" ]] || return 1
+  find "$dir" -path '*/Crashlytics/upload-symbols' -type f 2>/dev/null | head -1
+}
+
+# Search Pods, SPM checkouts, symlinks, build output, and Xcode DerivedData.
+find_upload_symbols() {
+  local candidate=""
+  local -a search_roots=(
+    "${ROOT}/ios/Pods"
+    "${ROOT}/ios/.symlinks"
+    "${ROOT}/build"
+    "${ROOT}/ios"
+  )
+
+  if [[ -d "${HOME}/Library/Developer/Xcode/DerivedData" ]]; then
+    search_roots+=("${HOME}/Library/Developer/Xcode/DerivedData")
+  fi
+
+  for dir in "${search_roots[@]}"; do
+    candidate="$(find_upload_symbols_in_tree "$dir" || true)"
+    if is_upload_symbols_binary "$candidate"; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+download_upload_symbols_fallback() {
+  mkdir -p "$(dirname "$UPLOAD_SYMBOLS_CACHE")"
+  echo "Downloading upload-symbols (Firebase iOS SDK ${FIREBASE_IOS_SDK_VERSION})..." >&2
+  if ! curl -fsSL "$UPLOAD_SYMBOLS_URL" -o "$UPLOAD_SYMBOLS_CACHE"; then
+    echo "Failed to download upload-symbols from ${UPLOAD_SYMBOLS_URL}" >&2
+    return 1
+  fi
+  chmod +x "$UPLOAD_SYMBOLS_CACHE"
+  if ! is_upload_symbols_binary "$UPLOAD_SYMBOLS_CACHE"; then
+    echo "Downloaded upload-symbols is empty or missing." >&2
+    return 1
+  fi
+  printf '%s\n' "$UPLOAD_SYMBOLS_CACHE"
+}
+
+resolve_upload_symbols() {
+  local found=""
+  if found="$(find_upload_symbols)"; then
+    chmod +x "$found" 2>/dev/null || true
+    echo "Using upload-symbols: ${found}" >&2
+    printf '%s\n' "$found"
+    return 0
+  fi
+
+  if is_upload_symbols_binary "$UPLOAD_SYMBOLS_CACHE"; then
+    chmod +x "$UPLOAD_SYMBOLS_CACHE" 2>/dev/null || true
+    echo "Using cached upload-symbols: ${UPLOAD_SYMBOLS_CACHE}" >&2
+    printf '%s\n' "$UPLOAD_SYMBOLS_CACHE"
+    return 0
+  fi
+
+  echo "upload-symbols not found in Pods/SPM/DerivedData; using GitHub fallback." >&2
+  download_upload_symbols_fallback
+}
+
+UPLOAD_SYMBOLS="$(resolve_upload_symbols)"
+if [[ -z "$UPLOAD_SYMBOLS" ]] || ! is_upload_symbols_binary "$UPLOAD_SYMBOLS"; then
+  echo "Could not locate or download Firebase Crashlytics upload-symbols." >&2
   exit 1
 fi
 

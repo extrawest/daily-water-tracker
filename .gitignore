@@ -67,6 +67,7 @@ app.*.map.json
 
 # Codemagic CI (fetch-signing-files output; never commit)
 /ios/ci/_cm_signing_profiles/
+/ios/ci/.crashlytics/
 
 # Firebase Flutter config
 # (options are generated; keep them in VCS if you use them)
