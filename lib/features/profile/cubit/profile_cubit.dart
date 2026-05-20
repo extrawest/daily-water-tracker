@@ -3,12 +3,14 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/features/profile/models/profile_gender.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'profile_state.dart';
@@ -16,18 +18,18 @@ import 'profile_state.dart';
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit({
     required AuthService authService,
-    required FirestoreService firestoreService,
-    required StorageService storageService,
+    required FirestoreRepository firestoreRepository,
+    required StorageRepository storageRepository,
     ImagePicker? imagePicker,
   }) : _authService = authService,
-       _firestoreService = firestoreService,
-       _storageService = storageService,
+       _firestoreRepository = firestoreRepository,
+       _storageRepository = storageRepository,
        _imagePicker = imagePicker ?? ImagePicker(),
        super(const ProfileLoading());
 
   final AuthService _authService;
-  final FirestoreService _firestoreService;
-  final StorageService _storageService;
+  final FirestoreRepository _firestoreRepository;
+  final StorageRepository _storageRepository;
   final ImagePicker _imagePicker;
 
   StreamSubscription<UserModel?>? _profileSub;
@@ -36,7 +38,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   Future<void> initialize() async {
     await _profileSub?.cancel();
-    _profileSub = _firestoreService.watchUserProfile().listen((profile) {
+    _profileSub = _firestoreRepository.watchUserProfile().listen((profile) {
       final authUser = _authUser;
       if (authUser == null || profile == null) return;
 
@@ -84,7 +86,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     try {
       final name = fullName.trim();
 
-      await _firestoreService.updateUserProfile(
+      await _firestoreRepository.updateUserProfile(
         userName: name.isEmpty ? null : name,
         clearFirstName: true,
         clearLastName: true,
@@ -105,7 +107,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         current.copyWith(
           isSaving: false,
-          errorMessage: 'Failed to save profile. Please try again.',
+          errorMessage: LocaleKeys.profile_error_save_failed,
         ),
       );
     }
@@ -130,11 +132,11 @@ class ProfileCubit extends Cubit<ProfileState> {
         return;
       }
 
-      final upload = await _storageService.uploadProfilePhoto(
+      final upload = await _storageRepository.uploadProfilePhoto(
         uid: user.uid,
         file: File(picked.path),
       );
-      await _firestoreService.updateUserProfile(
+      await _firestoreRepository.updateUserProfile(
         photoId: upload.objectPath,
         photoUrl: upload.downloadUrl,
       );
@@ -149,7 +151,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         current.copyWith(
           isPhotoLoading: false,
-          errorMessage: 'Failed to upload photo.',
+          errorMessage: LocaleKeys.profile_error_upload_photo,
         ),
       );
     }

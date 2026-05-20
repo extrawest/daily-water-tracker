@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/common/l10n/drink_type_l10n.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/home/coefficient_format.dart';
+import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 Future<void> showHydrationInfoSheet(BuildContext context) {
@@ -70,7 +74,7 @@ class HydrationInfoSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Hydration index',
+                    LocaleKeys.hydration_info_title.tr(),
                     textAlign: TextAlign.center,
                     style: theme.titleLarge?.copyWith(
                       color: graphite,
@@ -81,7 +85,7 @@ class HydrationInfoSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'How your drink counts toward the goal',
+                    LocaleKeys.hydration_info_subtitle.tr(),
                     textAlign: TextAlign.center,
                     style: theme.bodyMedium?.copyWith(
                       color: muted,
@@ -108,7 +112,7 @@ class HydrationInfoSheet extends StatelessWidget {
                             ),
                             children: [
                               TextSpan(
-                                text: 'Volume',
+                                text: LocaleKeys.hydration_info_formula_volume.tr(),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -121,7 +125,7 @@ class HydrationInfoSheet extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: 'Coefficient',
+                                text: LocaleKeys.hydration_info_formula_coefficient.tr(),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -133,8 +137,8 @@ class HydrationInfoSheet extends StatelessWidget {
                                   color: muted,
                                 ),
                               ),
-                              const TextSpan(
-                                text: 'Hydration',
+                              TextSpan(
+                                text: LocaleKeys.hydration_info_formula_hydration.tr(),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -145,7 +149,7 @@ class HydrationInfoSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Example: 300 ml × 0.8 = 240 ml counted toward your daily target.',
+                          LocaleKeys.hydration_info_example.tr(),
                           textAlign: TextAlign.center,
                           style: theme.bodySmall?.copyWith(
                             color: muted,
@@ -158,7 +162,7 @@ class HydrationInfoSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    'Default coefficients',
+                    LocaleKeys.hydration_info_defaults_title.tr(),
                     style: theme.titleSmall?.copyWith(
                       color: graphite,
                       fontWeight: FontWeight.w800,
@@ -169,11 +173,7 @@ class HydrationInfoSheet extends StatelessWidget {
                   ..._coefficientRows(graphite, muted, theme),
                   const SizedBox(height: 20),
                   Text(
-                    'Plain water hydrates at full strength (1.0). Coffee and tea '
-                    'count a bit lower because they can have a mild diuretic effect. '
-                    'Milk is above 1.0 since it also delivers nutrients and slows fluid '
-                    'passage—your log still shows the cups you drank; the index only '
-                    'adjusts how much of that volume counts against hydration.',
+                    LocaleKeys.hydration_info_body.tr(),
                     style: theme.bodyMedium?.copyWith(
                       color: muted,
                       fontWeight: FontWeight.w500,
@@ -218,7 +218,7 @@ class HydrationInfoSheet extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  t.displayLabel,
+                  t.localizedLabel,
                   style: theme.titleSmall?.copyWith(
                     color: graphite,
                     fontWeight: FontWeight.w700,

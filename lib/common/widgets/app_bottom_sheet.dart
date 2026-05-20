@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
 
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,

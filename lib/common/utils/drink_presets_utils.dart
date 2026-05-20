@@ -1,4 +1,4 @@
-import 'package:flutter_bloc_project_starter/common/constants/hydration_defaults.dart';
+import 'package:daily_water_tracker/common/constants/hydration_defaults.dart';
 
 List<int> normalizeDrinkPresetsMl(List<int> raw) {
   final list = List<int>.from(raw);

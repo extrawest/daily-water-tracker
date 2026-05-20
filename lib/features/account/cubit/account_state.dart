@@ -1,36 +1,106 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 
-sealed class AccountState extends Equatable {
-  const AccountState();
+import 'package:daily_water_tracker/features/account/models/account_logout_ui_freeze.dart';
 
-  @override
-  List<Object?> get props => [];
-}
+export 'package:daily_water_tracker/features/account/models/account_logout_ui_freeze.dart';
 
-final class AccountLoaded extends AccountState {
-  const AccountLoaded({
-    required this.isNotificationsEnabled,
-    required this.isNotificationPermissionBusy,
-    required this.isPhotoBusy,
+enum AccountFeedback { none, success, error }
+
+enum AccountSessionAction { none, logout, deleteAccount }
+
+enum AccountSessionPhase { idle, inProgress, succeeded, failed }
+
+class AccountState extends Equatable {
+  const AccountState({
+    this.isNotificationsEnabled = false,
+    this.isNotificationPermissionBusy = true,
+    this.isPhotoBusy = false,
+    this.feedback = AccountFeedback.none,
+    this.feedbackMessageKey,
+    this.sessionAction = AccountSessionAction.none,
+    this.sessionPhase = AccountSessionPhase.idle,
+    this.logoutUiFreeze,
+    this.sessionErrorMessageKey,
+    this.sessionErrorMessage,
   });
 
   final bool isNotificationsEnabled;
-
   final bool isNotificationPermissionBusy;
-
   final bool isPhotoBusy;
+  final AccountFeedback feedback;
+  final String? feedbackMessageKey;
+  final AccountSessionAction sessionAction;
+  final AccountSessionPhase sessionPhase;
+  final AccountLogoutUiFreeze? logoutUiFreeze;
+  final String? sessionErrorMessageKey;
+  final String? sessionErrorMessage;
 
-  AccountLoaded copyWith({
+  bool get hasFeedback =>
+      feedback != AccountFeedback.none && feedbackMessageKey != null;
+
+  bool get isSessionActionInProgress =>
+      sessionPhase == AccountSessionPhase.inProgress;
+
+  bool get isLogoutInProgress =>
+      sessionAction == AccountSessionAction.logout && isSessionActionInProgress;
+
+  bool get isDeleteAccountInProgress =>
+      sessionAction == AccountSessionAction.deleteAccount &&
+      isSessionActionInProgress;
+
+  bool get sessionSucceeded => sessionPhase == AccountSessionPhase.succeeded;
+
+  bool get sessionFailed => sessionPhase == AccountSessionPhase.failed;
+
+  String localizedFeedbackMessage() => feedbackMessageKey!.tr();
+
+  String sessionErrorText() {
+    final raw = sessionErrorMessage?.trim();
+    if (raw != null && raw.isNotEmpty) return raw;
+    if (sessionErrorMessageKey != null) return sessionErrorMessageKey!.tr();
+    return '';
+  }
+
+  AccountState copyWith({
     bool? isNotificationsEnabled,
     bool? isNotificationPermissionBusy,
     bool? isPhotoBusy,
+    AccountFeedback? feedback,
+    String? feedbackMessageKey,
+    bool clearFeedback = false,
+    AccountSessionAction? sessionAction,
+    AccountSessionPhase? sessionPhase,
+    AccountLogoutUiFreeze? logoutUiFreeze,
+    String? sessionErrorMessageKey,
+    String? sessionErrorMessage,
+    bool clearSession = false,
+    bool clearLogoutUiFreeze = false,
   }) {
-    return AccountLoaded(
+    return AccountState(
       isNotificationsEnabled:
           isNotificationsEnabled ?? this.isNotificationsEnabled,
       isNotificationPermissionBusy:
           isNotificationPermissionBusy ?? this.isNotificationPermissionBusy,
       isPhotoBusy: isPhotoBusy ?? this.isPhotoBusy,
+      feedback: clearFeedback ? AccountFeedback.none : (feedback ?? this.feedback),
+      feedbackMessageKey:
+          clearFeedback ? null : (feedbackMessageKey ?? this.feedbackMessageKey),
+      sessionAction: clearSession
+          ? AccountSessionAction.none
+          : (sessionAction ?? this.sessionAction),
+      sessionPhase: clearSession
+          ? AccountSessionPhase.idle
+          : (sessionPhase ?? this.sessionPhase),
+      logoutUiFreeze: clearSession || clearLogoutUiFreeze
+          ? null
+          : (logoutUiFreeze ?? this.logoutUiFreeze),
+      sessionErrorMessageKey: clearSession
+          ? null
+          : (sessionErrorMessageKey ?? this.sessionErrorMessageKey),
+      sessionErrorMessage: clearSession
+          ? null
+          : (sessionErrorMessage ?? this.sessionErrorMessage),
     );
   }
 
@@ -39,23 +109,12 @@ final class AccountLoaded extends AccountState {
     isNotificationsEnabled,
     isNotificationPermissionBusy,
     isPhotoBusy,
+    feedback,
+    feedbackMessageKey,
+    sessionAction,
+    sessionPhase,
+    logoutUiFreeze,
+    sessionErrorMessageKey,
+    sessionErrorMessage,
   ];
-}
-
-final class AccountSuccess extends AccountState {
-  const AccountSuccess(this.message);
-
-  final String message;
-
-  @override
-  List<Object?> get props => [message];
-}
-
-final class AccountError extends AccountState {
-  const AccountError(this.error);
-
-  final String error;
-
-  @override
-  List<Object?> get props => [error];
 }

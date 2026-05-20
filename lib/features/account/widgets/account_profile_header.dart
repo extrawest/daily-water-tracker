@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/common/widgets/app_bottom_sheet.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/shadow.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 class AccountProfileHeader extends StatelessWidget {
   const AccountProfileHeader({
@@ -83,10 +86,10 @@ class AccountProfileHeader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AppBottomSheetTitle('Profile photo'),
+          AppBottomSheetTitle(LocaleKeys.account_photo_sheet_title.tr()),
           AppBottomSheetAction(
             icon: Icons.photo_library_outlined,
-            title: 'Choose from gallery',
+            title: LocaleKeys.account_photo_gallery.tr(),
             onTap: () {
               Navigator.of(context).pop();
               onChooseFromGallery();
@@ -94,7 +97,7 @@ class AccountProfileHeader extends StatelessWidget {
           ),
           AppBottomSheetAction(
             icon: Icons.photo_camera_outlined,
-            title: 'Take a photo',
+            title: LocaleKeys.account_photo_camera.tr(),
             onTap: () {
               Navigator.of(context).pop();
               onTakePhoto();
@@ -103,7 +106,7 @@ class AccountProfileHeader extends StatelessWidget {
           if (hasPhoto) ...[
             AppBottomSheetAction(
               icon: Icons.delete_outline,
-              title: 'Remove photo',
+              title: LocaleKeys.account_photo_remove.tr(),
               titleColor: Theme.of(context).colorScheme.error,
               onTap: () {
                 Navigator.of(context).pop();

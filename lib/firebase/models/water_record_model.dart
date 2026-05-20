@@ -1,4 +1,4 @@
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 
 /// One intake row for a calendar day document in Firestore.
 ///

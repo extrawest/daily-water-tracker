@@ -4,43 +4,42 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
+import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_user_display.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'account_state.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class AccountCubit extends Cubit<AccountState> {
   AccountCubit({
     required AuthService authService,
-    required FirestoreService firestoreService,
-    required StorageService storageService,
+    required FirestoreRepository firestoreRepository,
+    required StorageRepository storageRepository,
     required ReminderSchedulerService reminderScheduler,
-    required MessagingService messagingService,
+    required MessagingRepository messagingRepository,
     required LocalNotificationsService localNotifications,
+    required UserAccountDeletionService accountDeletionService,
     ImagePicker? imagePicker,
   }) : _authService = authService,
-       _firestoreService = firestoreService,
-       _storageService = storageService,
+       _firestoreRepository = firestoreRepository,
+       _storageRepository = storageRepository,
        _reminderScheduler = reminderScheduler,
-       _messagingService = messagingService,
+       _messagingRepository = messagingRepository,
        _localNotifications = localNotifications,
+       _accountDeletionService = accountDeletionService,
        _imagePicker = imagePicker ?? ImagePicker(),
-       super(
-         const AccountLoaded(
-           isNotificationsEnabled: false,
-           isNotificationPermissionBusy: true,
-           isPhotoBusy: false,
-         ),
-       ) {
-    _snapshot = state as AccountLoaded;
-    _profileSub = _firestoreService.watchUserProfile().listen(
+       super(const AccountState()) {
+    _profileSub = _firestoreRepository.watchUserProfile().listen(
       _onProfile,
       onError: (_) {},
     );
@@ -48,21 +47,142 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   final AuthService _authService;
-  final FirestoreService _firestoreService;
-  final StorageService _storageService;
+  final FirestoreRepository _firestoreRepository;
+  final StorageRepository _storageRepository;
   final ReminderSchedulerService _reminderScheduler;
-  final MessagingService _messagingService;
+  final MessagingRepository _messagingRepository;
   final LocalNotificationsService _localNotifications;
+  final UserAccountDeletionService _accountDeletionService;
   final ImagePicker _imagePicker;
 
   StreamSubscription<UserModel?>? _profileSub;
-  late AccountLoaded _snapshot;
 
-  AccountLoaded get displayAccount => _snapshot;
+  static const Duration _logoutMinDisplay = Duration(seconds: 1);
+  static const Duration _deleteMinDisplay = Duration(seconds: 1);
+  static const Duration _logoutProfileTimeout = Duration(milliseconds: 450);
 
-  void _emitLoaded(AccountLoaded next) {
-    _snapshot = next;
-    emit(next);
+  void clearFeedback() {
+    if (state.feedback == AccountFeedback.none) return;
+    emit(state.copyWith(clearFeedback: true));
+  }
+
+  void clearSession() {
+    if (state.sessionAction == AccountSessionAction.none &&
+        state.sessionPhase == AccountSessionPhase.idle) {
+      return;
+    }
+    emit(state.copyWith(clearSession: true));
+  }
+
+  Future<void> logOut() async {
+    if (state.isSessionActionInProgress) return;
+
+    final user = _authService.currentUser;
+    if (user == null) return;
+
+    UserModel? profile;
+    try {
+      profile = await _firestoreRepository.getUserProfile().timeout(
+        _logoutProfileTimeout,
+        onTimeout: () => null,
+      );
+    } catch (e, st) {
+      logCaughtWarning('AccountCubit.logOut: profile load', e, st);
+      profile = null;
+    }
+
+    final email = (profile?.email ?? user.email ?? '').trim();
+    final displayName = (profile?.userName ?? accountDisplayNameFromUser(user))
+        .trim();
+    final avatarUrl = ((profile?.photoUrl ?? user.photoURL) ?? '').trim();
+    final hasCustomPhoto = (profile?.photoId ?? '').trim().isNotEmpty;
+    final photoUrl = avatarUrl.isEmpty ? null : avatarUrl;
+
+    emit(
+      state.copyWith(
+        sessionAction: AccountSessionAction.logout,
+        sessionPhase: AccountSessionPhase.inProgress,
+        logoutUiFreeze: AccountLogoutUiFreeze(
+          displayName: displayName,
+          email: email,
+          photoUrl: photoUrl,
+          hasCustomPhoto: hasCustomPhoto,
+        ),
+        clearFeedback: true,
+      ),
+    );
+
+    try {
+      await Future.wait<void>([
+        _authService.signOut(),
+        Future<void>.delayed(_logoutMinDisplay),
+      ]);
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.succeeded,
+        ),
+      );
+    } catch (e, st) {
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'account sign out',
+      );
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.failed,
+          sessionErrorMessageKey: LocaleKeys.account_snackbar_sign_out_failed,
+          clearLogoutUiFreeze: true,
+        ),
+      );
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    if (state.isSessionActionInProgress) return;
+
+    emit(
+      state.copyWith(
+        sessionAction: AccountSessionAction.deleteAccount,
+        sessionPhase: AccountSessionPhase.inProgress,
+        clearFeedback: true,
+        clearLogoutUiFreeze: true,
+      ),
+    );
+
+    try {
+      await Future.wait<void>([
+        _accountDeletionService.deleteCurrentUserAccount(),
+        Future<void>.delayed(_deleteMinDisplay),
+      ]);
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.succeeded,
+        ),
+      );
+    } on UserAccountDeletionException catch (e, st) {
+      logCaughtWarning('AccountCubit.deleteAccount', e, st);
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.failed,
+          sessionErrorMessage: e.message,
+        ),
+      );
+    } catch (e, st) {
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'account deletion',
+      );
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.failed,
+          sessionErrorMessageKey: LocaleKeys.account_snackbar_delete_failed,
+        ),
+      );
+    }
   }
 
   void _onProfile(UserModel? profile) {
@@ -70,33 +190,30 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   Future<void> _recomputeNotifications(UserModel? profile) async {
-    final p = profile ?? await _firestoreService.getUserProfile();
+    final p = profile ?? await _firestoreRepository.getUserProfile();
     final os = await _localNotifications.areOsNotificationsEnabled();
     final pref = p?.notificationsEnabled ?? true;
     final effective = pref && os;
-    final cur = _snapshot;
-    _emitLoaded(
-      cur.copyWith(
+    emit(
+      state.copyWith(
         isNotificationsEnabled: effective,
         isNotificationPermissionBusy: false,
       ),
     );
-    unawaited(_messagingService.syncReminderTopicWithPreferences());
+    unawaited(_messagingRepository.syncReminderTopicWithPreferences());
   }
 
   Future<void> refreshOsNotificationSync() async {
-    final cur = _snapshot;
-    _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
+    emit(state.copyWith(isNotificationPermissionBusy: true));
     await _recomputeNotifications(null);
   }
 
   Future<bool> setAppNotificationsEnabled(bool enable) async {
-    final cur = _snapshot;
-    _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
+    emit(state.copyWith(isNotificationPermissionBusy: true));
 
     try {
       if (!enable) {
-        await _firestoreService.updateUserProfile(notificationsEnabled: false);
+        await _firestoreRepository.updateUserProfile(notificationsEnabled: false);
         await _reminderScheduler.cancelAllReminders();
         await _recomputeNotifications(null);
         return false;
@@ -107,7 +224,7 @@ class AccountCubit extends Cubit<AccountState> {
         osGranted = await _localNotifications.requestOsNotificationPermissions();
       }
       if (!osGranted && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-        final settings = await _messagingService.requestPermission();
+        final settings = await _messagingRepository.requestPermission();
         osGranted = settings.authorizationStatus == AuthorizationStatus.authorized ||
             settings.authorizationStatus == AuthorizationStatus.provisional;
         if (osGranted) {
@@ -116,9 +233,9 @@ class AccountCubit extends Cubit<AccountState> {
       }
 
       if (osGranted) {
-        await _firestoreService.updateUserProfile(notificationsEnabled: true);
+        await _firestoreRepository.updateUserProfile(notificationsEnabled: true);
         await _reminderScheduler.rescheduleReminders();
-        await _messagingService.syncReminderTopicWithPreferences();
+        await _messagingRepository.syncReminderTopicWithPreferences();
         await _recomputeNotifications(null);
         return false;
       }
@@ -138,12 +255,17 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   Future<void> pickAndUploadPhoto({required ImageSource source}) async {
-    _emitLoaded(_snapshot.copyWith(isPhotoBusy: true));
+    emit(state.copyWith(isPhotoBusy: true, clearFeedback: true));
     try {
       final user = _authService.currentUser;
       if (user == null) {
-        emit(const AccountError('User not authenticated'));
-        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+        emit(
+          state.copyWith(
+            isPhotoBusy: false,
+            feedback: AccountFeedback.error,
+            feedbackMessageKey: LocaleKeys.account_error_not_authenticated,
+          ),
+        );
         return;
       }
 
@@ -155,24 +277,29 @@ class AccountCubit extends Cubit<AccountState> {
       );
 
       if (pickedFile == null) {
-        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+        emit(state.copyWith(isPhotoBusy: false));
         return;
       }
 
       final file = File(pickedFile.path);
 
-      final upload = await _storageService.uploadProfilePhoto(
+      final upload = await _storageRepository.uploadProfilePhoto(
         uid: user.uid,
         file: file,
       );
 
-      await _firestoreService.updateUserProfile(
+      await _firestoreRepository.updateUserProfile(
         photoId: upload.objectPath,
         photoUrl: upload.downloadUrl,
       );
 
-      emit(const AccountSuccess('Profile photo updated successfully'));
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+      emit(
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.success,
+          feedbackMessageKey: LocaleKeys.account_success_photo_updated,
+        ),
+      );
     } catch (e, st) {
       await recordCrashlyticsError(
         e,
@@ -181,33 +308,46 @@ class AccountCubit extends Cubit<AccountState> {
         reason: 'pickAndUploadPhoto',
       );
       emit(
-        const AccountError('Failed to upload photo. Please try again later.'),
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.error,
+          feedbackMessageKey: LocaleKeys.account_error_photo_upload,
+        ),
       );
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
 
   Future<void> removePhoto() async {
-    _emitLoaded(_snapshot.copyWith(isPhotoBusy: true));
+    emit(state.copyWith(isPhotoBusy: true, clearFeedback: true));
     try {
       final user = _authService.currentUser;
       if (user == null) {
-        emit(const AccountError('User not authenticated'));
-        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+        emit(
+          state.copyWith(
+            isPhotoBusy: false,
+            feedback: AccountFeedback.error,
+            feedbackMessageKey: LocaleKeys.account_error_not_authenticated,
+          ),
+        );
         return;
       }
 
       const objectPathTemplate = 'users/{uid}/profile_{uid}.jpg';
       final objectPath = objectPathTemplate.replaceAll('{uid}', user.uid);
-      await _storageService.removeProfilePhoto(objectPath: objectPath);
+      await _storageRepository.removeProfilePhoto(objectPath: objectPath);
 
-      await _firestoreService.updateUserProfile(
+      await _firestoreRepository.updateUserProfile(
         clearPhotoId: true,
         clearPhotoUrl: true,
       );
 
-      emit(const AccountSuccess('Profile photo removed successfully'));
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+      emit(
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.success,
+          feedbackMessageKey: LocaleKeys.account_success_photo_removed,
+        ),
+      );
     } catch (e, st) {
       await recordCrashlyticsError(
         e,
@@ -216,9 +356,12 @@ class AccountCubit extends Cubit<AccountState> {
         reason: 'removePhoto',
       );
       emit(
-        const AccountError('Failed to remove photo. Please try again later.'),
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.error,
+          feedbackMessageKey: LocaleKeys.account_error_photo_remove,
+        ),
       );
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
 

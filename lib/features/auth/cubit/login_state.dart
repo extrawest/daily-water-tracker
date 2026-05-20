@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+
 sealed class LoginState {
   const LoginState();
 }
@@ -15,6 +17,14 @@ class LoginSuccess extends LoginState {
 }
 
 class LoginFailure extends LoginState {
-  final String message;
-  const LoginFailure(this.message);
+  const LoginFailure(
+    this.messageKey, {
+    this.namedArgs,
+  });
+
+  /// [LocaleKeys] path, e.g. [LocaleKeys.auth_error_invalid_credentials].
+  final String messageKey;
+  final Map<String, String>? namedArgs;
+
+  String localizedMessage() => messageKey.tr(namedArgs: namedArgs);
 }

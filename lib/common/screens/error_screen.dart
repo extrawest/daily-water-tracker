@@ -11,7 +11,7 @@ class ErrorScreen extends StatelessWidget {
       body: Column(
         children: [
           Expanded(
-            child: Center(child: Text('$error')),
+            child: Center(child: Text('$error', style: Theme.of(context).textTheme.bodyLarge)),
           ),
         ],
       ),

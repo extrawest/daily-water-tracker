@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 class HomeWaterCardEmpty extends StatelessWidget {
   const HomeWaterCardEmpty({

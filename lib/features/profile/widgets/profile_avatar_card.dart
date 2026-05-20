@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 class ProfileAvatarCard extends StatelessWidget {
   const ProfileAvatarCard({
@@ -117,7 +120,7 @@ class ProfileAvatarCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             (authUser?.displayName ?? '').trim().isEmpty
-                ? 'Profile'
+                ? LocaleKeys.profile_avatar_fallback.tr()
                 : authUser!.displayName!,
             style: Theme.of(
               context,

@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
-import 'package:intl/intl.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 
 final class IntakeBreakdownRowVm extends Equatable {
   const IntakeBreakdownRowVm({
@@ -21,19 +20,20 @@ final class IntakeBreakdownRowVm extends Equatable {
 
 final class WeeklyInsightsVm extends Equatable {
   const WeeklyInsightsVm({
-    required this.bestDayName,
+    required this.bestDayDate,
     required this.streakDays,
     required this.hasDailyGoal,
   });
 
-  final String bestDayName;
+  /// Calendar day with the highest intake in the window; `null` if none logged.
+  final DateTime? bestDayDate;
 
   final int streakDays;
 
   final bool hasDailyGoal;
 
   @override
-  List<Object?> get props => [bestDayName, streakDays, hasDailyGoal];
+  List<Object?> get props => [bestDayDate, streakDays, hasDailyGoal];
 }
 
 List<IntakeBreakdownRowVm> buildIntakeBreakdown(StatisticsWeekData weekData) {
@@ -67,23 +67,23 @@ WeeklyInsightsVm buildWeeklyInsights(StatisticsWeekData weekData) {
   final goalMl = weekData.dailyGoalMl;
   final hasGoal = goalMl > 0;
 
-  final bestDay = _bestDayName(bars);
+  final bestDay = _bestDayDate(bars);
   final streak = hasGoal ? _goalStreakFromToday(bars) : 0;
 
   return WeeklyInsightsVm(
-    bestDayName: bestDay,
+    bestDayDate: bestDay,
     streakDays: streak,
     hasDailyGoal: hasGoal,
   );
 }
 
-String _bestDayName(List<StatisticsDayBar> bars) {
-  if (bars.isEmpty) return '—';
+DateTime? _bestDayDate(List<StatisticsDayBar> bars) {
+  if (bars.isEmpty) return null;
   var maxMl = 0;
   for (final b in bars) {
     if (b.totalMl > maxMl) maxMl = b.totalMl;
   }
-  if (maxMl <= 0) return '—';
+  if (maxMl <= 0) return null;
 
   StatisticsDayBar? pick;
   for (var i = bars.length - 1; i >= 0; i--) {
@@ -92,8 +92,7 @@ String _bestDayName(List<StatisticsDayBar> bars) {
       break;
     }
   }
-  if (pick == null) return '—';
-  return DateFormat('EEEE', 'en').format(pick.date);
+  return pick?.date;
 }
 
 int _goalStreakFromToday(List<StatisticsDayBar> bars) {

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../common/services/services.dart';
 import 'dio_connectivity_request_retrier.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class RetryOnConnectionChangeInterceptor extends Interceptor {
   final DioConnectivityRequestRetrier requestRetrier;
@@ -17,7 +18,8 @@ class RetryOnConnectionChangeInterceptor extends Interceptor {
     if (_shouldRetry(err)) {
       try {
         return requestRetrier.scheduleRequestRetry(err.requestOptions);
-      } catch (e) {
+      } catch (e, st) {
+        logCaughtError('RetryInterceptor', e, st);
         // Let any new error from the retrier pass through
         return e;
       }

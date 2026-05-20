@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart'
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/common/l10n/profile_gender_l10n.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/profile/models/profile_gender.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_text_field.dart'
     show profileFieldHintColor;
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class ProfileGenderField extends StatelessWidget {
   const ProfileGenderField({
@@ -32,7 +36,7 @@ class ProfileGenderField extends StatelessWidget {
 
     return InputDecorator(
       decoration: InputDecoration(
-        label: Text('Gender', style: labelBaseStyle),
+        label: Text(LocaleKeys.profile_field_gender.tr(), style: labelBaseStyle),
         floatingLabelStyle: floatingLabelStyle,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
@@ -65,7 +69,7 @@ class ProfileGenderField extends StatelessWidget {
           value: value,
           isExpanded: true,
           hint: Text(
-            'Select',
+            LocaleKeys.profile_gender_select.tr(),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: hintColor,
               fontWeight: FontWeight.w400,
@@ -76,7 +80,7 @@ class ProfileGenderField extends StatelessWidget {
               .map(
                 (g) => DropdownMenuItem(
                   value: g,
-                  child: Text(g.label),
+                  child: Text(g.localizedLabel),
                 ),
               )
               .toList(),

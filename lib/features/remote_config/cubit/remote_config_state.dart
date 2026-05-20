@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/features/remote_config/models/issue_disclaimer.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
+import 'package:daily_water_tracker/features/remote_config/models/issue_disclaimer.dart';
+import 'package:daily_water_tracker/firebase/services/remote_config_service.dart';
 
 class RemoteConfigState extends Equatable {
   const RemoteConfigState({

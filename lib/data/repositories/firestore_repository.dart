@@ -1,22 +1,25 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
-import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
-import 'package:intl/intl.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+import 'package:daily_water_tracker/common/services/analytics_service.dart';
+import 'package:daily_water_tracker/common/utils/auto_goal_ml.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
-class FirestoreService {
+/// Firestore-backed persistence for user profile, hydration logs and statistics
+class FirestoreRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
   final AnalyticsService _analytics;
 
-  FirestoreService({
+  FirestoreRepository({
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
     required AnalyticsService analytics,
@@ -50,10 +53,7 @@ class FirestoreService {
     await _usersCollection.doc(user.id).set(payload, SetOptions(merge: true));
   }
 
-  /// Merges Auth identity into `users/{uid}` and bumps [last_login].
-  ///
-  /// Use after email/social sign-in and on cold start when a session exists, so the root user
-  /// document is materialized (Firestore allows sub-collections under a “missing” parent doc).
+  /// Merges Auth identity into `users/{uid}` and bumps [last_login]
   Future<void> syncUserRootFromAuth() async {
     final user = _auth.currentUser;
     final doc = _userDocOrNull;
@@ -84,7 +84,7 @@ class FirestoreService {
   }
 
   static String _shortNameFromEmail(String email) {
-    if (email.isEmpty) return 'User';
+    if (email.isEmpty) return LocaleKeys.common_user_default.tr();
     final at = email.indexOf('@');
     if (at <= 0) return email;
     return email.substring(0, at);
@@ -381,7 +381,8 @@ class FirestoreService {
       final m = int.parse(parts[1]);
       final d = int.parse(parts[2]);
       return DateTime(y, m, d);
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtWarning('FirestoreRepository._calendarDayFromDayDocId: $docId', e, st);
       return null;
     }
   }
@@ -434,6 +435,7 @@ class FirestoreService {
           ),
         );
       } catch (e, st) {
+        logCaughtError('FirestoreRepository.watchStatisticsWeekData', e, st);
         controller.addError(e, st);
       }
     }
@@ -501,15 +503,9 @@ class FirestoreService {
       }
       final dayTotal = _effectiveHydrationTotalMl(records);
 
-      final weekdayShort = DateFormat('EEE', 'en').format(calendarDay);
-      final axisLabel = weekdayShort.isNotEmpty
-          ? weekdayShort.substring(0, 1).toUpperCase()
-          : '?';
-
       dayBars.add(
         StatisticsDayBar(
           date: calendarDay,
-          axisLabel: axisLabel,
           totalMl: dayTotal.round(),
           goalMl: goalMl,
         ),

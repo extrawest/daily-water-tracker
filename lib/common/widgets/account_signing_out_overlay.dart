@@ -1,6 +1,9 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter/services.dart';
 
 class AccountSigningOutOverlay extends StatelessWidget {
@@ -70,7 +73,7 @@ class AccountSigningOutOverlay extends StatelessWidget {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 240),
                           child: Text(
-                            'Signing out…',
+                            LocaleKeys.account_overlay_signing_out.tr(),
                             style: textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: scheme.onSurface.withValues(alpha: 0.88),

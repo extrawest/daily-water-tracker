@@ -9,20 +9,20 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter_bloc_project_starter/common/services/services.dart';
-import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/mixin/app_version_mixin.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
-import 'package:flutter_bloc_project_starter/features/web_socket/services/web_socket_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/user_account_deletion_service.dart';
-import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
+import 'package:daily_water_tracker/common/services/services.dart';
+import 'package:daily_water_tracker/common/utils/app_utils.dart';
+import 'package:daily_water_tracker/features/app_update/mixin/app_version_mixin.dart';
+import 'package:daily_water_tracker/features/deep_links/services/water_deep_link_service.dart';
+import 'package:daily_water_tracker/features/web_socket/services/web_socket_service.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/firebase/services/remote_config_service.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
+import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
+import 'package:daily_water_tracker/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
@@ -64,8 +64,8 @@ class InjectorModule {
       ),
     );
 
-    locator.registerLazySingleton<FirestoreService>(
-      () => FirestoreService(
+    locator.registerLazySingleton<FirestoreRepository>(
+      () => FirestoreRepository(
         analytics: locator<AnalyticsService>(),
         auth: FirebaseAuth.instance,
         firestore: FirebaseFirestore.instance,
@@ -76,10 +76,10 @@ class InjectorModule {
       () => LocalNotificationsService(),
     );
 
-    locator.registerLazySingleton<MessagingService>(
-      () => MessagingService(
+    locator.registerLazySingleton<MessagingRepository>(
+      () => MessagingRepository(
         authService: locator<AuthService>(),
-        firestoreService: locator<FirestoreService>(),
+        firestoreRepository: locator<FirestoreRepository>(),
         messaging: FirebaseMessaging.instance,
         localNotifications: locator<LocalNotificationsService>(),
       ),
@@ -88,17 +88,17 @@ class InjectorModule {
     locator.registerLazySingleton<ReminderSchedulerService>(
       () => ReminderSchedulerService(
         authService: locator<AuthService>(),
-        firestoreService: locator<FirestoreService>(),
+        firestoreRepository: locator<FirestoreRepository>(),
         localNotifications: locator<LocalNotificationsService>(),
         isDevBuild: () => flutterFlavor.isDev,
         onAfterReminderPipeline: () async {
-          await locator<MessagingService>().syncReminderTopicWithPreferences();
+          await locator<MessagingRepository>().syncReminderTopicWithPreferences();
         },
       ),
     );
 
-    locator.registerLazySingleton<StorageService>(
-      () => StorageService(
+    locator.registerLazySingleton<StorageRepository>(
+      () => StorageRepository(
         storage: FirebaseStorage.instance,
       ),
     );
@@ -106,9 +106,9 @@ class InjectorModule {
     locator.registerLazySingleton<UserAccountDeletionService>(
       () => UserAccountDeletionService(
         authService: locator<AuthService>(),
-        firestoreService: locator<FirestoreService>(),
-        storageService: locator<StorageService>(),
-        messagingService: locator<MessagingService>(),
+        firestoreRepository: locator<FirestoreRepository>(),
+        storageRepository: locator<StorageRepository>(),
+        messagingRepository: locator<MessagingRepository>(),
         reminderScheduler: locator<ReminderSchedulerService>(),
       ),
     );

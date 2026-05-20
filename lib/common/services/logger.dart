@@ -1,8 +1,26 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:logging/logging.dart';
 
 final log = Logger('EW');
+
+/// Logs a caught exception via the app [Logger] ([LoggerBootstrapper])
+void logCaughtError(
+  String message,
+  Object error, [
+  StackTrace? stackTrace,
+]) {
+  log.severe(message, error, stackTrace);
+}
+
+/// Non-fatal issues (fallback paths, optional lookups)
+void logCaughtWarning(
+  String message,
+  Object error, [
+  StackTrace? stackTrace,
+]) {
+  log.warning(message, error, stackTrace);
+}
 
 class LoggerBootstrapper {
   Future<void> setupLogger() async {

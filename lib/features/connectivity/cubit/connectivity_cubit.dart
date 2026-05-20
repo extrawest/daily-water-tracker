@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/services/credentials_loader.dart';
+import 'package:daily_water_tracker/common/services/credentials_loader.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 part 'connectivity_state.dart';
 
@@ -46,7 +47,8 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
               : ConnectivityStatus.noConnection,
         ),
       );
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtError('ConnectivityCubit._init', e, st);
       emit(state.copyWith(status: ConnectivityStatus.noConnection));
     }
   }
@@ -62,7 +64,8 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
       hasInternet =
           lookupResultByTestHost.isNotEmpty &&
           lookupResultByTestHost[0].rawAddress.isNotEmpty;
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtWarning('ConnectivityCubit: connectivity check', e, st);
       hasInternet = false;
     }
 
@@ -79,7 +82,8 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
       hasInternet =
           lookupResultProjectHost.isNotEmpty &&
           lookupResultProjectHost[0].rawAddress.isNotEmpty;
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtWarning('ConnectivityCubit: project host lookup', e, st);
       hasInternet = false;
     }
 

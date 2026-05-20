@@ -2,11 +2,11 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/common/utils/utils.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/common/utils/utils.dart';
+import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
 
@@ -48,7 +48,7 @@ class AppBootstrapper {
     await InjectorModule.locator<LocalNotificationsService>().initialize(
       onNotificationTap: routeFromLocalNotificationTap,
     );
-    // rescheduleReminders: after first frame in MessagingListeners (needs Activity for permissions).
+    // Reminder reschedule on cold start: PushSessionCubit.initializeColdStart().
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

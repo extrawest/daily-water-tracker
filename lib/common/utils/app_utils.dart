@@ -1,4 +1,4 @@
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 
 import '../assets.dart';
 import '../services/credentials_loader.dart';
@@ -11,8 +11,8 @@ Future<Credentials> loadCredentials() async {
       pathToFile: _credentialsFileForFlavor(flutterFlavor),
     ).load();
     return credentials;
-  } catch (e) {
-    log.fine('loadCredentials error: $e');
+  } catch (e, st) {
+    logCaughtError('loadCredentials', e, st);
     rethrow;
   }
 }

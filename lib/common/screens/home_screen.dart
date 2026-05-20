@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/account_signing_out_overlay.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
-import 'package:flutter_bloc_project_starter/features/account/screens/account_screen.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/home/screens/home_tab_screen.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/add_water_bottom_sheet.dart'
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/services/analytics_service.dart';
+import 'package:daily_water_tracker/common/widgets/account_signing_out_overlay.dart';
+import 'package:daily_water_tracker/common/widgets/app_bottom_nav_bar.dart';
+import 'package:daily_water_tracker/features/account/screens/account_screen.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
+import 'package:daily_water_tracker/features/home/screens/home_tab_screen.dart';
+import 'package:daily_water_tracker/features/home/widgets/add_water_bottom_sheet.dart'
     show showAddWaterBottomSheet;
-import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/screens/statistics_screen.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/features/locale/widgets/locale_rebuild.dart';
+import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:daily_water_tracker/features/statistics/cubit/statistics_cubit.dart';
+import 'package:daily_water_tracker/features/statistics/screens/statistics_screen.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -30,7 +31,7 @@ class HomeScreen extends StatelessWidget {
         BlocProvider(create: (_) => MainNavCubit(initialTab: initialTab)),
         BlocProvider(
           create: (_) => HomeCubit(
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
             analytics: InjectorModule.locator<AnalyticsService>(),
             reminderScheduler:
                 InjectorModule.locator<ReminderSchedulerService>(),
@@ -38,58 +39,60 @@ class HomeScreen extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => StatisticsCubit(
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
         ),
       ],
       child: BlocBuilder<MainNavCubit, MainNavState>(
         builder: (context, state) {
-          return Scaffold(
-            body: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: SafeArea(
-                    bottom: false,
-                    child: Stack(
-                      children: [
-                        IndexedStack(
-                          index: state.tab.index,
-                          children: const [
-                            StatisticsScreen(embedInMainShell: true),
-                            HomeTabScreen(),
-                            AccountScreen(),
-                          ],
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: AppBottomNavBar(
-                            currentTab: state.tab,
-                            onSelectTab: (tab) =>
-                                context.read<MainNavCubit>().select(tab),
-                            onTapAdd: () {
-                              final navCubit = context.read<MainNavCubit>();
-                              if (navCubit.state.tab != MainTab.home) {
-                                navCubit.select(MainTab.home);
-                                return;
-                              }
-
-                              showAddWaterBottomSheet(context);
-                            },
-                            onLongPressAdd: () => context
-                                .read<MainNavCubit>()
-                                .showAddComingSoon(context),
+          return LocaleRebuild(
+            builder: (context) => Scaffold(
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(
+                    child: SafeArea(
+                      bottom: false,
+                      child: Stack(
+                        children: [
+                          IndexedStack(
+                            index: state.tab.index,
+                            children: const [
+                              StatisticsScreen(embedInMainShell: true),
+                              HomeTabScreen(),
+                              AccountScreen(),
+                            ],
                           ),
-                        ),
-                      ],
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: AppBottomNavBar(
+                              currentTab: state.tab,
+                              onSelectTab: (tab) =>
+                                  context.read<MainNavCubit>().select(tab),
+                              onTapAdd: () {
+                                final navCubit = context.read<MainNavCubit>();
+                                if (navCubit.state.tab != MainTab.home) {
+                                  navCubit.select(MainTab.home);
+                                  return;
+                                }
+
+                                showAddWaterBottomSheet(context);
+                              },
+                              onLongPressAdd: () => context
+                                  .read<MainNavCubit>()
+                                  .showAddComingSoon(context),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (state.accountSigningOutMask)
-                  const AccountSigningOutOverlay(),
-              ],
+                  if (state.accountSigningOutMask)
+                    const AccountSigningOutOverlay(),
+                ],
+              ),
             ),
           );
         },

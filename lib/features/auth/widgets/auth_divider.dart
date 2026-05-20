@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
 
 class AuthDivider extends StatelessWidget {
   final String label;

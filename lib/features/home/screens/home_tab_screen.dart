@@ -1,14 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_empty.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_water_card_flip.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+import 'package:daily_water_tracker/common/widgets/app_bottom_nav_bar.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_state.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_date_bar.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_water_card_empty.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_water_card_flip.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 import 'package:intl/intl.dart';
 
 class HomeTabScreen extends StatelessWidget {
@@ -89,8 +91,8 @@ class HomeTabScreen extends StatelessWidget {
                                     final isViewingToday =
                                         state.selectedDate == today;
                                     final emptyTitle = isViewingToday
-                                        ? 'No drinks added\ntoday'
-                                        : 'No drinks added\nfor this day';
+                                        ? LocaleKeys.home_empty_today.tr()
+                                        : LocaleKeys.home_empty_other_day.tr();
                                     return Padding(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 18,

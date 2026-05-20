@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc_project_starter/common/utils/system_ui_overlay.dart';
-import 'package:flutter_bloc_project_starter/features/theme/color_schemes.dart';
-import 'package:flutter_bloc_project_starter/features/theme/ext.dart';
-import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/common/utils/system_ui_overlay.dart';
+import 'package:daily_water_tracker/features/theme/color_schemes.dart';
+import 'package:daily_water_tracker/features/theme/ext.dart';
+import 'package:daily_water_tracker/features/theme/text_styles.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 final ThemeData lightTheme = buildAppTheme(
   brightness: Brightness.light,

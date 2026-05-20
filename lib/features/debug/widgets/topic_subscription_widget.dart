@@ -1,8 +1,11 @@
 import 'package:flutter/cupertino.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_state.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_state.dart';
 
 class TopicSubscriptionWidget extends StatelessWidget {
   const TopicSubscriptionWidget({super.key});
@@ -32,12 +35,12 @@ class TopicSubscriptionWidget extends StatelessWidget {
               color: isSubscribed ? Colors.green : Colors.grey,
             ),
           ),
-          title: const Text(
-            'Topic: reminder',
+          title: Text(
+            LocaleKeys.debug_topic_title.tr(),
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
-            isSubscribed ? 'Subscribed' : 'Not subscribed',
+            isSubscribed ? LocaleKeys.debug_topic_subscribed.tr() : LocaleKeys.debug_topic_not_subscribed.tr(),
             style: TextStyle(
               color: isSubscribed ? Colors.green : Colors.grey,
               fontWeight: FontWeight.w500,

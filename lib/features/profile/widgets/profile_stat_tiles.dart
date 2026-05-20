@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class ProfileStatTiles extends StatelessWidget {
   const ProfileStatTiles({
@@ -18,7 +21,7 @@ class ProfileStatTiles extends StatelessWidget {
       children: [
         Expanded(
           child: _Tile(
-            title: 'Member since',
+            title: LocaleKeys.profile_stats_member_since.tr(),
             value: memberSince,
             icon: Icons.calendar_month_outlined,
           ),
@@ -26,7 +29,7 @@ class ProfileStatTiles extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _Tile(
-            title: 'Total days',
+            title: LocaleKeys.profile_stats_total_days.tr(),
             value: totalDays,
             icon: Icons.local_fire_department_outlined,
           ),

@@ -1,4 +1,4 @@
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 
 const String kDrinkListInfoSvg = 'assets/svgs/info.svg';
 

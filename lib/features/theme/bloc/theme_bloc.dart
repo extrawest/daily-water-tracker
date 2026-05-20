@@ -5,7 +5,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../common/services/services.dart';
 import '../../../common/utils/utils.dart';
-import '../../../generated/generated.dart';
 import '../app_theme.dart';
 
 part 'theme_event.dart';
@@ -51,11 +50,11 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   String get themeLabel {
     switch (state.themeMode) {
       case ThemeMode.light:
-        return LocaleKeys.light;
+        return 'Light';
       case ThemeMode.dark:
-        return LocaleKeys.dark;
+        return 'Dark';
       case ThemeMode.system:
-        return LocaleKeys.system;
+        return 'System';
     }
   }
 }

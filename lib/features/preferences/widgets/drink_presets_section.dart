@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/presets_info_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/features/preferences/cubit/preferences_cubit.dart';
+import 'package:daily_water_tracker/features/preferences/cubit/preferences_state.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/info_sheets/presets_info_sheet.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/preferences_section_shell.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class DrinkPresetsSection extends StatefulWidget {
   const DrinkPresetsSection({super.key});
@@ -74,7 +77,7 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
         }
 
         return PreferencesSectionShell(
-          title: 'Drink presets',
+          title: LocaleKeys.preferences_section_presets.tr(),
           onInfoTap: () => showPreferencesInfoSheet(
             context,
             body: const PresetsInfoSheet(),
@@ -83,7 +86,7 @@ class _DrinkPresetsSectionState extends State<DrinkPresetsSection> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Configure your quick-add buttons',
+                LocaleKeys.preferences_presets_hint.tr(),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
                 ),

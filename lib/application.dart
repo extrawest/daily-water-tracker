@@ -2,11 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/common/utils/system_ui_overlay.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/models/app_version_status.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/listeners/deep_link_listeners.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/common/utils/system_ui_overlay.dart';
+import 'package:daily_water_tracker/features/app_update/cubit/app_version_cubit.dart';
+import 'package:daily_water_tracker/features/app_update/models/app_version_status.dart';
+import 'package:daily_water_tracker/features/deep_links/listeners/deep_link_listeners.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import 'common/router.dart';
 import 'features/theme/theme.dart';
@@ -36,10 +37,12 @@ class _ApplicationState extends State<Application> {
     return BlocListener<AppVersionCubit, AppVersionStatus>(
       listener: _onAppVersion,
       child: MaterialApp.router(
-        title: 'Daily Water Tracker',
+        title: LocaleKeys.app_title.tr(),
         routerConfig: goRouter,
         darkTheme: darkTheme,
-        theme: themeState.getThemeData(View.of(context).platformDispatcher.platformBrightness),
+        theme: themeState.getThemeData(
+          View.of(context).platformDispatcher.platformBrightness,
+        ),
         themeMode: themeState.themeMode,
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
