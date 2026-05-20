@@ -11,6 +11,7 @@ import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
 import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 /// Firestore-backed persistence for user profile, hydration logs and statistics
 class FirestoreRepository {
@@ -380,7 +381,8 @@ class FirestoreRepository {
       final m = int.parse(parts[1]);
       final d = int.parse(parts[2]);
       return DateTime(y, m, d);
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtWarning('FirestoreRepository._calendarDayFromDayDocId: $docId', e, st);
       return null;
     }
   }
@@ -433,6 +435,7 @@ class FirestoreRepository {
           ),
         );
       } catch (e, st) {
+        logCaughtError('FirestoreRepository.watchStatisticsWeekData', e, st);
         controller.addError(e, st);
       }
     }

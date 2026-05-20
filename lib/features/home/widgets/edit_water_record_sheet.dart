@@ -7,6 +7,7 @@ import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:daily_water_tracker/common/services/analytics_service.dart';
 import 'package:daily_water_tracker/common/widgets/app_confirm_dialog.dart';
 import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
@@ -66,7 +67,8 @@ Future<void> showEditWaterRecordSheet(
 HomeCubit? _tryReadHomeCubit(BuildContext context) {
   try {
     return context.read<HomeCubit>();
-  } catch (_) {
+  } catch (e, st) {
+    logCaughtWarning('EditWaterRecordSheet: HomeCubit not in tree', e, st);
     return null;
   }
 }
@@ -135,13 +137,15 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
         );
       }
       if (mounted) Navigator.of(context).pop();
-    } on FirebaseException catch (e) {
+    } on FirebaseException catch (e, st) {
+      logCaughtError('EditWaterRecordSheet._save: FirebaseException', e, st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.message ?? LocaleKeys.home_snackbar_save_failed.tr())),
         );
       }
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtError('EditWaterRecordSheet._save', e, st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(LocaleKeys.home_snackbar_save_failed.tr())),
@@ -180,13 +184,15 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
         );
       }
       if (mounted) Navigator.of(context).pop();
-    } on FirebaseException catch (e) {
+    } on FirebaseException catch (e, st) {
+      logCaughtError('EditWaterRecordSheet._confirmDelete: FirebaseException', e, st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.message ?? LocaleKeys.home_snackbar_delete_failed.tr())),
         );
       }
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtError('EditWaterRecordSheet._confirmDelete', e, st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(LocaleKeys.home_snackbar_delete_failed.tr())),

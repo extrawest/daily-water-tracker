@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:developer' as developer;
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:stack_trace/stack_trace.dart';
 
 const _socketException = 'SocketException';
@@ -16,6 +17,7 @@ Future<void> recordCrashlyticsError(
   bool fatal = false,
   bool withIntercom = true,
 }) async {
+  logCaughtError(reason ?? 'recordCrashlyticsError', e, st ?? currSt);
   try {
     String? blockListExceptionStackTrace;
 
@@ -58,6 +60,7 @@ Future<void> basicRecordCrashlyticsError(
   bool fatal = false,
   Iterable<Object> information = const [],
 }) async {
+  logCaughtError(reason ?? 'basicRecordCrashlyticsError', e, st);
   try {
     await FirebaseCrashlytics.instance.recordError(
       e,
@@ -100,7 +103,8 @@ StackTrace? _mergeStackTraces(
     }
 
     return Trace(frames);
-  } catch (_) {
+  } catch (e, mergeSt) {
+    logCaughtWarning('crashlytics._mergeStackTraces', e, mergeSt);
     return st;
   }
 }

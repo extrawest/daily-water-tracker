@@ -9,6 +9,7 @@ import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
 import 'package:daily_water_tracker/features/deep_links/services/water_deep_link_service.dart';
 import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 abstract final class AccountActions {
   AccountActions._();
@@ -51,7 +52,8 @@ abstract final class AccountActions {
           text: uri.toString(),
         ),
       );
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtError('AccountActions.shareTodayProgress', e, st);
       if (AppLoader.isShowing) AppLoader.hide();
       if (context.mounted) {
         AppSnackBar.showError(

@@ -1,6 +1,7 @@
 import 'package:daily_water_tracker/features/web_socket/models/socket_response.dart';
 import 'package:daily_water_tracker/network/web_socket/web_socket_client.dart';
 import 'package:web_socket_client/web_socket_client.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class WebSocketService {
   final WebSocketClient _webSocketClient;
@@ -19,7 +20,8 @@ class WebSocketService {
   Future<void> connect() async {
     try {
       await _webSocketClient.connect();
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('WebSocketService', e, st);
       rethrow;
     }
   }
@@ -27,7 +29,8 @@ class WebSocketService {
   void sendMessage({required dynamic message}) {
     try {
       _webSocketClient.sendMessage(message: message);
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('WebSocketService.sendMessage', e, st);
       rethrow;
     }
   }
@@ -35,7 +38,8 @@ class WebSocketService {
   void closeConnection() {
     try {
       _webSocketClient.closeConnection();
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('WebSocketService.closeConnection', e, st);
       rethrow;
     }
   }

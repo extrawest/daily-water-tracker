@@ -16,6 +16,7 @@ import 'package:daily_water_tracker/data/repositories/firestore_repository.dart'
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 import 'package:intl/intl.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class RemindersDebugPanel extends StatefulWidget {
   const RemindersDebugPanel({super.key});
@@ -165,7 +166,8 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
           dismissAfter: const Duration(seconds: 2),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('RemindersDebugPanel', e, st);
       if (mounted) {
         AppSnackBar.showError(
           context,

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class UploadProfilePhotoResult {
   const UploadProfilePhotoResult({
@@ -49,8 +50,9 @@ class StorageRepository {
         for (final item in list.items) _deleteItemBestEffort(item),
         for (final prefix in list.prefixes) _deleteReferenceTree(prefix),
       ]);
-    } on FirebaseException catch (e) {
+    } on FirebaseException catch (e, st) {
       if (e.code == 'object-not-found') return;
+      logCaughtError('StorageRepository._deleteReferenceTree', e, st);
       rethrow;
     }
   }
@@ -58,8 +60,9 @@ class StorageRepository {
   Future<void> _deleteItemBestEffort(Reference item) async {
     try {
       await item.delete();
-    } on FirebaseException catch (e) {
+    } on FirebaseException catch (e, st) {
       if (e.code == 'object-not-found') return;
+      logCaughtError('StorageRepository._deleteItemBestEffort', e, st);
       rethrow;
     }
   }
@@ -69,8 +72,9 @@ class StorageRepository {
 
     try {
       await ref.delete();
-    } on FirebaseException catch (e) {
+    } on FirebaseException catch (e, st) {
       if (e.code == 'object-not-found') return;
+      logCaughtError('StorageRepository.removeProfilePhoto', e, st);
       rethrow;
     }
   }

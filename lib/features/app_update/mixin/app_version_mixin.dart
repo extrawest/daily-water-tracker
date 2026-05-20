@@ -66,10 +66,7 @@ mixin AppVersionMixin {
       final Uri uri = Uri.parse('$prefix$storeId');
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e, st) {
-      log.warning(e);
-      log.warning(st);
-
-      // TODO: handle error
+      logCaughtError('AppVersionMixin.openStore', e, st);
     }
   }
 

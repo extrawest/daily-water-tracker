@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
 import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
@@ -52,10 +53,7 @@ class MessagingRepository {
       await syncTokenNow();
       await syncReminderTopicWithPreferences();
     } catch (e, st) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('setupPushNotificationsForSignedInUser: $e\n$st');
-      }
+      logCaughtError('MessagingRepository.setupPushNotificationsForSignedInUser', e, st);
     }
   }
 
@@ -65,7 +63,9 @@ class MessagingRepository {
       if (_reminderTopicSubscribed) {
         await unsubscribeFromTopic('reminder');
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logCaughtWarning('MessagingRepository.teardownPushForSignedOutUser: unsubscribe', e, st);
+    }
     await stop();
   }
 
@@ -106,10 +106,7 @@ class MessagingRepository {
     try {
       await _firestoreRepository.updateUserProfile(fcmToken: trimmed);
     } catch (e, st) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('Failed to persist FCM token: $e\n$st');
-      }
+      logCaughtError('MessagingRepository._persistToken', e, st);
     }
   }
 
@@ -134,10 +131,7 @@ class MessagingRepository {
       await subscribeToTopic('reminder');
       _lastSyncedReminderTopicSubscribed = true;
     } catch (e, st) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('syncReminderTopicWithPreferences: $e\n$st');
-      }
+      logCaughtError('MessagingRepository.syncReminderTopicWithPreferences', e, st);
     }
   }
 

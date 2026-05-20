@@ -18,6 +18,7 @@ import 'package:daily_water_tracker/features/account/widgets/account_user_displa
 import 'package:image_picker/image_picker.dart';
 
 import 'account_state.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class AccountCubit extends Cubit<AccountState> {
   AccountCubit({
@@ -85,7 +86,8 @@ class AccountCubit extends Cubit<AccountState> {
         _logoutProfileTimeout,
         onTimeout: () => null,
       );
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtWarning('AccountCubit.logOut: profile load', e, st);
       profile = null;
     }
 
@@ -159,7 +161,8 @@ class AccountCubit extends Cubit<AccountState> {
           sessionPhase: AccountSessionPhase.succeeded,
         ),
       );
-    } on UserAccountDeletionException catch (e) {
+    } on UserAccountDeletionException catch (e, st) {
+      logCaughtWarning('AccountCubit.deleteAccount', e, st);
       emit(
         state.copyWith(
           sessionPhase: AccountSessionPhase.failed,

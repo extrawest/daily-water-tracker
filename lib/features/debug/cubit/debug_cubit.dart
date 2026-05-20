@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 
 import 'debug_state.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class DebugCubit extends Cubit<DebugState> {
   DebugCubit({required MessagingRepository messaging})
@@ -25,7 +26,8 @@ class DebugCubit extends Cubit<DebugState> {
           reminderSubscribed: _messaging.isReminderTopicSubscribed,
         ),
       );
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtError('DebugCubit.load', e, st);
       emit(state.copyWith(token: null));
     } finally {
       emit(state.copyWith(loadingToken: false));

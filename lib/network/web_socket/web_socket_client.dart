@@ -34,7 +34,8 @@ class WebSocketClient with SecureStorageMixin {
       /// Wait until a connection has been established.
       await _webSocket!.connection.firstWhere((state) => state is Connected);
       log.fine('[Web-socket] connected.');
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('WebSocketClient.connect', e, st);
       rethrow;
     }
   }
@@ -47,7 +48,8 @@ class WebSocketClient with SecureStorageMixin {
       log.fine('[Web-socket] sending message: $message');
       _webSocket!.send(message);
       log.fine('[Web-socket] message sent: $message');
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('WebSocketClient.sendMessage', e, st);
       rethrow;
     }
   }
@@ -58,7 +60,8 @@ class WebSocketClient with SecureStorageMixin {
       _webSocket?.close();
       _webSocket = null;
       log.fine('[Web-socket] connection closed.');
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('WebSocketClient.closeConnection', e, st);
       rethrow;
     }
   }

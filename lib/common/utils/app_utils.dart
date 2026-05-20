@@ -11,8 +11,8 @@ Future<Credentials> loadCredentials() async {
       pathToFile: _credentialsFileForFlavor(flutterFlavor),
     ).load();
     return credentials;
-  } catch (e) {
-    log.fine('loadCredentials error: $e');
+  } catch (e, st) {
+    logCaughtError('loadCredentials', e, st);
     rethrow;
   }
 }

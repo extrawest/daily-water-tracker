@@ -4,6 +4,24 @@ import 'package:logging/logging.dart';
 
 final log = Logger('EW');
 
+/// Logs a caught exception via the app [Logger] ([LoggerBootstrapper])
+void logCaughtError(
+  String message,
+  Object error, [
+  StackTrace? stackTrace,
+]) {
+  log.severe(message, error, stackTrace);
+}
+
+/// Non-fatal issues (fallback paths, optional lookups)
+void logCaughtWarning(
+  String message,
+  Object error, [
+  StackTrace? stackTrace,
+]) {
+  log.warning(message, error, stackTrace);
+}
+
 class LoggerBootstrapper {
   Future<void> setupLogger() async {
     Logger.root.level = flutterFlavor.isProd ? Level.OFF : Level.ALL;

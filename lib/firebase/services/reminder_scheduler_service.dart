@@ -1,8 +1,6 @@
-// ignore_for_file: avoid_print
-
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/features/preferences/reminder_messages.dart';
 import 'package:daily_water_tracker/features/preferences/services/reminder_quiet_hours.dart';
@@ -61,7 +59,9 @@ class ReminderSchedulerService {
       tried.add(id);
       try {
         return tz.getLocation(id);
-      } catch (_) {}
+      } catch (e, st) {
+        logCaughtWarning('ReminderScheduler.resolveLocalLocation: $id', e, st);
+      }
     }
     return _locationFromDeviceOffsetOrUtc();
   }
@@ -71,11 +71,13 @@ class ReminderSchedulerService {
     final etc = _etcIanaNameForOffset(offset);
     if (etc != null) {
       try {
-        if (kDebugMode) print('FINE LocalNotif: tz fallback $etc (offset $offset)');
+        log.fine('ReminderScheduler: tz fallback $etc (offset $offset)');
         return tz.getLocation(etc);
-      } catch (_) {}
+      } catch (e, st) {
+        logCaughtWarning('ReminderScheduler._locationFromDeviceOffsetOrUtc: $etc', e, st);
+      }
     }
-    if (kDebugMode) print('FINE LocalNotif: tz fallback UTC (fractional offset)');
+    log.fine('ReminderScheduler: tz fallback UTC (fractional offset)');
     return tz.UTC;
   }
 
@@ -90,11 +92,10 @@ class ReminderSchedulerService {
   }
 
   static void logTimezoneDiagnostic() {
-    if (!kDebugMode) return;
     if (_timeZonesReady) {
-      print('FINE LocalNotif: tz ready → ${tz.local.name}');
+      log.fine('ReminderScheduler: tz ready → ${tz.local.name}');
     } else {
-      print('FINE LocalNotif: tz not ready');
+      log.fine('ReminderScheduler: tz not ready');
     }
   }
 
@@ -110,18 +111,17 @@ class ReminderSchedulerService {
       final loc = resolveLocalLocation(name);
       tz.setLocalLocation(loc);
       _timeZonesReady = true;
-      if (kDebugMode) print('FINE LocalNotif: timezone $name → ${loc.name}');
+      log.fine('ReminderScheduler: timezone $name → ${loc.name}');
     } catch (e, st) {
-      print('ERR LocalNotif: timezone init $e');
+      logCaughtError('ReminderSchedulerService.ensureTimeZonesInitialized', e, st);
       await basicRecordCrashlyticsError(e, st, reason: 'ReminderSchedulerService.ensureTimeZonesInitialized');
       try {
         tzdata.initializeTimeZones();
         tz.setLocalLocation(_locationFromDeviceOffsetOrUtc());
         _timeZonesReady = true;
-        if (kDebugMode) print('FINE LocalNotif: timezone recovery → ${tz.local.name}');
+        log.fine('ReminderScheduler: timezone recovery → ${tz.local.name}');
       } catch (e2, s2) {
-        print('ERR LocalNotif: timezone recovery $e2');
-        if (kDebugMode) print('$s2');
+        logCaughtError('ReminderSchedulerService.ensureTimeZonesInitialized recovery', e2, s2);
       }
     }
   }
@@ -236,21 +236,32 @@ class ReminderSchedulerService {
             routePayload: hydrationReminderRoute,
           );
         } catch (e, st) {
-          await recordCrashlyticsError(e, StackTrace.current, st, reason: 'ReminderSchedulerService.schedule slot');
-          if (kDebugMode) print('ERR LocalNotif: schedule slot id=$id at $adjusted → $e');
+          logCaughtError(
+            'ReminderSchedulerService.schedule slot id=$id at $adjusted',
+            e,
+            st,
+          );
+          await recordCrashlyticsError(
+            e,
+            StackTrace.current,
+            st,
+            reason: 'ReminderSchedulerService.schedule slot',
+          );
         }
       }
 
       await _local.logPendingScheduledSummary(startId: _scheduleStartId, endId: _scheduleEndId);
 
       _debugNextScheduledReminderLocal = firstSlot;
-      if (kDebugMode) {
-        print('FINE LocalNotif: reminder chain refreshed ($slot slots, next=${firstSlot?.toIso8601String() ?? "none"})');
-      }
+      log.fine(
+        'ReminderScheduler: reminder chain refreshed ($slot slots, next=${firstSlot?.toIso8601String() ?? "none"})',
+      );
     } finally {
       try {
         await _onAfterReminderPipeline?.call();
-      } catch (_) {}
+      } catch (e, st) {
+        logCaughtError('ReminderScheduler.onAfterReminderPipeline', e, st);
+      }
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:daily_water_tracker/data/repositories/firestore_repository.dart'
 import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
 
 import 'splash_state.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit({required FirestoreRepository firestoreRepository})
@@ -58,7 +59,8 @@ class SplashCubit extends Cubit<SplashState> {
       } else {
         emit(const SplashNavigateToLogin());
       }
-    } catch (_) {
+    } catch (e, st) {
+      logCaughtError('SplashCubit.initializeApp', e, st);
       final elapsed = DateTime.now().difference(start);
       final min = defaultTargetPlatform == TargetPlatform.iOS
           ? _minSplashDurationIos

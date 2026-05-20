@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 /// Language code for `intl` (`uk`, `en`), not a full BCP-47 tag like `uk_UA`.
 String intlLanguageCode(String localeTag) {
@@ -15,13 +16,17 @@ String formatWeekdayChartLetter(DateTime date, String localeTag) {
     if (narrow.isNotEmpty) {
       return _firstLetterUpper(narrow);
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logCaughtWarning('formatWeekdayChartLetter EEEEE', e, st);
+  }
   try {
     final short = DateFormat('EEE', lang).format(date);
     if (short.isNotEmpty) {
       return _firstLetterUpper(short);
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logCaughtWarning('formatWeekdayChartLetter EEE', e, st);
+  }
   return '?';
 }
 

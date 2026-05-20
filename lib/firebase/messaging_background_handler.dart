@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 /// Background push handler (Android).
 ///
@@ -9,7 +10,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     await Firebase.initializeApp();
-  } catch (_) {
+  } catch (e, st) {
+    logCaughtError('firebaseMessagingBackgroundHandler', e, st);
     // Best-effort: if Firebase is already initialized, ignore.
   }
 }

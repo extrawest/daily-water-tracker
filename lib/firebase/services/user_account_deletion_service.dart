@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
 import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
@@ -44,13 +45,15 @@ class UserAccountDeletionService {
 
     try {
       await _authService.deleteCurrentUser();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e, st) {
       if (e.code == 'requires-recent-login') {
+        logCaughtWarning('UserAccountDeletionService: requires-recent-login', e, st);
         throw const UserAccountDeletionException(
           'For security, sign in again and retry deleting your account.',
           code: UserAccountDeletionException.requiresRecentLogin,
         );
       }
+      logCaughtError('UserAccountDeletionService.deleteAccount', e, st);
       rethrow;
     }
 

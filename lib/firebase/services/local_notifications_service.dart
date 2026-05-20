@@ -1,7 +1,7 @@
-// ignore_for_file: avoid_print
-
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -29,14 +29,10 @@ class LocalNotificationsService {
 
   bool get isInitialized => _initialized;
 
-  static void _fine(String msg) {
-    if (kDebugMode) print('FINE LocalNotif: $msg');
-  }
+  static void _fine(String msg) => log.fine('LocalNotif: $msg');
 
-  static void _err(Object e, [StackTrace? s]) {
-    print('ERR LocalNotif: $e');
-    if (kDebugMode && s != null) print('$s');
-  }
+  static void _err(Object e, [StackTrace? s]) =>
+      logCaughtError('LocalNotif', e, s);
 
   DarwinNotificationDetails _darwinDetails() {
     return const DarwinNotificationDetails(
