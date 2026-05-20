@@ -14,7 +14,7 @@ import 'common/widgets/global_bloc_provider.dart';
 import 'common/widgets/repository_holder.dart';
 import 'features/auth/listeners/analytics_listeners.dart';
 import 'features/locale/widgets/locale_listener.dart';
-import 'features/notifications/listeners/messaging_listeners.dart';
+import 'features/notifications/listeners/push_session_listener.dart';
 import 'firebase/messaging_background_handler.dart';
 import 'data/repositories/messaging_repository.dart';
 import 'common/di/injector_module.dart';
@@ -67,7 +67,7 @@ Future<void> main() async {
         child: const RepositoriesHolder(
           child: GlobalBlocProvider(
             child: LocaleListener(
-              child: MessagingListeners(
+              child: PushSessionListener(
                 child: AnalyticsListeners(
                   child: Application(),
                 ),

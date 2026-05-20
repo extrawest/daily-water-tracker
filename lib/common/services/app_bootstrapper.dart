@@ -48,7 +48,7 @@ class AppBootstrapper {
     await InjectorModule.locator<LocalNotificationsService>().initialize(
       onNotificationTap: routeFromLocalNotificationTap,
     );
-    // rescheduleReminders: after first frame in MessagingListeners (needs Activity for permissions).
+    // Reminder reschedule on cold start: PushSessionCubit.initializeColdStart().
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
