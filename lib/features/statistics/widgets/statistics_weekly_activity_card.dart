@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/weekly_bar_chart.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/weekly_bar_chart.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 
 class StatisticsWeeklyActivityCard extends StatelessWidget {
   const StatisticsWeeklyActivityCard({

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart'
+import 'package:daily_water_tracker/features/profile/models/profile_gender.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_text_field.dart'
     show profileFieldHintColor;
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class ProfileGenderField extends StatelessWidget {
   const ProfileGenderField({

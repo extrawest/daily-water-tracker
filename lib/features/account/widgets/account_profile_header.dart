@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/common/widgets/app_bottom_sheet.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/shadow.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 class AccountProfileHeader extends StatelessWidget {
   const AccountProfileHeader({

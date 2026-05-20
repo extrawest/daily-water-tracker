@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
 import 'package:go_router/go_router.dart';
 
 class AccountAppBar extends StatelessWidget {

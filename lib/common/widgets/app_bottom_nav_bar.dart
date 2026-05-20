@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/shadow.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 const String _kBottomNavStatisticsPng =
     'assets/images/ic_statistics_nav_bar.png';

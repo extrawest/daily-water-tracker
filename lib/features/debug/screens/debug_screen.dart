@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_cubit.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
+import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
 
 import '../widgets/debug_section_card.dart';
 import '../widgets/fcm_token_widget.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
 
 import 'splash_state.dart';
 

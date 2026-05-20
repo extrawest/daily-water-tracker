@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/features/history/cubit/history_state.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/features/history/cubit/history_state.dart';
+import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
 
 class HistoryCubit extends Cubit<HistoryState> {
   HistoryCubit({required FirestoreService firestoreService})

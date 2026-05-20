@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:app_links/app_links.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 
 class WaterDeepLinkService {
   WaterDeepLinkService({

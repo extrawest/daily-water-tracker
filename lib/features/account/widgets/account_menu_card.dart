@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 
 class AccountMenuCard extends StatelessWidget {
   const AccountMenuCard({

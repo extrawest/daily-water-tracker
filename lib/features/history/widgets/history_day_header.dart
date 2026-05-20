@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
 
 class HistoryDayHeader extends StatelessWidget {
   const HistoryDayHeader({

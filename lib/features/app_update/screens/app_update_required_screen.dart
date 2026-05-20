@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
+import 'package:daily_water_tracker/features/app_update/cubit/app_version_cubit.dart';
 
 class AppUpdateRequiredScreen extends StatelessWidget {
   const AppUpdateRequiredScreen({super.key});

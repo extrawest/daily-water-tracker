@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/features/home/coefficient_format.dart';
+import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 Future<void> showHydrationInfoSheet(BuildContext context) {

@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 
 class WeeklyBarChart extends StatelessWidget {
   const WeeklyBarChart({

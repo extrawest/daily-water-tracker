@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/common/utils/local_notification_route_actions.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/common/utils/local_notification_route_actions.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
+import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 class MessagingListeners extends StatefulWidget {
   const MessagingListeners({

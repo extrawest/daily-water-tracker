@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
-import 'package:flutter_bloc_project_starter/features/history/cubit/history_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/history/cubit/history_state.dart';
-import 'package:flutter_bloc_project_starter/features/history/widgets/history_day_header.dart';
-import 'package:flutter_bloc_project_starter/features/history/widgets/history_empty_state.dart';
-import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/edit_water_record_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_today_drinks_panel.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_drink_row.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
+import 'package:daily_water_tracker/features/history/cubit/history_cubit.dart';
+import 'package:daily_water_tracker/features/history/cubit/history_state.dart';
+import 'package:daily_water_tracker/features/history/widgets/history_day_header.dart';
+import 'package:daily_water_tracker/features/history/widgets/history_empty_state.dart';
+import 'package:daily_water_tracker/features/home/coefficient_format.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
+import 'package:daily_water_tracker/features/home/widgets/edit_water_record_sheet.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_today_drinks_panel.dart';
+import 'package:daily_water_tracker/features/home/widgets/hydration_drink_row.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 import 'package:intl/intl.dart';
 
 class HistoryScreen extends StatelessWidget {

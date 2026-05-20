@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_card.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_divider.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_item.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/features/account/cubit/account_cubit.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_menu_card.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_menu_divider.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_menu_item.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
+import 'package:daily_water_tracker/features/theme/theme.dart';
 import 'package:go_router/go_router.dart';
 
 class AccountMenuSection extends StatelessWidget {

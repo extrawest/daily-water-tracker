@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_confirm_dialog.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_logout_ui_freeze.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_user_display.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/services/water_deep_link_service.dart';
-import 'package:flutter_bloc_project_starter/features/main_nav/cubit/main_nav_cubit.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/user_account_deletion_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/common/widgets/app_confirm_dialog.dart';
+import 'package:daily_water_tracker/common/widgets/app_loader.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_logout_ui_freeze.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_user_display.dart';
+import 'package:daily_water_tracker/features/deep_links/services/water_deep_link_service.dart';
+import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
 import 'package:share_plus/share_plus.dart';
 
 typedef AccountSigningStateSetter =

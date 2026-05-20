@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_bloc_project_starter/common/constants/hydration_defaults.dart';
+import 'package:daily_water_tracker/common/constants/hydration_defaults.dart';
 
 /// User root document: `users/{uid}` (sub-collection [days] hangs here).
 ///

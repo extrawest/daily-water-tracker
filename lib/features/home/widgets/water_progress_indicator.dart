@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/text_styles.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/firebase/services/remote_config_service.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
 class WaterProgressIndicator extends StatefulWidget {

@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/features/splash/cubit/splash_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/splash/cubit/splash_state.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/features/splash/cubit/splash_cubit.dart';
+import 'package:daily_water_tracker/features/splash/cubit/splash_state.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
 

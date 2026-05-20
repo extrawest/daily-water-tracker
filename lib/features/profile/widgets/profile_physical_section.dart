@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_gender_field.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart';
+import 'package:daily_water_tracker/features/profile/models/profile_gender.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_gender_field.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_section_card.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_text_field.dart';
 
 class ProfilePhysicalSection extends StatelessWidget {
   const ProfilePhysicalSection({

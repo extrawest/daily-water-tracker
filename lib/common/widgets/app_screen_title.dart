@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
+import 'package:daily_water_tracker/features/theme/text_styles.dart';
 
 class AppScreenTitle extends StatelessWidget {
   const AppScreenTitle({

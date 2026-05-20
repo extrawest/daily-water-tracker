@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
 
 class StatisticsWeeklyInsightsCard extends StatelessWidget {
   const StatisticsWeeklyInsightsCard({

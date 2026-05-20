@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_bloc_project_starter/common/services/analytics_service.dart';
-import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:daily_water_tracker/common/services/analytics_service.dart';
+import 'package:daily_water_tracker/common/utils/auto_goal_ml.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
 import 'package:intl/intl.dart';
 
 class FirestoreService {

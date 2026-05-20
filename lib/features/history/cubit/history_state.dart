@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
+import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
 
 class HistoryDaySection extends Equatable {
   const HistoryDaySection({

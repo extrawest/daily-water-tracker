@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/coefficient_format.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/edit_water_record_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_drink_row.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/hydration_info_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:daily_water_tracker/features/home/coefficient_format.dart';
+import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
+import 'package:daily_water_tracker/features/home/widgets/edit_water_record_sheet.dart';
+import 'package:daily_water_tracker/features/home/widgets/hydration_drink_row.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/features/home/widgets/hydration_info_sheet.dart';
+import 'package:daily_water_tracker/features/home/widgets/micro_faux_bold_text.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_date_bar.dart';
+import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 

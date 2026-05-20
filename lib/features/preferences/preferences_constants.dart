@@ -1,4 +1,4 @@
-export 'package:flutter_bloc_project_starter/common/constants/hydration_defaults.dart';
+export 'package:daily_water_tracker/common/constants/hydration_defaults.dart';
 
 const int kDailyGoalMinMl = 500;
 const int kDailyGoalMaxMl = 5000;

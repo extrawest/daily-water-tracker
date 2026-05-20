@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/features/profile/models/profile_gender.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/features/profile/models/profile_gender.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
 
 sealed class ProfileState extends Equatable {
   const ProfileState();

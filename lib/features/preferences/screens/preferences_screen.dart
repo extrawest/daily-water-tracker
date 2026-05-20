@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/dismiss_keyboard_on_tap.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/daily_goal_section.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/drink_presets_section.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/reminder_settings_section.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/common/widgets/app_loader.dart';
+import 'package:daily_water_tracker/common/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:daily_water_tracker/common/widgets/app_primary_button.dart';
+import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/features/preferences/cubit/preferences_cubit.dart';
+import 'package:daily_water_tracker/features/preferences/cubit/preferences_state.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/daily_goal_section.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/drink_presets_section.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/reminder_settings_section.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({super.key});

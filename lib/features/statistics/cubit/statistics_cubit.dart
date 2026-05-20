@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_state.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/features/statistics/cubit/statistics_state.dart';
+import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
 
 class StatisticsCubit extends Cubit<StatisticsState> {
   StatisticsCubit({required FirestoreService firestoreService})

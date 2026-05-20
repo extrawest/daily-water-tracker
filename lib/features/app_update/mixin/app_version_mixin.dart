@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/common/services/logger.dart';
-import 'package:flutter_bloc_project_starter/common/utils/app_flavor.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/models/app_version.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
+import 'package:daily_water_tracker/common/utils/app_flavor.dart';
+import 'package:daily_water_tracker/features/app_update/models/app_version.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -13,9 +13,9 @@ mixin AppVersionMixin {
   static const iosProdAppId = '987654321';
 
   static const androidDevAppPackageName =
-      'com.extrawest.flutter_bloc_project_starter.dev';
+      'com.extrawest.daily_water_tracker.dev';
   static const androidProdAppPackageName =
-      'com.extrawest.flutter_bloc_project_starter';
+      'com.extrawest.daily_water_tracker';
 
   static const iosAppStoreLinkPrefix = 'https://apps.apple.com/app/';
   static const iosTestFlightLinkPrefix =

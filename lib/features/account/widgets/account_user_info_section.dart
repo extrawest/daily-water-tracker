@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_logout_ui_freeze.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_profile_header.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_user_display.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/features/account/cubit/account_cubit.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_logout_ui_freeze.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_profile_header.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_user_display.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AccountUserInfoSection extends StatelessWidget {

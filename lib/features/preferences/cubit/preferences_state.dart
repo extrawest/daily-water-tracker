@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
-import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/utils/auto_goal_ml.dart';
+import 'package:daily_water_tracker/common/utils/drink_presets_utils.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
 
 sealed class PreferencesState extends Equatable {
   const PreferencesState();

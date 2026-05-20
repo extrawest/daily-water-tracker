@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 Color profileFieldHintColor(BuildContext context) {
   return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);

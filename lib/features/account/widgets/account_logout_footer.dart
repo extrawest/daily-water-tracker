@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class AccountLogoutFooter extends StatelessWidget {
   const AccountLogoutFooter({

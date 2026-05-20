@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 
 sealed class StatisticsState extends Equatable {
   const StatisticsState();

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_state.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_state.dart';
 
 class FcmTokenWidget extends StatelessWidget {
   const FcmTokenWidget({super.key});

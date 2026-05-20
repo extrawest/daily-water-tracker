@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_sheet_shared.dart';
+import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 const double _kBreakdownIcon = 24;

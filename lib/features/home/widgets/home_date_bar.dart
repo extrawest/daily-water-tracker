@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/micro_faux_bold_text.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/home/widgets/micro_faux_bold_text.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 
 class HomeDateBar extends StatelessWidget {
   const HomeDateBar({

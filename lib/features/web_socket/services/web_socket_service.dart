@@ -1,5 +1,5 @@
-import 'package:flutter_bloc_project_starter/features/web_socket/models/socket_response.dart';
-import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
+import 'package:daily_water_tracker/features/web_socket/models/socket_response.dart';
+import 'package:daily_water_tracker/network/web_socket/web_socket_client.dart';
 import 'package:web_socket_client/web_socket_client.dart';
 
 class WebSocketService {

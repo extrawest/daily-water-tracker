@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/goal_info_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/features/preferences/preferences_constants.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/info_sheets/goal_info_sheet.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/preferences_section_shell.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class DailyGoalSection extends StatelessWidget {
   const DailyGoalSection({

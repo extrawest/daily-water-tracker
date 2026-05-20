@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/cubit/deep_link_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/cubit/deep_link_state.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/models/water_link_purpose.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/features/deep_links/cubit/deep_link_cubit.dart';
+import 'package:daily_water_tracker/features/deep_links/cubit/deep_link_state.dart';
+import 'package:daily_water_tracker/features/deep_links/models/water_link_purpose.dart';
 
 class DeepLinkListeners extends StatelessWidget {
   const DeepLinkListeners({

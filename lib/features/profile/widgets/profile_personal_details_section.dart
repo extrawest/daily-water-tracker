@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_section_card.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_text_field.dart';
 
 class ProfilePersonalDetailsSection extends StatelessWidget {
   const ProfilePersonalDetailsSection({

@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
 
 import 'debug_state.dart';
 

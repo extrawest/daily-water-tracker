@@ -1,5 +1,5 @@
-import 'package:flutter_bloc_project_starter/common/constants/hydration_defaults.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:daily_water_tracker/common/constants/hydration_defaults.dart';
+import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
 
 class HomeState {
   const HomeState({

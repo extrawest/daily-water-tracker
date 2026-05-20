@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/cubit/preferences_state.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/info_sheets/presets_info_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_info_bottom_sheet.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/widgets/preferences_section_shell.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/features/preferences/cubit/preferences_cubit.dart';
+import 'package:daily_water_tracker/features/preferences/cubit/preferences_state.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/info_sheets/presets_info_sheet.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/preferences_info_bottom_sheet.dart';
+import 'package:daily_water_tracker/features/preferences/widgets/preferences_section_shell.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class DrinkPresetsSection extends StatefulWidget {
   const DrinkPresetsSection({super.key});

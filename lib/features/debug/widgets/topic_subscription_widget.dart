@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_state.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_state.dart';
 
 class TopicSubscriptionWidget extends StatelessWidget {
   const TopicSubscriptionWidget({super.key});
