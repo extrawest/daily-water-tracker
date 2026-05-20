@@ -56,13 +56,12 @@ class AccountMenuSection extends StatelessWidget {
           title: LocaleKeys.account_menu_notifications.tr(),
           showChevron: false,
           enabled: !context
-              .watch<AccountCubit>()
-              .displayAccount
-              .isNotificationPermissionBusy,
+              .select<AccountCubit, bool>(
+                (c) => c.state.isNotificationPermissionBusy,
+              ),
           trailing: Builder(
             builder: (context) {
-              context.watch<AccountCubit>();
-              final acc = context.read<AccountCubit>().displayAccount;
+              final acc = context.watch<AccountCubit>().state;
               final busy = acc.isNotificationPermissionBusy;
               return Row(
                 mainAxisSize: MainAxisSize.min,
@@ -88,7 +87,7 @@ class AccountMenuSection extends StatelessWidget {
             },
           ),
           onTap: () {
-            final acc = context.read<AccountCubit>().displayAccount;
+            final acc = context.read<AccountCubit>().state;
             if (acc.isNotificationPermissionBusy) return;
             onNotificationsToggle(context, !acc.isNotificationsEnabled);
           },

@@ -33,14 +33,7 @@ class AccountCubit extends Cubit<AccountState> {
        _messagingService = messagingService,
        _localNotifications = localNotifications,
        _imagePicker = imagePicker ?? ImagePicker(),
-       super(
-         const AccountLoaded(
-           isNotificationsEnabled: false,
-           isNotificationPermissionBusy: true,
-           isPhotoBusy: false,
-         ),
-       ) {
-    _snapshot = state as AccountLoaded;
+       super(const AccountState()) {
     _profileSub = _firestoreService.watchUserProfile().listen(
       _onProfile,
       onError: (_) {},
@@ -57,13 +50,10 @@ class AccountCubit extends Cubit<AccountState> {
   final ImagePicker _imagePicker;
 
   StreamSubscription<UserModel?>? _profileSub;
-  late AccountLoaded _snapshot;
 
-  AccountLoaded get displayAccount => _snapshot;
-
-  void _emitLoaded(AccountLoaded next) {
-    _snapshot = next;
-    emit(next);
+  void clearFeedback() {
+    if (state.feedback == AccountFeedback.none) return;
+    emit(state.copyWith(clearFeedback: true));
   }
 
   void _onProfile(UserModel? profile) {
@@ -75,9 +65,8 @@ class AccountCubit extends Cubit<AccountState> {
     final os = await _localNotifications.areOsNotificationsEnabled();
     final pref = p?.notificationsEnabled ?? true;
     final effective = pref && os;
-    final cur = _snapshot;
-    _emitLoaded(
-      cur.copyWith(
+    emit(
+      state.copyWith(
         isNotificationsEnabled: effective,
         isNotificationPermissionBusy: false,
       ),
@@ -86,14 +75,12 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   Future<void> refreshOsNotificationSync() async {
-    final cur = _snapshot;
-    _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
+    emit(state.copyWith(isNotificationPermissionBusy: true));
     await _recomputeNotifications(null);
   }
 
   Future<bool> setAppNotificationsEnabled(bool enable) async {
-    final cur = _snapshot;
-    _emitLoaded(cur.copyWith(isNotificationPermissionBusy: true));
+    emit(state.copyWith(isNotificationPermissionBusy: true));
 
     try {
       if (!enable) {
@@ -139,12 +126,17 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   Future<void> pickAndUploadPhoto({required ImageSource source}) async {
-    _emitLoaded(_snapshot.copyWith(isPhotoBusy: true));
+    emit(state.copyWith(isPhotoBusy: true, clearFeedback: true));
     try {
       final user = _authService.currentUser;
       if (user == null) {
-        emit(const AccountError(LocaleKeys.account_error_not_authenticated));
-        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+        emit(
+          state.copyWith(
+            isPhotoBusy: false,
+            feedback: AccountFeedback.error,
+            feedbackMessageKey: LocaleKeys.account_error_not_authenticated,
+          ),
+        );
         return;
       }
 
@@ -156,7 +148,7 @@ class AccountCubit extends Cubit<AccountState> {
       );
 
       if (pickedFile == null) {
-        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+        emit(state.copyWith(isPhotoBusy: false));
         return;
       }
 
@@ -172,8 +164,13 @@ class AccountCubit extends Cubit<AccountState> {
         photoUrl: upload.downloadUrl,
       );
 
-      emit(const AccountSuccess(LocaleKeys.account_success_photo_updated));
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+      emit(
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.success,
+          feedbackMessageKey: LocaleKeys.account_success_photo_updated,
+        ),
+      );
     } catch (e, st) {
       await recordCrashlyticsError(
         e,
@@ -182,19 +179,27 @@ class AccountCubit extends Cubit<AccountState> {
         reason: 'pickAndUploadPhoto',
       );
       emit(
-        const AccountError(LocaleKeys.account_error_photo_upload),
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.error,
+          feedbackMessageKey: LocaleKeys.account_error_photo_upload,
+        ),
       );
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
 
   Future<void> removePhoto() async {
-    _emitLoaded(_snapshot.copyWith(isPhotoBusy: true));
+    emit(state.copyWith(isPhotoBusy: true, clearFeedback: true));
     try {
       final user = _authService.currentUser;
       if (user == null) {
-        emit(const AccountError(LocaleKeys.account_error_not_authenticated));
-        _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+        emit(
+          state.copyWith(
+            isPhotoBusy: false,
+            feedback: AccountFeedback.error,
+            feedbackMessageKey: LocaleKeys.account_error_not_authenticated,
+          ),
+        );
         return;
       }
 
@@ -207,8 +212,13 @@ class AccountCubit extends Cubit<AccountState> {
         clearPhotoUrl: true,
       );
 
-      emit(const AccountSuccess(LocaleKeys.account_success_photo_removed));
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
+      emit(
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.success,
+          feedbackMessageKey: LocaleKeys.account_success_photo_removed,
+        ),
+      );
     } catch (e, st) {
       await recordCrashlyticsError(
         e,
@@ -217,9 +227,12 @@ class AccountCubit extends Cubit<AccountState> {
         reason: 'removePhoto',
       );
       emit(
-        const AccountError(LocaleKeys.account_error_photo_remove),
+        state.copyWith(
+          isPhotoBusy: false,
+          feedback: AccountFeedback.error,
+          feedbackMessageKey: LocaleKeys.account_error_photo_remove,
+        ),
       );
-      _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
   }
 

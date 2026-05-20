@@ -100,32 +100,38 @@ class AccountScreenViewState extends State<AccountScreenView>
   Widget build(BuildContext context) {
     return BlocListener<AccountCubit, AccountState>(
       listenWhen: (prev, next) {
-        if (next is AccountSuccess || next is AccountError) return true;
-        final p = prev is AccountLoaded ? prev : null;
-        final n = next is AccountLoaded ? next : null;
-        if (n == null) return false;
-        if (n.isPhotoBusy != (p?.isPhotoBusy ?? false)) return true;
-        return false;
+        if (prev.feedback != next.feedback &&
+            next.feedback != AccountFeedback.none) {
+          return true;
+        }
+        return prev.isPhotoBusy != next.isPhotoBusy;
       },
       listener: (context, state) {
         if (_signingOut) return;
 
-        if (state is AccountLoaded && state.isPhotoBusy) {
+        if (state.isPhotoBusy) {
           AppLoader.show(context, message: LocaleKeys.loader_updating_photo.tr());
           return;
         }
 
         if (AppLoader.isShowing) AppLoader.hide();
 
-        if (state is AccountSuccess) {
-          AppSnackBar.showInfo(
-            context,
-            title: LocaleKeys.account_success_title.tr(),
-            message: state.localizedMessage(),
-          );
-        } else if (state is AccountError) {
-          AppSnackBar.showError(context, state.localizedMessage());
+        if (!state.hasFeedback) return;
+
+        final cubit = context.read<AccountCubit>();
+        switch (state.feedback) {
+          case AccountFeedback.success:
+            AppSnackBar.showInfo(
+              context,
+              title: LocaleKeys.account_success_title.tr(),
+              message: state.localizedFeedbackMessage(),
+            );
+          case AccountFeedback.error:
+            AppSnackBar.showError(context, state.localizedFeedbackMessage());
+          case AccountFeedback.none:
+            break;
         }
+        cubit.clearFeedback();
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,

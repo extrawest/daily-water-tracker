@@ -50,11 +50,8 @@ class AccountUserInfoSection extends StatelessWidget {
 
         return Builder(
           builder: (context) {
-            context.watch<AccountCubit>();
             final isPhotoLoading = context
-                .read<AccountCubit>()
-                .displayAccount
-                .isPhotoBusy;
+                .select<AccountCubit, bool>((c) => c.state.isPhotoBusy);
             return AccountProfileHeader(
               displayName: displayName.isEmpty ? LocaleKeys.common_user_default.tr() : displayName,
               email: email.isEmpty ? '-' : email,
