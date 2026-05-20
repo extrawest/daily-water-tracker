@@ -10,10 +10,12 @@ class AccountLogoutFooter extends StatelessWidget {
     super.key,
     required this.onDeletePressed,
     required this.onLogOutPressed,
+    this.actionsEnabled = true,
   });
 
   final VoidCallback onDeletePressed;
   final VoidCallback onLogOutPressed;
+  final bool actionsEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class AccountLogoutFooter extends StatelessWidget {
       children: [
         Expanded(
           child: OutlinedButton.icon(
-            onPressed: onDeletePressed,
+            onPressed: actionsEnabled ? onDeletePressed : null,
             style: OutlinedButton.styleFrom(
               foregroundColor: scheme.error,
               side: BorderSide(
@@ -45,7 +47,7 @@ class AccountLogoutFooter extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: FilledButton.icon(
-            onPressed: onLogOutPressed,
+            onPressed: actionsEnabled ? onLogOutPressed : null,
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               shape: RoundedRectangleBorder(

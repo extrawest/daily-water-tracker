@@ -13,6 +13,8 @@ import 'package:daily_water_tracker/firebase/services/local_notifications_servic
 import 'package:daily_water_tracker/firebase/services/messaging_service.dart';
 import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 import 'package:daily_water_tracker/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_user_display.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'account_state.dart';
@@ -25,6 +27,7 @@ class AccountCubit extends Cubit<AccountState> {
     required ReminderSchedulerService reminderScheduler,
     required MessagingService messagingService,
     required LocalNotificationsService localNotifications,
+    required UserAccountDeletionService accountDeletionService,
     ImagePicker? imagePicker,
   }) : _authService = authService,
        _firestoreService = firestoreService,
@@ -32,6 +35,7 @@ class AccountCubit extends Cubit<AccountState> {
        _reminderScheduler = reminderScheduler,
        _messagingService = messagingService,
        _localNotifications = localNotifications,
+       _accountDeletionService = accountDeletionService,
        _imagePicker = imagePicker ?? ImagePicker(),
        super(const AccountState()) {
     _profileSub = _firestoreService.watchUserProfile().listen(
@@ -47,13 +51,135 @@ class AccountCubit extends Cubit<AccountState> {
   final ReminderSchedulerService _reminderScheduler;
   final MessagingService _messagingService;
   final LocalNotificationsService _localNotifications;
+  final UserAccountDeletionService _accountDeletionService;
   final ImagePicker _imagePicker;
 
   StreamSubscription<UserModel?>? _profileSub;
 
+  static const Duration _logoutMinDisplay = Duration(seconds: 1);
+  static const Duration _deleteMinDisplay = Duration(seconds: 1);
+  static const Duration _logoutProfileTimeout = Duration(milliseconds: 450);
+
   void clearFeedback() {
     if (state.feedback == AccountFeedback.none) return;
     emit(state.copyWith(clearFeedback: true));
+  }
+
+  void clearSession() {
+    if (state.sessionAction == AccountSessionAction.none &&
+        state.sessionPhase == AccountSessionPhase.idle) {
+      return;
+    }
+    emit(state.copyWith(clearSession: true));
+  }
+
+  Future<void> logOut() async {
+    if (state.isSessionActionInProgress) return;
+
+    final user = _authService.currentUser;
+    if (user == null) return;
+
+    UserModel? profile;
+    try {
+      profile = await _firestoreService.getUserProfile().timeout(
+        _logoutProfileTimeout,
+        onTimeout: () => null,
+      );
+    } catch (_) {
+      profile = null;
+    }
+
+    final email = (profile?.email ?? user.email ?? '').trim();
+    final displayName = (profile?.userName ?? accountDisplayNameFromUser(user))
+        .trim();
+    final avatarUrl = ((profile?.photoUrl ?? user.photoURL) ?? '').trim();
+    final hasCustomPhoto = (profile?.photoId ?? '').trim().isNotEmpty;
+    final photoUrl = avatarUrl.isEmpty ? null : avatarUrl;
+
+    emit(
+      state.copyWith(
+        sessionAction: AccountSessionAction.logout,
+        sessionPhase: AccountSessionPhase.inProgress,
+        logoutUiFreeze: AccountLogoutUiFreeze(
+          displayName: displayName,
+          email: email,
+          photoUrl: photoUrl,
+          hasCustomPhoto: hasCustomPhoto,
+        ),
+        clearFeedback: true,
+      ),
+    );
+
+    try {
+      await Future.wait<void>([
+        _authService.signOut(),
+        Future<void>.delayed(_logoutMinDisplay),
+      ]);
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.succeeded,
+        ),
+      );
+    } catch (e, st) {
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'account sign out',
+      );
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.failed,
+          sessionErrorMessageKey: LocaleKeys.account_snackbar_sign_out_failed,
+          clearLogoutUiFreeze: true,
+        ),
+      );
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    if (state.isSessionActionInProgress) return;
+
+    emit(
+      state.copyWith(
+        sessionAction: AccountSessionAction.deleteAccount,
+        sessionPhase: AccountSessionPhase.inProgress,
+        clearFeedback: true,
+        clearLogoutUiFreeze: true,
+      ),
+    );
+
+    try {
+      await Future.wait<void>([
+        _accountDeletionService.deleteCurrentUserAccount(),
+        Future<void>.delayed(_deleteMinDisplay),
+      ]);
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.succeeded,
+        ),
+      );
+    } on UserAccountDeletionException catch (e) {
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.failed,
+          sessionErrorMessage: e.message,
+        ),
+      );
+    } catch (e, st) {
+      await recordCrashlyticsError(
+        e,
+        StackTrace.current,
+        st,
+        reason: 'account deletion',
+      );
+      emit(
+        state.copyWith(
+          sessionPhase: AccountSessionPhase.failed,
+          sessionErrorMessageKey: LocaleKeys.account_snackbar_delete_failed,
+        ),
+      );
+    }
   }
 
   void _onProfile(UserModel? profile) {
