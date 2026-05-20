@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/features/home/coefficient_format.dart';
 import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
 import 'package:daily_water_tracker/features/home/widgets/edit_water_record_sheet.dart';
@@ -6,7 +9,6 @@ import 'package:daily_water_tracker/features/home/widgets/hydration_drink_row.da
 import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 import 'package:daily_water_tracker/features/home/widgets/hydration_info_sheet.dart';
-import 'package:daily_water_tracker/features/home/widgets/micro_faux_bold_text.dart';
 import 'package:daily_water_tracker/features/home/widgets/home_date_bar.dart';
 import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -92,7 +94,7 @@ class HomeTodayDrinksPanel extends StatelessWidget {
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
     final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       color: context.appColors.dateBarIcon,
       letterSpacing: -0.25,
     );
@@ -105,9 +107,11 @@ class HomeTodayDrinksPanel extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: MicroFauxBoldText(
-                  text: "Today's drinks:",
+                child: Text(
+                  LocaleKeys.home_today_drinks_title.tr(),
                   style: titleStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
@@ -121,7 +125,7 @@ class HomeTodayDrinksPanel extends StatelessWidget {
                   excludeFromSemantics: true,
                 ),
                 onPressed: () => showHydrationInfoSheet(context),
-                tooltip: 'Info',
+                tooltip: LocaleKeys.home_tooltip_info.tr(),
               ),
             ],
           ),

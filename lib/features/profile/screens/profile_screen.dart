@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/router.dart';
@@ -76,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               shadowColor: Colors.transparent,
               centerTitle: true,
               title: Text(
-                'My Profile',
+                LocaleKeys.profile_title.tr(),
                 style: AppScreenTitle.headerStyle(context),
               ),
             ),
@@ -133,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const SizedBox(height: 14),
                         ProfileSectionCard(
-                          title: 'Profile stats',
+                          title: LocaleKeys.profile_section_stats.tr(),
                           child: ProfileStatTiles(
                             memberSince: profileMemberSince(authUser),
                             totalDays: profileTotalDays(authUser).toString(),
@@ -141,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const SizedBox(height: 18),
                         AppGradientButton(
-                          label: 'Save',
+                          label: LocaleKeys.profile_button_save.tr(),
                           enabled: !loaded.isSaving && isFormValid,
                           busy: loaded.isSaving,
                           onTap: () => _onSavePressed(context),
@@ -166,14 +169,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _wasSaving = state.isSaving;
 
     if (state.isSaving) {
-      AppLoader.show(context, message: 'Saving…');
+      AppLoader.show(context, message: LocaleKeys.loader_saving.tr());
     } else if (AppLoader.isShowing) {
       await AppLoader.hideWithMinimumVisibleDuration();
     }
     if (!context.mounted) return;
 
     if (state.errorMessage != null) {
-      AppSnackBar.showError(context, state.errorMessage!);
+      AppSnackBar.showError(context, state.errorMessage!.tr());
     }
     if (justFinishedSaving && state.errorMessage == null && context.mounted) {
       Navigator.of(context).pop();
@@ -182,8 +185,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (snackContext == null) return;
         AppSnackBar.showSuccess(
           snackContext,
-          title: 'Saved',
-          message: 'Profile details saved.',
+          title: LocaleKeys.profile_snackbar_saved_title.tr(),
+          message: LocaleKeys.profile_snackbar_saved_message.tr(),
           dismissAfter: const Duration(seconds: 3),
         );
       });

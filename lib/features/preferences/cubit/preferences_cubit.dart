@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:daily_water_tracker/common/utils/auto_goal_ml.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
@@ -371,7 +373,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       emit(
         current.copyWith(
           isSaving: false,
-          errorMessage: 'Could not save preferences. Try again.',
+          errorMessage: LocaleKeys.preferences_error_save_failed,
         ),
       );
     }

@@ -2,6 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/common/l10n/date_format_l10n.dart';
 import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
 import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
@@ -44,6 +48,7 @@ class WeeklyBarChart extends StatelessWidget {
     if (dayBars.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
+    final localeTag = context.locale.toString();
     final todayIdx = _todayBarIndex();
 
     final maxBarMl = dayBars.map((e) => e.totalMl).fold<int>(0, math.max);
@@ -78,8 +83,13 @@ class WeeklyBarChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 32,
-              getTitlesWidget: (value, meta) =>
-                  _buildBottomTitle(value, meta, todayIdx, theme),
+              getTitlesWidget: (value, meta) => _buildBottomTitle(
+                value,
+                meta,
+                todayIdx,
+                theme,
+                localeTag,
+              ),
             ),
           ),
         ),
@@ -119,7 +129,7 @@ class WeeklyBarChart extends StatelessWidget {
             children: [
               if (remain > 0)
                 TextSpan(
-                  text: '$remain ml left',
+                  text: LocaleKeys.statistics_chart_ml_left.tr(namedArgs: {'remain': '$remain'}),
                   style: TextStyle(
                     color: AppPalette.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w500,
@@ -128,7 +138,7 @@ class WeeklyBarChart extends StatelessWidget {
                 ),
               if (remain == 0)
                 TextSpan(
-                  text: 'Goal reached! 🎉',
+                  text: LocaleKeys.statistics_chart_goal_reached.tr(),
                   style: TextStyle(
                     color: AppPalette.chartPositive,
                     fontWeight: FontWeight.w700,
@@ -165,7 +175,7 @@ class WeeklyBarChart extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
             ),
-            labelResolver: (_) => 'GOAL',
+            labelResolver: (_) => LocaleKeys.statistics_chart_goal_label.tr(),
           ),
         ),
       ],
@@ -177,12 +187,13 @@ class WeeklyBarChart extends StatelessWidget {
     TitleMeta meta,
     int? todayIdx,
     ThemeData theme,
+    String localeTag,
   ) {
     final i = value.toInt();
     if (i < 0 || i >= dayBars.length) return const SizedBox.shrink();
 
     final isToday = i == todayIdx;
-    final letter = dayBars[i].axisLabel;
+    final letter = formatWeekdayChartLetter(dayBars[i].date, localeTag);
 
     const accentColor = WaterProgressIndicator.gradientHeadDeep;
     final mutedColor = theme.colorScheme.onSurface.withValues(alpha: 0.35);

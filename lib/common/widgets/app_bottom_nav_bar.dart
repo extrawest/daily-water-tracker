@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/common/assets.dart';
 import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
@@ -76,7 +79,7 @@ class AppBottomNavBar extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _NavItem(
-                        label: 'Statistics',
+                        labelKey: LocaleKeys.nav_statistics,
                         selected: currentTab == MainTab.statistics,
                         icon: Image.asset(
                           _kBottomNavStatisticsPng,
@@ -91,7 +94,7 @@ class AppBottomNavBar extends StatelessWidget {
                     const SizedBox(width: _fabSize + 12),
                     Expanded(
                       child: _NavItem(
-                        label: 'Account',
+                        labelKey: LocaleKeys.nav_account,
                         selected: currentTab == MainTab.account,
                         icon: Image.asset(
                           icAccountBlack,
@@ -153,13 +156,13 @@ class _Pill extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   const _NavItem({
-    required this.label,
+    required this.labelKey,
     required this.selected,
     required this.icon,
     required this.onTap,
   });
 
-  final String label;
+  final String labelKey;
   final bool selected;
   final Widget icon;
   final VoidCallback onTap;
@@ -172,6 +175,8 @@ class _NavItem extends StatelessWidget {
           ? brandBlue
           : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
     );
+
+    final label = labelKey.tr();
 
     return Semantics(
       button: true,

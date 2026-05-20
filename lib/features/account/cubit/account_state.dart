@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class AccountState extends Equatable {
@@ -43,19 +44,23 @@ final class AccountLoaded extends AccountState {
 }
 
 final class AccountSuccess extends AccountState {
-  const AccountSuccess(this.message);
+  const AccountSuccess(this.messageKey);
 
-  final String message;
+  final String messageKey;
+
+  String localizedMessage() => messageKey.tr();
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [messageKey];
 }
 
 final class AccountError extends AccountState {
-  const AccountError(this.error);
+  const AccountError(this.messageKey);
 
-  final String error;
+  final String messageKey;
+
+  String localizedMessage() => messageKey.tr();
 
   @override
-  List<Object?> get props => [error];
+  List<Object?> get props => [messageKey];
 }

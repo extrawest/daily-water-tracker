@@ -9,6 +9,7 @@ import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
 import 'package:daily_water_tracker/features/home/screens/home_tab_screen.dart';
 import 'package:daily_water_tracker/features/home/widgets/add_water_bottom_sheet.dart'
     show showAddWaterBottomSheet;
+import 'package:daily_water_tracker/features/locale/widgets/locale_rebuild.dart';
 import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
 import 'package:daily_water_tracker/features/statistics/cubit/statistics_cubit.dart';
 import 'package:daily_water_tracker/features/statistics/screens/statistics_screen.dart';
@@ -44,52 +45,54 @@ class HomeScreen extends StatelessWidget {
       ],
       child: BlocBuilder<MainNavCubit, MainNavState>(
         builder: (context, state) {
-          return Scaffold(
-            body: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: SafeArea(
-                    bottom: false,
-                    child: Stack(
-                      children: [
-                        IndexedStack(
-                          index: state.tab.index,
-                          children: const [
-                            StatisticsScreen(embedInMainShell: true),
-                            HomeTabScreen(),
-                            AccountScreen(),
-                          ],
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: AppBottomNavBar(
-                            currentTab: state.tab,
-                            onSelectTab: (tab) =>
-                                context.read<MainNavCubit>().select(tab),
-                            onTapAdd: () {
-                              final navCubit = context.read<MainNavCubit>();
-                              if (navCubit.state.tab != MainTab.home) {
-                                navCubit.select(MainTab.home);
-                                return;
-                              }
-
-                              showAddWaterBottomSheet(context);
-                            },
-                            onLongPressAdd: () => context
-                                .read<MainNavCubit>()
-                                .showAddComingSoon(context),
+          return LocaleRebuild(
+            builder: (context) => Scaffold(
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(
+                    child: SafeArea(
+                      bottom: false,
+                      child: Stack(
+                        children: [
+                          IndexedStack(
+                            index: state.tab.index,
+                            children: const [
+                              StatisticsScreen(embedInMainShell: true),
+                              HomeTabScreen(),
+                              AccountScreen(),
+                            ],
                           ),
-                        ),
-                      ],
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: AppBottomNavBar(
+                              currentTab: state.tab,
+                              onSelectTab: (tab) =>
+                                  context.read<MainNavCubit>().select(tab),
+                              onTapAdd: () {
+                                final navCubit = context.read<MainNavCubit>();
+                                if (navCubit.state.tab != MainTab.home) {
+                                  navCubit.select(MainTab.home);
+                                  return;
+                                }
+
+                                showAddWaterBottomSheet(context);
+                              },
+                              onLongPressAdd: () => context
+                                  .read<MainNavCubit>()
+                                  .showAddComingSoon(context),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (state.accountSigningOutMask)
-                  const AccountSigningOutOverlay(),
-              ],
+                  if (state.accountSigningOutMask)
+                    const AccountSigningOutOverlay(),
+                ],
+              ),
             ),
           );
         },

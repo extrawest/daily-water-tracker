@@ -7,11 +7,13 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import 'application.dart';
 import 'common/assets.dart';
+import 'common/l10n/locale_resolver.dart';
 import 'common/services/services.dart';
 import 'common/utils/crashlytics.dart';
 import 'common/widgets/global_bloc_provider.dart';
 import 'common/widgets/repository_holder.dart';
 import 'features/auth/listeners/analytics_listeners.dart';
+import 'features/locale/widgets/locale_listener.dart';
 import 'features/notifications/listeners/messaging_listeners.dart';
 import 'firebase/messaging_background_handler.dart';
 import 'firebase/services/messaging_service.dart';
@@ -54,16 +56,21 @@ Future<void> main() async {
       return true;
     };
 
+    final startLocale = LocaleResolver.resolveFromPlatform();
+
     runApp(
       EasyLocalization(
         supportedLocales: LocalizationService.supportedLocales,
         path: translationsFolderPath,
         fallbackLocale: LocalizationService.englishLocale,
+        startLocale: startLocale,
         child: const RepositoriesHolder(
           child: GlobalBlocProvider(
-            child: MessagingListeners(
-              child: AnalyticsListeners(
-                child: Application(),
+            child: LocaleListener(
+              child: MessagingListeners(
+                child: AnalyticsListeners(
+                  child: Application(),
+                ),
               ),
             ),
           ),

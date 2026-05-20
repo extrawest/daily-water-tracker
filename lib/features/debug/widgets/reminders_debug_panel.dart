@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:daily_water_tracker/common/widgets/app_primary_button.dart';
@@ -104,10 +107,15 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
     final next = _scheduler.debugNextScheduledReminderLocal;
     if (next == null) return null;
     final d = next.difference(DateTime.now());
-    if (d.isNegative) return 'Updating…';
+    if (d.isNegative) return LocaleKeys.debug_reminders_updating.tr();
     final m = d.inMinutes;
     final s = d.inSeconds.remainder(60);
-    return 'in ${m}m ${s.toString().padLeft(2, '0')}s';
+    return LocaleKeys.debug_reminders_countdown.tr(
+      namedArgs: {
+        'minutes': '$m',
+        'seconds': s.toString().padLeft(2, '0'),
+      },
+    );
   }
 
   Future<void> _resetScheduler() async {
@@ -124,8 +132,8 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
       if (mounted) {
         AppSnackBar.showSuccess(
           context,
-          title: 'Reminders',
-          message: 'Schedule refreshed from now.',
+          title: LocaleKeys.preferences_section_reminders.tr(),
+          message: LocaleKeys.debug_reminders_refreshed.tr(),
           dismissAfter: const Duration(seconds: 3),
         );
       }
@@ -152,13 +160,18 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
       if (mounted) {
         AppSnackBar.showSuccess(
           context,
-          title: 'Test push',
-          message: 'Sent.',
+          title: 'debug.reminders.test_title'.tr(),
+          message: LocaleKeys.debug_reminders_test_sent.tr(),
           dismissAfter: const Duration(seconds: 2),
         );
       }
     } catch (e) {
-      if (mounted) AppSnackBar.showError(context, 'Test push failed: $e');
+      if (mounted) {
+        AppSnackBar.showError(
+          context,
+          LocaleKeys.debug_reminders_test_failed.tr(namedArgs: {'error': '$e'}),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -168,7 +181,8 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final next = _scheduler.debugNextScheduledReminderLocal;
-    final nextLabel = next == null ? 'None' : _dateFmt.format(next);
+    final nextLabel =
+        next == null ? LocaleKeys.debug_reminders_none.tr() : _dateFmt.format(next);
     final countdown = _countdownToNext();
 
     return Padding(
@@ -195,7 +209,7 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Next Reminder',
+                      LocaleKeys.debug_reminders_next.tr(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(
                           alpha: 0.55,
@@ -230,7 +244,7 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
           ),
           const SizedBox(height: 20),
           AppGradientButton(
-            label: 'Reset & reschedule',
+            label: LocaleKeys.debug_reminders_reset.tr(),
             icon: Icons.restore_rounded,
             busy: _busy,
             enabled: !_busy,
@@ -240,7 +254,7 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
           OutlinedButton.icon(
             onPressed: _busy ? null : () => unawaited(_testInstantLocalPush()),
             icon: const Icon(Icons.notifications_active_outlined, size: 20),
-            label: const Text('Test push now (instant)'),
+            label: Text(LocaleKeys.debug_reminders_test_button.tr()),
             style: OutlinedButton.styleFrom(
               foregroundColor: brandBlue,
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/features/account/cubit/account_cubit.dart';
@@ -53,7 +56,7 @@ class AccountUserInfoSection extends StatelessWidget {
                 .displayAccount
                 .isPhotoBusy;
             return AccountProfileHeader(
-              displayName: displayName.isEmpty ? 'User' : displayName,
+              displayName: displayName.isEmpty ? LocaleKeys.common_user_default.tr() : displayName,
               email: email.isEmpty ? '-' : email,
               photoUrl: avatarUrl.isEmpty ? null : avatarUrl,
               isPhotoLoading: isPhotoLoading,
@@ -88,7 +91,7 @@ class _FrozenProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: AccountProfileHeader(
-        displayName: freeze.displayName.isEmpty ? 'User' : freeze.displayName,
+        displayName: freeze.displayName.isEmpty ? LocaleKeys.common_user_default.tr() : freeze.displayName,
         email: freeze.email.isEmpty ? '-' : freeze.email,
         photoUrl: freeze.photoUrl,
         isPhotoLoading: false,

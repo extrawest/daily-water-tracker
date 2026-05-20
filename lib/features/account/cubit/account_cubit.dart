@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
@@ -142,7 +143,7 @@ class AccountCubit extends Cubit<AccountState> {
     try {
       final user = _authService.currentUser;
       if (user == null) {
-        emit(const AccountError('User not authenticated'));
+        emit(const AccountError(LocaleKeys.account_error_not_authenticated));
         _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
         return;
       }
@@ -171,7 +172,7 @@ class AccountCubit extends Cubit<AccountState> {
         photoUrl: upload.downloadUrl,
       );
 
-      emit(const AccountSuccess('Profile photo updated successfully'));
+      emit(const AccountSuccess(LocaleKeys.account_success_photo_updated));
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
       await recordCrashlyticsError(
@@ -181,7 +182,7 @@ class AccountCubit extends Cubit<AccountState> {
         reason: 'pickAndUploadPhoto',
       );
       emit(
-        const AccountError('Failed to upload photo. Please try again later.'),
+        const AccountError(LocaleKeys.account_error_photo_upload),
       );
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }
@@ -192,7 +193,7 @@ class AccountCubit extends Cubit<AccountState> {
     try {
       final user = _authService.currentUser;
       if (user == null) {
-        emit(const AccountError('User not authenticated'));
+        emit(const AccountError(LocaleKeys.account_error_not_authenticated));
         _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
         return;
       }
@@ -206,7 +207,7 @@ class AccountCubit extends Cubit<AccountState> {
         clearPhotoUrl: true,
       );
 
-      emit(const AccountSuccess('Profile photo removed successfully'));
+      emit(const AccountSuccess(LocaleKeys.account_success_photo_removed));
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     } catch (e, st) {
       await recordCrashlyticsError(
@@ -216,7 +217,7 @@ class AccountCubit extends Cubit<AccountState> {
         reason: 'removePhoto',
       );
       emit(
-        const AccountError('Failed to remove photo. Please try again later.'),
+        const AccountError(LocaleKeys.account_error_photo_remove),
       );
       _emitLoaded(_snapshot.copyWith(isPhotoBusy: false));
     }

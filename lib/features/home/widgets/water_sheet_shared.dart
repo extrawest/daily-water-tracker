@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daily_water_tracker/common/l10n/drink_type_l10n.dart';
 import 'package:daily_water_tracker/common/widgets/app_primary_button.dart';
 import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
 import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
@@ -124,7 +125,7 @@ class WaterDrinkChoiceChip extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                type.displayLabel,
+                type.localizedLabel,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

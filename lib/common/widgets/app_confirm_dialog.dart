@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 enum AppConfirmIntent {
   destructive,
@@ -11,8 +13,8 @@ Future<bool?> showAppConfirmDialog({
   required BuildContext context,
   required String title,
   required String message,
-  String cancelText = 'Cancel',
-  String confirmText = 'Delete',
+  String? cancelText,
+  String? confirmText,
   AppConfirmIntent intent = AppConfirmIntent.destructive,
   IconData? icon,
   Color? iconBackgroundColor,
@@ -27,8 +29,8 @@ Future<bool?> showAppConfirmDialog({
       return AppConfirmDialog(
         title: title,
         message: message,
-        cancelText: cancelText,
-        confirmText: confirmText,
+        cancelText: cancelText ?? LocaleKeys.common_cancel.tr(),
+        confirmText: confirmText ?? LocaleKeys.common_delete.tr(),
         intent: intent,
         icon: icon,
         iconBackgroundColor: iconBackgroundColor,

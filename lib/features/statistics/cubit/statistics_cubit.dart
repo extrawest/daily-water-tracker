@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:daily_water_tracker/features/statistics/cubit/statistics_state.dart';
 import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
 import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
@@ -39,7 +40,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
     );
     emit(
       const StatisticsFailure(
-        message: 'Could not load statistics. Pull to try again.',
+        messageKey: LocaleKeys.statistics_error_load_failed,
       ),
     );
   }
@@ -57,7 +58,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
       );
       emit(
         const StatisticsFailure(
-          message: 'Could not load statistics. Pull to try again.',
+          messageKey: LocaleKeys.statistics_error_load_failed,
         ),
       );
     }

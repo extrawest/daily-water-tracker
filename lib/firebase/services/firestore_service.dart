@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:daily_water_tracker/common/services/analytics_service.dart';
 import 'package:daily_water_tracker/common/utils/auto_goal_ml.dart';
 import 'package:daily_water_tracker/firebase/models/drink_type.dart';
@@ -84,7 +86,7 @@ class FirestoreService {
   }
 
   static String _shortNameFromEmail(String email) {
-    if (email.isEmpty) return 'User';
+    if (email.isEmpty) return LocaleKeys.common_user_default.tr();
     final at = email.indexOf('@');
     if (at <= 0) return email;
     return email.substring(0, at);
@@ -501,15 +503,9 @@ class FirestoreService {
       }
       final dayTotal = _effectiveHydrationTotalMl(records);
 
-      final weekdayShort = DateFormat('EEE', 'en').format(calendarDay);
-      final axisLabel = weekdayShort.isNotEmpty
-          ? weekdayShort.substring(0, 1).toUpperCase()
-          : '?';
-
       dayBars.add(
         StatisticsDayBar(
           date: calendarDay,
-          axisLabel: axisLabel,
           totalMl: dayTotal.round(),
           goalMl: goalMl,
         ),

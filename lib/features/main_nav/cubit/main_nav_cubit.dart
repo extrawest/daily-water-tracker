@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
 
@@ -33,8 +36,8 @@ class MainNavCubit extends Cubit<MainNavState> {
   void showAddComingSoon(BuildContext context) {
     AppSnackBar.showInfo(
       context,
-      title: 'Coming soon',
-      message: 'Add drink',
+      title: LocaleKeys.common_coming_soon_title.tr(),
+      message: LocaleKeys.main_nav_coming_soon_add_drink.tr(),
     );
   }
 }

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/router.dart';
@@ -41,10 +44,10 @@ class AccountScreenDelegate {
 
     final confirmed = await showAppConfirmDialog(
       context: context,
-      title: 'Log out?',
+      title: LocaleKeys.account_dialog_logout_title.tr(),
       message:
-          'You will need to sign in again to use your account on this device.',
-      confirmText: 'Log out',
+          LocaleKeys.account_dialog_logout_message.tr(),
+      confirmText: LocaleKeys.account_dialog_logout_confirm.tr(),
       intent: AppConfirmIntent.affirmative,
       icon: Icons.logout_rounded,
     );
@@ -112,7 +115,7 @@ class AccountScreenDelegate {
       if (root != null && root.mounted) {
         AppSnackBar.showError(
           root,
-          'Could not sign out. Please try again.',
+          LocaleKeys.account_snackbar_sign_out_failed.tr(),
         );
       }
     }
@@ -120,7 +123,7 @@ class AccountScreenDelegate {
 
   static Future<void> onShareProgressTap(BuildContext context) async {
     if (flutterFlavor.isProd) {
-      comingSoon(context, 'Share today’s progress');
+      comingSoon(context, LocaleKeys.account_menu_share_progress.tr());
       return;
     }
     await shareTodayProgress(context);
@@ -134,7 +137,7 @@ class AccountScreenDelegate {
     final today = DateTime(now.year, now.month, now.day);
 
     try {
-      AppLoader.show(context, message: 'Preparing share link…');
+      AppLoader.show(context, message: LocaleKeys.loader_preparing_share.tr());
       final records = await firestore.watchDayRecords(today).first;
       final totalMl = records.fold<int>(0, (sum, r) => sum + r.volumeMl);
 
@@ -144,8 +147,8 @@ class AccountScreenDelegate {
       if (totalMl <= 0) {
         AppSnackBar.showInfo(
           context,
-          title: 'Nothing to share',
-          message: 'No drinks logged for today yet.',
+          title: LocaleKeys.account_snackbar_nothing_to_share_title.tr(),
+          message: LocaleKeys.account_snackbar_nothing_to_share_message.tr(),
         );
         return;
       }
@@ -159,13 +162,13 @@ class AccountScreenDelegate {
     } catch (_) {
       if (AppLoader.isShowing) AppLoader.hide();
       if (context.mounted) {
-        AppSnackBar.showError(context, 'Unable to share progress. Try again.');
+        AppSnackBar.showError(context, LocaleKeys.account_snackbar_share_failed.tr());
       }
     }
   }
 
   static void comingSoon(BuildContext context, String feature) {
-    AppSnackBar.showInfo(context, title: 'Coming soon', message: feature);
+    AppSnackBar.showInfo(context, title: LocaleKeys.common_coming_soon_title.tr(), message: LocaleKeys.common_coming_soon_body.tr(namedArgs: {'feature': feature}));
   }
 
   Future<void> deleteAccount(BuildContext context) async {
@@ -173,11 +176,10 @@ class AccountScreenDelegate {
 
     final confirmed = await showAppConfirmDialog(
       context: context,
-      title: 'Delete account?',
+      title: LocaleKeys.account_dialog_delete_title.tr(),
       message:
-          'This permanently deletes your profile, hydration history, and reminders. '
-          'This action cannot be undone.',
-      confirmText: 'Delete account',
+          LocaleKeys.account_dialog_delete_message.tr(),
+      confirmText: LocaleKeys.account_dialog_delete_confirm.tr(),
       intent: AppConfirmIntent.destructive,
       icon: Icons.person_off_outlined,
     );
@@ -187,7 +189,7 @@ class AccountScreenDelegate {
     await WidgetsBinding.instance.endOfFrame;
     if (!context.mounted) return;
 
-    AppLoader.show(context, message: 'Deleting account…');
+    AppLoader.show(context, message: LocaleKeys.loader_deleting_account.tr());
 
     try {
       final deletion = InjectorModule.locator<UserAccountDeletionService>();
@@ -218,7 +220,7 @@ class AccountScreenDelegate {
       if (root != null && root.mounted) {
         AppSnackBar.showError(
           root,
-          'Could not delete your account. Please try again.',
+          LocaleKeys.account_snackbar_delete_failed.tr(),
         );
       }
     }

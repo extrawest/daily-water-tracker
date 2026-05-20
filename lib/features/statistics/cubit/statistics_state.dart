@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
 import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
@@ -35,10 +36,12 @@ final class StatisticsLoaded extends StatisticsState {
 }
 
 final class StatisticsFailure extends StatisticsState {
-  const StatisticsFailure({required this.message});
+  const StatisticsFailure({required this.messageKey});
 
-  final String message;
+  final String messageKey;
+
+  String localizedMessage() => messageKey.tr();
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [messageKey];
 }

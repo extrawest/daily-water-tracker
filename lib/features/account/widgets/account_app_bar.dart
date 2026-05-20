@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/common/router.dart';
 import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
@@ -16,12 +19,15 @@ class AccountAppBar extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const AppScreenTitle(title: 'Account', centered: true),
+            AppScreenTitle.localized(
+              localeKey: LocaleKeys.account_title,
+              centered: true,
+            ),
             Positioned(
               right: 0,
               child: flutterFlavor.isDev
                   ? IconButton(
-                      tooltip: 'Debug',
+                      tooltip: LocaleKeys.account_tooltip_debug.tr(),
                       onPressed: () => context.push(debugRoute),
                       icon: const Icon(Icons.bug_report_outlined),
                     )

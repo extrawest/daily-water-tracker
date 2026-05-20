@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
 import 'package:daily_water_tracker/features/history/cubit/history_cubit.dart';
@@ -30,7 +33,7 @@ class HistoryScreen extends StatelessWidget {
         shadowColor: Colors.transparent,
         centerTitle: true,
         title: Text(
-          'History',
+          LocaleKeys.history_title.tr(),
           style: AppScreenTitle.headerStyle(context),
         ),
       ),
@@ -45,7 +48,7 @@ class HistoryScreen extends StatelessWidget {
                 );
               case HistoryEmpty():
                 return const HistoryEmptyState();
-              case HistoryError(:final message):
+              case HistoryError(:final messageKey):
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -53,14 +56,14 @@ class HistoryScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          message,
+                          messageKey.tr(),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 16),
                         TextButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Go back'),
+                          child: Text(LocaleKeys.history_button_go_back.tr()),
                         ),
                       ],
                     ),
@@ -171,7 +174,7 @@ String _historyDayTitle(DateTime calendarDay) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(calendarDay.year, calendarDay.month, calendarDay.day);
-  if (day == today) return 'Today';
-  if (day == today.subtract(const Duration(days: 1))) return 'Yesterday';
-  return DateFormat('d MMM, y', 'en').format(day);
+  if (day == today) return LocaleKeys.history_day_today.tr();
+  if (day == today.subtract(const Duration(days: 1))) return LocaleKeys.history_day_yesterday.tr();
+  return DateFormat('d MMM, y', Intl.getCurrentLocale()).format(day);
 }

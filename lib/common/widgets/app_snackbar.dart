@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 // ignore: avoid_classes_with_only_static_members
 class AppSnackBar {
@@ -15,7 +17,7 @@ class AppSnackBar {
       dismissAfter: const Duration(seconds: 3),
       icon: Icons.error_outline,
       iconColor: Theme.of(context).colorScheme.error,
-      title: 'Error',
+      title: LocaleKeys.common_error.tr(),
       message: message,
       background: Theme.of(context).colorScheme.surface,
       borderColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.35),

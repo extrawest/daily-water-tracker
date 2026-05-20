@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:daily_water_tracker/features/home/widgets/micro_faux_bold_text.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 
 class HomeDateBar extends StatelessWidget {
@@ -31,7 +33,7 @@ class HomeDateBar extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Selected day $weekdayLine $dateLine',
+      label: LocaleKeys.home_semantics_selected_day.tr(namedArgs: {'weekday': weekdayLine, 'date': dateLine}),
       child: Container(
         decoration: BoxDecoration(
           color: colors.dateBarSurface,
@@ -49,7 +51,7 @@ class HomeDateBar extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: 'Choose date',
+                    label: LocaleKeys.home_semantics_choose_date.tr(),
                     child: InkWell(
                       onTap: onOpenCalendar,
                       borderRadius: BorderRadius.circular(18),
@@ -69,23 +71,27 @@ class HomeDateBar extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  MicroFauxBoldText(
-                                    text: weekdayLine,
+                                  Text(
+                                    weekdayLine,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: textTheme.labelMedium?.copyWith(
                                       fontSize: 13,
                                       height: 1.1,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w600,
                                       letterSpacing: -0.15,
                                       color: colors.dateBarTitle,
                                     ),
                                   ),
                                   const SizedBox(height: 1),
-                                  MicroFauxBoldText(
-                                    text: dateLine,
+                                  Text(
+                                    dateLine,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: textTheme.titleSmall?.copyWith(
                                       fontSize: 15.5,
                                       height: 1.1,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       letterSpacing: -0.2,
                                       color: colors.dateBarTitle,
                                     ),
@@ -102,7 +108,7 @@ class HomeDateBar extends StatelessWidget {
                 const SizedBox(width: 4),
                 _NavArrow(
                   pointLeft: true,
-                  tooltip: 'Previous day',
+                  tooltip: LocaleKeys.home_tooltip_previous_day.tr(),
                   onPressed: onPreviousDay,
                   enabledColor: colors.dateBarIcon,
                   disabledColor: colors.dateBarIconDisabled,
@@ -110,7 +116,7 @@ class HomeDateBar extends StatelessWidget {
                 _TaperedVerticalDivider(accent: colors.dateBarIcon),
                 _NavArrow(
                   pointLeft: false,
-                  tooltip: 'Next day',
+                  tooltip: LocaleKeys.home_tooltip_next_day.tr(),
                   onPressed: canGoNext ? onNextDay : null,
                   enabledColor: colors.dateBarIcon,
                   disabledColor: colors.dateBarIconDisabled,

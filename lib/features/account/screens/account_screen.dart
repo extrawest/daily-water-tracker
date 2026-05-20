@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/widgets/app_bottom_nav_bar.dart';
@@ -108,7 +111,7 @@ class AccountScreenViewState extends State<AccountScreenView>
         if (_signingOut) return;
 
         if (state is AccountLoaded && state.isPhotoBusy) {
-          AppLoader.show(context, message: 'Updating profile photo…');
+          AppLoader.show(context, message: LocaleKeys.loader_updating_photo.tr());
           return;
         }
 
@@ -117,11 +120,11 @@ class AccountScreenViewState extends State<AccountScreenView>
         if (state is AccountSuccess) {
           AppSnackBar.showInfo(
             context,
-            title: 'Success',
-            message: state.message,
+            title: LocaleKeys.account_success_title.tr(),
+            message: state.localizedMessage(),
           );
         } else if (state is AccountError) {
-          AppSnackBar.showError(context, state.error);
+          AppSnackBar.showError(context, state.localizedMessage());
         }
       },
       child: Scaffold(

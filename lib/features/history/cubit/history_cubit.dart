@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:daily_water_tracker/features/history/cubit/history_state.dart';
 import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
@@ -52,7 +53,7 @@ class HistoryCubit extends Cubit<HistoryState> {
         reason: 'HistoryCubit.watchHydrationLog',
       ),
     );
-    emit(const HistoryError('Could not load your drink history.'));
+    emit(const HistoryError(LocaleKeys.history_error_load_failed));
   }
 
   void _onProfileError(Object e, StackTrace st) {

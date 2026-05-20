@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
 import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
@@ -25,7 +28,7 @@ class RemindersInfoSheet extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Reminders',
+                LocaleKeys.preferences_info_reminders_title.tr(),
                 textAlign: TextAlign.center,
                 style: theme.titleLarge?.copyWith(
                   color: graphite,
@@ -39,7 +42,7 @@ class RemindersInfoSheet extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          'Gentle nudges, not nagging',
+          LocaleKeys.preferences_info_reminders_gentle_title.tr(),
           style: theme.titleSmall?.copyWith(
             color: graphite,
             fontWeight: FontWeight.w800,
@@ -47,7 +50,7 @@ class RemindersInfoSheet extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Reminders help you spread sips across the day so you don’t play catch-up at bedtime. Pick an interval that matches your routine, or turn them off whenever you need a quiet day.',
+          LocaleKeys.preferences_info_reminders_gentle_body.tr(),
           style: theme.bodyMedium?.copyWith(
             color: graphite,
             height: 1.45,
@@ -74,7 +77,7 @@ class RemindersInfoSheet extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Quiet hours (Do not disturb)',
+                      LocaleKeys.preferences_info_reminders_quiet_title.tr(),
                       style: theme.titleSmall?.copyWith(
                         color: graphite,
                         fontWeight: FontWeight.w800,
@@ -85,7 +88,7 @@ class RemindersInfoSheet extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Set a window when the app should stay silent — for example overnight while you sleep. Outside those hours, reminders can resume on your chosen interval.',
+                LocaleKeys.preferences_info_reminders_quiet_body.tr(),
                 style: theme.bodyMedium?.copyWith(
                   color: graphite,
                   height: 1.45,
@@ -107,7 +110,7 @@ class RemindersInfoSheet extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Quiet hours only apply when reminders are turned on. If you pick “Off”, we won’t send interval reminders at all.',
+                LocaleKeys.preferences_info_reminders_quiet_note.tr(),
                 style: theme.bodySmall?.copyWith(
                   color: muted,
                   height: 1.4,

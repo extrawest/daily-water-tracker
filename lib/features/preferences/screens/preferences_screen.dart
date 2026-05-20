@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/router.dart';
@@ -52,9 +55,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
               surfaceTintColor: Colors.transparent,
               shadowColor: Colors.transparent,
               centerTitle: true,
-              title: Text(
-                'Daily goal',
-                style: AppScreenTitle.headerStyle(context),
+              title: AppScreenTitle.appBarLocalized(
+                localeKey: LocaleKeys.preferences_title,
               ),
             ),
             body: SafeArea(
@@ -87,7 +89,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         const ReminderSettingsSection(),
                         const SizedBox(height: 18),
                         AppGradientButton(
-                          label: 'Save',
+                          label: LocaleKeys.preferences_button_save.tr(),
                           enabled: !loaded.isSaving,
                           busy: loaded.isSaving,
                           onTap: () => context.read<PreferencesCubit>().save(),
@@ -113,7 +115,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _wasSaving = state.isSaving;
 
     if (state.isSaving) {
-      AppLoader.show(context, message: 'Saving…');
+      AppLoader.show(context, message: LocaleKeys.loader_saving.tr());
     } else if (AppLoader.isShowing) {
       await AppLoader.hideWithMinimumVisibleDuration();
     }
@@ -122,14 +124,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     if (state.snackMessage != null) {
       AppSnackBar.showInfo(
         context,
-        title: 'Preferences',
+        title: LocaleKeys.preferences_snackbar_title.tr(),
         message: state.snackMessage!,
       );
       context.read<PreferencesCubit>().clearSnackMessage();
     }
 
     if (state.errorMessage != null) {
-      AppSnackBar.showError(context, state.errorMessage!);
+      AppSnackBar.showError(context, state.errorMessage!.tr());
     }
 
     if (justFinished && state.errorMessage == null && context.mounted) {
@@ -139,8 +141,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         if (snackContext == null) return;
         AppSnackBar.showSuccess(
           snackContext,
-          title: 'Saved',
-          message: 'Preferences saved.',
+          title: LocaleKeys.preferences_snackbar_saved_title.tr(),
+          message: LocaleKeys.preferences_snackbar_saved_message.tr(),
           dismissAfter: const Duration(seconds: 3),
         );
       });

@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/services/analytics_service.dart';
@@ -135,13 +138,13 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
     } on FirebaseException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message ?? 'Could not save changes')),
+          SnackBar(content: Text(e.message ?? LocaleKeys.home_snackbar_save_failed.tr())),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save changes')),
+          SnackBar(content: Text(LocaleKeys.home_snackbar_save_failed.tr())),
         );
       }
     } finally {
@@ -152,9 +155,9 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
   Future<void> _confirmDelete() async {
     final ok = await showAppConfirmDialog(
       context: context,
-      title: 'Delete entry?',
+      title: LocaleKeys.home_dialog_delete_title.tr(),
       message:
-          'This drink will be removed from your log for this day. This cannot be undone.',
+          LocaleKeys.home_dialog_delete_message.tr(),
       icon: Icons.delete_outline_rounded,
     );
     if (ok != true || !mounted) return;
@@ -180,13 +183,13 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
     } on FirebaseException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message ?? 'Could not delete')),
+          SnackBar(content: Text(e.message ?? LocaleKeys.home_snackbar_delete_failed.tr())),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not delete')),
+          SnackBar(content: Text(LocaleKeys.home_snackbar_delete_failed.tr())),
         );
       }
     } finally {
@@ -227,7 +230,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Edit drink',
+                      LocaleKeys.home_sheet_edit_title.tr(),
                       textAlign: TextAlign.center,
                       style: theme.titleLarge?.copyWith(
                         color: graphite,
@@ -305,7 +308,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          'ml',
+                                          LocaleKeys.common_ml.tr(),
                                           style: theme.titleSmall?.copyWith(
                                             color: muted,
                                             fontWeight: FontWeight.w700,
@@ -329,7 +332,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                                   runSpacing: 10,
                                   children: [50, 100, 250].map((add) {
                                     return WaterCapsuleButton(
-                                      label: '+$add',
+                                      label: LocaleKeys.home_sheet_nudge_ml.tr(namedArgs: {'amount': '$add'}),
                                       enabled:
                                           !_busy &&
                                           _volume <= _kVolumeMax - add,
@@ -348,7 +351,7 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
                       enabled: _dirty,
                       busy: _busy,
                       onTap: _save,
-                      label: 'Save changes',
+                      label: LocaleKeys.home_sheet_button_save_changes.tr(),
                     ),
                     const SizedBox(height: 10),
                     _MinimalDeleteRow(
@@ -398,7 +401,7 @@ class _MinimalDeleteRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Delete entry',
+                  LocaleKeys.home_sheet_button_delete_entry.tr(),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: enabled ? muted : muted.withValues(alpha: 0.4),
                     fontWeight: FontWeight.w500,

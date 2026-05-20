@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/features/home/cubit/home_state.dart';
 import 'package:daily_water_tracker/features/home/widgets/home_date_bar.dart';
@@ -45,7 +48,7 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
     final state = widget.state;
     final accent = context.appColors.dateBarIcon;
 
-    final toggleLabel = _drinksPanelOpen ? 'Overall volume' : "Today's drinks";
+    final toggleLabel = _drinksPanelOpen ? LocaleKeys.home_toggle_overall_volume.tr() : LocaleKeys.home_toggle_todays_drinks.tr();
 
     return LayoutBuilder(
       builder: (context, constraints) {

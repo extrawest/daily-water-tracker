@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:daily_water_tracker/features/preferences/cubit/preferences_cubit.dart';
@@ -100,7 +103,7 @@ class ReminderSettingsSection extends StatelessWidget {
             state.quietHoursEndDraft ?? state.profile.quietHoursEnd ?? '08:00';
 
         return PreferencesSectionShell(
-          title: 'Reminders',
+          title: LocaleKeys.preferences_section_reminders.tr(),
           onInfoTap: () => showPreferencesInfoSheet(
             context,
             body: const RemindersInfoSheet(),
@@ -109,7 +112,7 @@ class ReminderSettingsSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Stay on track with hydration reminders',
+                LocaleKeys.preferences_reminders_hint.tr(),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
                 ),
@@ -117,7 +120,7 @@ class ReminderSettingsSection extends StatelessWidget {
               const SizedBox(height: 14),
               InputDecorator(
                 decoration: InputDecoration(
-                  labelText: 'Reminder interval',
+                  labelText: LocaleKeys.preferences_reminders_interval_label.tr(),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -148,30 +151,30 @@ class ReminderSettingsSection extends StatelessWidget {
                     value: ddValue,
                     isExpanded: true,
                     items: [
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('Off'),
+                        child: Text(LocaleKeys.preferences_reminders_off.tr()),
                       ),
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: 1,
-                        child: Text('Every 1 hour'),
+                        child: Text(LocaleKeys.preferences_reminders_every_1h.tr()),
                       ),
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: 2,
-                        child: Text('Every 2 hours'),
+                        child: Text(LocaleKeys.preferences_reminders_every_2h.tr()),
                       ),
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: 3,
-                        child: Text('Every 3 hours'),
+                        child: Text(LocaleKeys.preferences_reminders_every_3h.tr()),
                       ),
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: 4,
-                        child: Text('Every 4 hours'),
+                        child: Text(LocaleKeys.preferences_reminders_every_4h.tr()),
                       ),
                       if (flutterFlavor.isDev)
-                        const DropdownMenuItem<int?>(
+                        DropdownMenuItem<int?>(
                           value: kReminderDropdownDebugThreeMinutes,
-                          child: Text('Every 3 minutes (DEBUG)'),
+                          child: Text(LocaleKeys.preferences_reminders_debug_3min.tr()),
                         ),
                     ],
                     onChanged: (v) =>
@@ -184,7 +187,7 @@ class ReminderSettingsSection extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Quiet hours (Do not disturb)',
+                    LocaleKeys.preferences_reminders_quiet_hours.tr(),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -195,7 +198,7 @@ class ReminderSettingsSection extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _QuietTimeCard(
-                        label: 'From',
+                        label: LocaleKeys.preferences_reminders_from.tr(),
                         value: startLabel,
                         onTap: () => _pickStart(context, state),
                       ),
@@ -203,7 +206,7 @@ class ReminderSettingsSection extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _QuietTimeCard(
-                        label: 'To',
+                        label: LocaleKeys.preferences_reminders_to.tr(),
                         value: endLabel,
                         onTap: () => _pickEnd(context, state),
                       ),

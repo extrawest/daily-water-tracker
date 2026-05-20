@@ -6,6 +6,7 @@ import 'package:daily_water_tracker/firebase/models/user_model.dart';
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/firebase/services/auth_service.dart';
 import 'package:daily_water_tracker/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import 'signup_state.dart';
 
@@ -52,7 +53,7 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signUp: unknown error',
       );
-      emit(const SignUpFailure('Something went wrong. Please try again.'));
+      emit(const SignUpFailure(LocaleKeys.auth_error_generic));
     }
   }
 
@@ -96,7 +97,12 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signInWithGoogle: PlatformException',
       );
-      emit(SignUpFailure('Google sign-in failed: ${e.message ?? e.code}'));
+      emit(
+        SignUpFailure(
+          LocaleKeys.auth_error_google_failed,
+          namedArgs: {'error': e.message ?? e.code},
+        ),
+      );
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
@@ -108,7 +114,12 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signInWithGoogle: unknown error',
       );
-      emit(SignUpFailure('Google sign-in failed: $e'));
+      emit(
+        SignUpFailure(
+          LocaleKeys.auth_error_google_failed,
+          namedArgs: {'error': '$e'},
+        ),
+      );
     }
   }
 
@@ -152,7 +163,12 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signInWithFacebook: PlatformException',
       );
-      emit(SignUpFailure('Facebook sign-in failed: ${e.message ?? e.code}'));
+      emit(
+        SignUpFailure(
+          LocaleKeys.auth_error_facebook_failed_dynamic,
+          namedArgs: {'error': e.message ?? e.code},
+        ),
+      );
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
@@ -164,7 +180,12 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signInWithFacebook: unknown error',
       );
-      emit(SignUpFailure('Facebook sign-in failed: $e'));
+      emit(
+        SignUpFailure(
+          LocaleKeys.auth_error_facebook_failed_dynamic,
+          namedArgs: {'error': '$e'},
+        ),
+      );
     }
   }
 
@@ -208,7 +229,12 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signInWithApple: PlatformException',
       );
-      emit(SignUpFailure('Apple sign-in failed: ${e.message ?? e.code}'));
+      emit(
+        SignUpFailure(
+          LocaleKeys.auth_error_apple_failed_dynamic,
+          namedArgs: {'error': e.message ?? e.code},
+        ),
+      );
     } catch (e, st) {
       if (kDebugMode) {
         // ignore: avoid_print
@@ -220,36 +246,41 @@ class SignUpCubit extends Cubit<SignUpState> {
         st,
         reason: 'SignUpCubit.signInWithApple: unknown error',
       );
-      emit(SignUpFailure('Apple sign-in failed: $e'));
+      emit(
+        SignUpFailure(
+          LocaleKeys.auth_error_apple_failed_dynamic,
+          namedArgs: {'error': '$e'},
+        ),
+      );
     }
   }
 
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'sign-in-cancelled':
-        return 'Sign-in cancelled.';
+        return LocaleKeys.auth_error_sign_in_cancelled;
       case 'invalid-email':
-        return 'Invalid email format.';
+        return LocaleKeys.auth_error_invalid_email;
       case 'email-already-in-use':
-        return 'This email is already in use.';
+        return LocaleKeys.auth_error_email_in_use;
       case 'weak-password':
-        return 'Password is too weak.';
+        return LocaleKeys.auth_error_weak_password;
       case 'operation-not-allowed':
-        return 'Email/password sign up is not enabled.';
+        return LocaleKeys.auth_error_signup_not_allowed;
       case 'network-request-failed':
-        return 'Network error. Check your connection.';
+        return LocaleKeys.auth_error_network;
       case 'too-many-requests':
-        return 'Too many attempts. Try again later.';
+        return LocaleKeys.auth_error_too_many_requests;
       case 'missing-google-id-token':
-        return 'Google Sign-In misconfigured: missing ID token. Recheck SHA-1/SHA-256 and downloaded config files.';
+        return LocaleKeys.auth_error_google_misconfigured;
       case 'facebook-login-failed':
-        return 'Facebook sign-in failed. Please try again.';
+        return LocaleKeys.auth_error_facebook_failed;
       case 'missing-apple-identity-token':
-        return 'Apple Sign-In misconfigured: missing identity token. Ensure Sign in with Apple capability is enabled and Apple provider is configured in Firebase.';
+        return LocaleKeys.auth_error_apple_misconfigured;
       case 'apple-sign-in-not-supported':
-        return 'Apple Sign-In is only available on iOS.';
+        return LocaleKeys.auth_error_apple_ios_only;
       default:
-        return e.message ?? 'Sign up failed.';
+        return LocaleKeys.auth_error_signup_failed;
     }
   }
 

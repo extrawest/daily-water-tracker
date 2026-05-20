@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
 
 class StatisticsSummaryMetricCard extends StatelessWidget {
@@ -55,7 +58,7 @@ class StatisticsSummaryMetricCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text('Last 7 days', style: periodStyle),
+          Text(LocaleKeys.statistics_period_last_7_days.tr(), style: periodStyle),
           const Spacer(),
           Align(
             alignment: Alignment.bottomLeft,

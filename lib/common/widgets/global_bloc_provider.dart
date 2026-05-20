@@ -4,6 +4,7 @@ import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/services/credentials_loader.dart';
 import 'package:daily_water_tracker/features/connectivity/cubit/connectivity_cubit.dart';
 import 'package:daily_water_tracker/features/deep_links/cubit/deep_link_cubit.dart';
+import 'package:daily_water_tracker/features/locale/cubit/locale_cubit.dart';
 import 'package:daily_water_tracker/features/remote_config/cubit/remote_config_cubit.dart';
 import 'package:daily_water_tracker/features/web_socket/cubit/web_socket_cubit.dart';
 import 'package:daily_water_tracker/features/deep_links/services/water_deep_link_service.dart';
@@ -27,6 +28,10 @@ class GlobalBlocProvider extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         // Add here your BLoC/Cubits you are about to use through multiple screens
+        BlocProvider(
+          create: (context) => LocaleCubit(),
+          lazy: false,
+        ),
         BlocProvider(
           create: (context) =>
               ThemeBloc(Hive.box(ThemeBox.name))..add(const InitTheme()),

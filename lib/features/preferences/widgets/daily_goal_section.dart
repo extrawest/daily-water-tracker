@@ -1,4 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter/material.dart';
 import 'package:daily_water_tracker/features/preferences/preferences_constants.dart';
 import 'package:daily_water_tracker/features/preferences/widgets/info_sheets/goal_info_sheet.dart';
@@ -27,7 +30,7 @@ class DailyGoalSection extends StatelessWidget {
     const divisions = (kDailyGoalMaxMl - kDailyGoalMinMl) ~/ kDailyGoalStepMl;
 
     return PreferencesSectionShell(
-      title: 'Daily hydration goal',
+      title: LocaleKeys.preferences_section_goal.tr(),
       onInfoTap: () => showPreferencesInfoSheet(
         context,
         body: const GoalInfoSheet(),
@@ -36,7 +39,7 @@ class DailyGoalSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '$clamped ml',
+            LocaleKeys.preferences_goal_value_ml.tr(namedArgs: {'value': '$clamped'}),
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
@@ -46,7 +49,7 @@ class DailyGoalSection extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Drag to set your target intake',
+            LocaleKeys.preferences_goal_hint.tr(),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -68,7 +71,7 @@ class DailyGoalSection extends StatelessWidget {
               max: kDailyGoalMaxMl.toDouble(),
               divisions: divisions,
               value: clamped.toDouble(),
-              label: '$clamped ml',
+              label: LocaleKeys.preferences_goal_value_ml.tr(namedArgs: {'ml': '$clamped'}),
               onChanged: isAutoGoalDraft
                   ? null
                   : (v) {
@@ -109,7 +112,9 @@ class DailyGoalSection extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Calculate based on my weight (~$kMlPerKgEstimate ml per kg)',
+                    LocaleKeys.preferences_goal_auto_toggle.tr(
+                      namedArgs: {'mlPerKg': '$kMlPerKgEstimate'},
+                    ),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       height: 1.25,
                       fontWeight: FontWeight.w600,
@@ -127,7 +132,7 @@ class DailyGoalSection extends StatelessWidget {
           if (isAutoGoalDraft) ...[
             const SizedBox(height: 10),
             Text(
-              'Goal follows your profile weight. Turn off to adjust manually.',
+              LocaleKeys.preferences_goal_auto_hint.tr(),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.52),
               ),

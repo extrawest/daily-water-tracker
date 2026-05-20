@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/common/utils/crashlytics.dart';
 import 'package:daily_water_tracker/features/profile/models/profile_gender.dart';
 import 'package:daily_water_tracker/firebase/models/user_model.dart';
@@ -105,7 +107,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         current.copyWith(
           isSaving: false,
-          errorMessage: 'Failed to save profile. Please try again.',
+          errorMessage: LocaleKeys.profile_error_save_failed,
         ),
       );
     }
@@ -149,7 +151,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         current.copyWith(
           isPhotoLoading: false,
-          errorMessage: 'Failed to upload photo.',
+          errorMessage: LocaleKeys.profile_error_upload_photo,
         ),
       );
     }

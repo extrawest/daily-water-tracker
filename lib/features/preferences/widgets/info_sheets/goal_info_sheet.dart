@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
 import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
@@ -25,7 +28,7 @@ class GoalInfoSheet extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'Daily hydration goal',
+              LocaleKeys.preferences_info_goal_title.tr(),
               textAlign: TextAlign.center,
               style: theme.titleLarge?.copyWith(
                 color: graphite,
@@ -38,7 +41,7 @@ class GoalInfoSheet extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Why it matters',
+          LocaleKeys.preferences_info_goal_why_title.tr(),
           style: theme.titleSmall?.copyWith(
             color: graphite,
             fontWeight: FontWeight.w800,
@@ -46,7 +49,7 @@ class GoalInfoSheet extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Staying hydrated supports energy, focus, and overall wellbeing. Your daily goal is a friendly target to help you build a consistent habit — not a medical prescription.',
+          LocaleKeys.preferences_info_goal_why_body.tr(),
           style: theme.bodyMedium?.copyWith(
             color: graphite,
             height: 1.45,
@@ -73,7 +76,7 @@ class GoalInfoSheet extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Auto-calculate from weight',
+                      LocaleKeys.preferences_info_goal_auto_title.tr(),
                       style: theme.titleSmall?.copyWith(
                         color: graphite,
                         fontWeight: FontWeight.w800,
@@ -90,19 +93,18 @@ class GoalInfoSheet extends StatelessWidget {
                     height: 1.45,
                   ),
                   children: [
-                    const TextSpan(
-                      text: 'When enabled, we estimate your goal as ',
+                    TextSpan(
+                      text: LocaleKeys.preferences_info_goal_auto_prefix.tr(),
                     ),
                     TextSpan(
-                      text: 'body weight (kg) × 35 ml',
+                      text: LocaleKeys.preferences_info_goal_auto_formula.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: brandBlue,
                       ),
                     ),
-                    const TextSpan(
-                      text:
-                          ', then round to the nearest 50 ml so it fits the slider nicely. This follows a common guideline many apps use as a starting point.',
+                    TextSpan(
+                      text: LocaleKeys.preferences_info_goal_auto_suffix.tr(),
                     ),
                   ],
                 ),
@@ -129,15 +131,14 @@ class GoalInfoSheet extends StatelessWidget {
                   ),
                   children: [
                     TextSpan(
-                      text: 'You’re in control: ',
+                      text: LocaleKeys.preferences_info_goal_control_bold.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: graphite,
                       ),
                     ),
                     TextSpan(
-                      text:
-                          'turn auto-calculate off anytime and nudge the slider until the number feels right for you.',
+                      text: LocaleKeys.preferences_info_goal_control_body.tr(),
                       style: TextStyle(
                         color: graphite,
                         fontWeight: FontWeight.w500,

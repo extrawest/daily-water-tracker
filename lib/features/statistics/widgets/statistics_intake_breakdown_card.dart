@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/common/l10n/drink_type_l10n.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
 import 'package:daily_water_tracker/features/home/widgets/water_sheet_shared.dart';
 import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
@@ -54,15 +58,15 @@ class StatisticsIntakeBreakdownCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Intake Breakdown', style: titleStyle),
+          Text(LocaleKeys.statistics_breakdown_title.tr(), style: titleStyle),
           const SizedBox(height: 4),
-          Text('Last 7 days · effective hydration', style: captionStyle),
+          Text(LocaleKeys.statistics_breakdown_caption.tr(), style: captionStyle),
           const SizedBox(height: 12),
           if (rows.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Log drinks to see how your intake splits across types.',
+                LocaleKeys.statistics_breakdown_empty.tr(),
                 style: theme.textTheme.bodySmall?.copyWith(
                   height: 1.4,
                   fontWeight: FontWeight.w500,
@@ -114,7 +118,7 @@ class _BreakdownRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                row.drinkType.displayLabel,
+                row.drinkType.localizedLabel,
                 style: nameStyle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
