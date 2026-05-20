@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/weekly_bar_chart.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/weekly_bar_chart.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
 
 class StatisticsWeeklyActivityCard extends StatelessWidget {
   const StatisticsWeeklyActivityCard({
@@ -38,9 +41,9 @@ class StatisticsWeeklyActivityCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Weekly Activity',
+            LocaleKeys.statistics_weekly_activity_title.tr(),
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
             ),
           ),
@@ -55,7 +58,9 @@ class StatisticsWeeklyActivityCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            weekData.motivationFooterLine,
+            weekData.dailyGoalMl <= 0
+                ? LocaleKeys.statistics_footer_no_goal.tr()
+                : LocaleKeys.statistics_footer_default.tr(),
             style: footerStyle,
             textAlign: TextAlign.start,
           ),

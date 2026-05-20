@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 import '../../common/services/secure_cache.dart';
 import 'dio_token_request_retrier.dart';
@@ -36,7 +37,8 @@ class RefreshTokenInterceptor extends Interceptor with SecureStorageMixin {
             } else {
               try {
                 requestNeedRetry.handler.resolve(await requestRetrier.retryRequest(requestNeedRetry.options));
-              } on DioException catch (e) {
+              } on DioException catch (e, st) {
+                logCaughtError('RefreshTokenInterceptor: retry after refresh', e, st);
                 handler.reject(e);
               }
             }
@@ -92,7 +94,8 @@ class RefreshTokenInterceptor extends Interceptor with SecureStorageMixin {
 
     try {
       handler.resolve(await requestRetrier.retryRequest(options));
-    } on DioException catch (e) {
+    } on DioException catch (e, st) {
+      logCaughtError('RefreshTokenInterceptor.retryFormDataRequest', e, st);
       return handler.reject(e);
     }
   }

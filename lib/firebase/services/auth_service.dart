@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -59,10 +60,11 @@ class AuthService {
     late final GoogleSignInAccount googleUser;
     try {
       googleUser = await GoogleSignIn.instance.authenticate();
-    } on GoogleSignInException catch (e) {
+    } on GoogleSignInException catch (e, st) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw FirebaseAuthException(code: 'sign-in-cancelled');
       }
+      logCaughtError('AuthService.signInWithGoogle: GoogleSignInException', e, st);
       rethrow;
     }
     final googleAuth = googleUser.authentication;
@@ -152,10 +154,11 @@ class AuthService {
         ],
         nonce: hashedNonce,
       );
-    } on SignInWithAppleAuthorizationException catch (e) {
+    } on SignInWithAppleAuthorizationException catch (e, st) {
       if (_isAppleSignInUserDismissed(e)) {
         throw FirebaseAuthException(code: 'sign-in-cancelled');
       }
+      logCaughtError('AuthService.signInWithApple', e, st);
       rethrow;
     }
 
@@ -209,16 +212,16 @@ class AuthService {
   Future<void> _signOutGoogleBestEffort() async {
     try {
       await GoogleSignIn.instance.signOut();
-    } catch (_) {
-      // Provider cleanup must not keep the Firebase session alive in UI.
+    } catch (e, st) {
+      logCaughtWarning('AuthService._signOutGoogleBestEffort', e, st);
     }
   }
 
   Future<void> _signOutFacebookBestEffort() async {
     try {
       await FacebookAuth.instance.logOut();
-    } catch (_) {
-      // Provider cleanup must not keep the Firebase session alive in UI.
+    } catch (e, st) {
+      logCaughtWarning('AuthService._signOutFacebookBestEffort', e, st);
     }
   }
 }

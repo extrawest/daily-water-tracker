@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import '../../common/services/secure_cache.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 
 const headers = <String, String>{'Content-type': 'application/json'};
 const String headerAccessToken = 'authorization';
@@ -61,7 +62,8 @@ class DioTokenRequestRetrier with SecureStorageMixin {
       } else {
         return false;
       }
-    } catch (e) {
+    } catch (e, st) {
+      logCaughtError('DioTokenRequestRetrier', e, st);
       return false;
     }
   }

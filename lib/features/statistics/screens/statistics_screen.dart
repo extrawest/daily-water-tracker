@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_screen_title.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_state.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_intake_breakdown_card.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_activity_card.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_weekly_insights_card.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:daily_water_tracker/common/widgets/app_bottom_nav_bar.dart';
+import 'package:daily_water_tracker/common/widgets/app_loader.dart';
+import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
+import 'package:daily_water_tracker/features/statistics/cubit/statistics_cubit.dart';
+import 'package:daily_water_tracker/features/statistics/cubit/statistics_state.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_intake_breakdown_card.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_weekly_activity_card.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_weekly_insights_card.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key, this.embedInMainShell = false});
@@ -35,7 +38,7 @@ class _StatisticsBody extends StatelessWidget {
           next is StatisticsFailure,
       listener: (context, state) {
         if (state is StatisticsLoading) {
-          AppLoader.show(context, message: 'Loading statistics…');
+          AppLoader.show(context, message: LocaleKeys.loader_loading_statistics.tr());
         } else if (AppLoader.isShowing) {
           AppLoader.hide();
         }
@@ -57,15 +60,15 @@ class _StatisticsBody extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 520),
                     child: Column(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(20, 2, 20, 10),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                           child: SizedBox(
                             height: 44,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                AppScreenTitle(
-                                  title: 'Statistics',
+                                AppScreenTitle.localized(
+                                  localeKey: LocaleKeys.statistics_title,
                                   centered: true,
                                 ),
                               ],
@@ -125,7 +128,7 @@ class _StatisticsContent extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (state is StatisticsFailure) {
-      final msg = (state as StatisticsFailure).message;
+      final msg = (state as StatisticsFailure).localizedMessage();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -139,7 +142,7 @@ class _StatisticsContent extends StatelessWidget {
           const SizedBox(height: 16),
           TextButton(
             onPressed: () => context.read<StatisticsCubit>().refresh(),
-            child: const Text('Retry'),
+            child: Text(LocaleKeys.common_retry.tr()),
           ),
         ],
       );

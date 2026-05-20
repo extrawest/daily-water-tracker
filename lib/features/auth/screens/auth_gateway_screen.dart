@@ -1,24 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/delayed_entrance.dart';
-import 'package:flutter_bloc_project_starter/features/auth/cubit/login_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/auth/cubit/login_state.dart';
-import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/auth/cubit/signup_state.dart';
-import 'package:flutter_bloc_project_starter/features/auth/widgets/widgets.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/common/screens/splash_screen.dart';
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/widgets/app_loader.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/common/widgets/delayed_entrance.dart';
+import 'package:daily_water_tracker/features/auth/cubit/login_cubit.dart';
+import 'package:daily_water_tracker/features/auth/cubit/login_state.dart';
+import 'package:daily_water_tracker/features/auth/cubit/signup_cubit.dart';
+import 'package:daily_water_tracker/features/auth/cubit/signup_state.dart';
+import 'package:daily_water_tracker/features/auth/widgets/widgets.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 import 'package:go_router/go_router.dart';
 
 /// Single auth screen: fixed header, Sign In / Sign Up cards swap in place.
@@ -75,13 +77,13 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
         BlocProvider(
           create: (_) => LoginCubit(
             authService: InjectorModule.locator<AuthService>(),
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
         ),
         BlocProvider(
           create: (_) => SignUpCubit(
             authService: InjectorModule.locator<AuthService>(),
-            firestoreService: InjectorModule.locator<FirestoreService>(),
+            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
           ),
         ),
       ],
@@ -90,13 +92,13 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
           BlocListener<LoginCubit, LoginState>(
             listener: (context, state) {
               if (state is LoginLoading) {
-                AppLoader.show(context, message: 'Signing in…');
+                AppLoader.show(context, message: LocaleKeys.loader_signing_in.tr());
               } else {
                 if (AppLoader.isShowing) AppLoader.hide();
               }
 
               if (state is LoginSuccess) {
-                final pending = InjectorModule.locator<MessagingService>()
+                final pending = InjectorModule.locator<MessagingRepository>()
                     .consumePendingRoute();
                 if ((pending ?? '').trim() == 'account') {
                   context.go(accountRoute);
@@ -104,20 +106,20 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                   context.go(homeRoute);
                 }
               } else if (state is LoginFailure) {
-                AppSnackBar.showError(context, state.message);
+                AppSnackBar.showError(context, state.localizedMessage());
               }
             },
           ),
           BlocListener<SignUpCubit, SignUpState>(
             listener: (context, state) {
               if (state is SignUpLoading) {
-                AppLoader.show(context, message: 'Creating account…');
+                AppLoader.show(context, message: LocaleKeys.loader_creating_account.tr());
               } else {
                 if (AppLoader.isShowing) AppLoader.hide();
               }
 
               if (state is SignUpSuccess) {
-                final pending = InjectorModule.locator<MessagingService>()
+                final pending = InjectorModule.locator<MessagingRepository>()
                     .consumePendingRoute();
                 if ((pending ?? '').trim() == 'account') {
                   context.go(accountRoute);
@@ -125,7 +127,7 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                   context.go(homeRoute);
                 }
               } else if (state is SignUpFailure) {
-                AppSnackBar.showError(context, state.message);
+                AppSnackBar.showError(context, state.localizedMessage());
               }
             },
           ),
@@ -175,27 +177,27 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
           children: [
             _buildAuthHeader(
               context,
-              title: 'Sign In',
-              subtitle: 'Please sign in to continue',
+              title: LocaleKeys.auth_sign_in_title.tr(),
+              subtitle: LocaleKeys.auth_sign_in_subtitle.tr(),
             ),
             const SizedBox(height: 18),
             AuthTextField(
               controller: _emailController,
-              label: 'Email',
-              hint: 'name@example.com',
+              label: LocaleKeys.auth_field_email.tr(),
+              hint: LocaleKeys.auth_field_email_hint.tr(),
               keyboardType: TextInputType.emailAddress,
               prefixIcon: const Icon(Icons.mail_outline),
               validator: (v) {
                 final value = (v ?? '').trim();
-                if (value.isEmpty) return 'Email is required.';
-                if (!value.contains('@')) return 'Enter a valid email.';
+                if (value.isEmpty) return LocaleKeys.auth_validation_email_required.tr();
+                if (!value.contains('@')) return LocaleKeys.auth_validation_email_invalid.tr();
                 return null;
               },
             ),
             const SizedBox(height: 12),
             AuthTextField(
               controller: _passwordController,
-              label: 'Password',
+              label: LocaleKeys.auth_field_password.tr(),
               textInputAction: TextInputAction.done,
               obscureText: !_isPasswordVisible,
               prefixIcon: const Icon(Icons.lock_outline),
@@ -209,7 +211,7 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               ),
               validator: (v) {
                 final value = v ?? '';
-                if (value.isEmpty) return 'Password is required.';
+                if (value.isEmpty) return LocaleKeys.auth_validation_password_required.tr();
                 return null;
               },
               onFieldSubmitted: (_) => _onSignInPressed(context),
@@ -225,15 +227,15 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
-                  child: const Text(
-                    'Sign In',
+                  child: Text(
+                    LocaleKeys.auth_button_sign_in.tr(),
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                 );
               },
             ),
             const SizedBox(height: 14),
-            const AuthDivider(label: 'or'),
+            AuthDivider(label: LocaleKeys.auth_divider_or.tr()),
             const SizedBox(height: 14),
             BlocBuilder<LoginCubit, LoginState>(
               builder: (context, state) {
@@ -253,13 +255,13 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: "Don't have an account? ",
+                      text: LocaleKeys.auth_link_no_account.tr(),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
-                    const TextSpan(
-                      text: 'Sign Up',
+                    TextSpan(
+                      text: LocaleKeys.auth_link_sign_up.tr(),
                       style: TextStyle(
                         color: brandBlue,
                         fontWeight: FontWeight.w800,
@@ -284,27 +286,31 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
           children: [
             _buildAuthHeader(
               context,
-              title: 'Sign Up',
-              subtitle: 'Create an account to continue',
+              title: LocaleKeys.auth_sign_up_title.tr(),
+              subtitle: LocaleKeys.auth_sign_up_subtitle.tr(),
             ),
             const SizedBox(height: 18),
             AuthTextField(
               controller: _emailController,
-              label: 'Email',
-              hint: 'name@example.com',
+              label: LocaleKeys.auth_field_email.tr(),
+              hint: LocaleKeys.auth_field_email_hint.tr(),
               keyboardType: TextInputType.emailAddress,
               prefixIcon: const Icon(Icons.mail_outline),
               validator: (v) {
                 final value = (v ?? '').trim();
-                if (value.isEmpty) return 'Email is required.';
-                if (!value.contains('@')) return 'Enter a valid email.';
+                if (value.isEmpty) {
+                  return LocaleKeys.auth_validation_email_required.tr();
+                }
+                if (!value.contains('@')) {
+                  return LocaleKeys.auth_validation_email_invalid.tr();
+                }
                 return null;
               },
             ),
             const SizedBox(height: 12),
             AuthTextField(
               controller: _passwordController,
-              label: 'Password',
+              label: LocaleKeys.auth_field_password.tr(),
               textInputAction: TextInputAction.next,
               obscureText: !_isPasswordVisible,
               prefixIcon: const Icon(Icons.lock_outline),
@@ -318,15 +324,19 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               ),
               validator: (v) {
                 final value = v ?? '';
-                if (value.isEmpty) return 'Password is required.';
-                if (value.length < 6) return 'At least 6 characters.';
+                if (value.isEmpty) {
+                  return LocaleKeys.auth_validation_password_required.tr();
+                }
+                if (value.length < 6) {
+                  return LocaleKeys.auth_validation_password_min_length.tr();
+                }
                 return null;
               },
             ),
             const SizedBox(height: 12),
             AuthTextField(
               controller: _confirmPasswordController,
-              label: 'Confirm password',
+              label: LocaleKeys.auth_field_confirm_password.tr(),
               textInputAction: TextInputAction.done,
               obscureText: !_isConfirmPasswordVisible,
               prefixIcon: const Icon(Icons.lock_outline),
@@ -342,9 +352,9 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               ),
               validator: (v) {
                 final value = v ?? '';
-                if (value.isEmpty) return 'Confirm your password.';
+                if (value.isEmpty) return LocaleKeys.auth_validation_confirm_password_required.tr();
                 if (value != _passwordController.text) {
-                  return 'Passwords do not match.';
+                  return LocaleKeys.auth_validation_passwords_mismatch.tr();
                 }
                 return null;
               },
@@ -361,15 +371,15 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
-                  child: const Text(
-                    'Create account',
+                  child: Text(
+                    LocaleKeys.auth_button_create_account.tr(),
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                 );
               },
             ),
             const SizedBox(height: 14),
-            const AuthDivider(label: 'or'),
+            AuthDivider(label: LocaleKeys.auth_divider_or.tr()),
             const SizedBox(height: 14),
             BlocBuilder<SignUpCubit, SignUpState>(
               builder: (context, state) {
@@ -390,13 +400,13 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: 'Already have an account? ',
+                      text: LocaleKeys.auth_link_have_account.tr(),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
-                    const TextSpan(
-                      text: 'Sign In',
+                    TextSpan(
+                      text: LocaleKeys.auth_button_sign_in.tr(),
                       style: TextStyle(
                         color: brandBlue,
                         fontWeight: FontWeight.w800,

@@ -1,15 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/cubit/statistics_state.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/statistics_week_data.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+import 'package:daily_water_tracker/features/statistics/cubit/statistics_state.dart';
+import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
+import 'package:daily_water_tracker/firebase/models/statistics_week_data.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 
 class StatisticsCubit extends Cubit<StatisticsState> {
-  StatisticsCubit({required FirestoreService firestoreService})
-    : _firestore = firestoreService,
+  StatisticsCubit({required FirestoreRepository firestoreRepository})
+    : _firestore = firestoreRepository,
       super(const StatisticsLoading()) {
     _subscription = _firestore.watchStatisticsWeekData().listen(
       (weekData) => emit(_loaded(weekData)),
@@ -17,7 +18,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
     );
   }
 
-  final FirestoreService _firestore;
+  final FirestoreRepository _firestore;
   StreamSubscription<dynamic>? _subscription;
 
   StatisticsLoaded _loaded(StatisticsWeekData weekData) {
@@ -39,7 +40,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
     );
     emit(
       const StatisticsFailure(
-        message: 'Could not load statistics. Pull to try again.',
+        messageKey: LocaleKeys.statistics_error_load_failed,
       ),
     );
   }
@@ -57,7 +58,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
       );
       emit(
         const StatisticsFailure(
-          message: 'Could not load statistics. Pull to try again.',
+          messageKey: LocaleKeys.statistics_error_load_failed,
         ),
       );
     }

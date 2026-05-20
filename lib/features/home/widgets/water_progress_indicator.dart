@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/text_styles.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/remote_config_service.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/text_styles.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/firebase/services/remote_config_service.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
 class WaterProgressIndicator extends StatefulWidget {
@@ -56,7 +59,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'done',
+            LocaleKeys.home_progress_done.tr(),
             textAlign: TextAlign.center,
             style: AppTypography.progressRingCaption(colors.progressLabelMuted),
           ),
@@ -68,7 +71,7 @@ class _WaterProgressIndicatorState extends State<WaterProgressIndicator> {
           ),
           const SizedBox(height: 4),
           Text(
-            'of ${widget.goalAmount} ml',
+            LocaleKeys.home_progress_of_goal.tr(namedArgs: {'goal': '${widget.goalAmount}'}),
             textAlign: TextAlign.center,
             style: AppTypography.progressRingSubtitle(colors.progressLabelMuted),
           ),

@@ -49,10 +49,11 @@ class ApiClientImpl extends ApiClient with SecureStorageMixin {
       log.fine('[HTTP GET RESPONSE: $url, ${response.data}]');
       responseJson = _response(response);
       log.fine('responseJson $responseJson');
-    } on SocketException {
+    } on SocketException catch (e, st) {
+      logCaughtWarning('ApiClient.get: no connection', e, st);
       throw FetchDataException('No Internet connection');
-    } on DioException catch (e) {
-      log.fine('DioException error e: $e');
+    } on DioException catch (e, st) {
+      logCaughtError('ApiClient.get', e, st);
     }
     return responseJson;
   }
@@ -78,10 +79,11 @@ class ApiClientImpl extends ApiClient with SecureStorageMixin {
       log.fine('[HTTP POST RESPONSE: $url, ${response.data}]');
 
       responseJson = _response(response);
-    } on SocketException {
+    } on SocketException catch (e, st) {
+      logCaughtWarning('ApiClient.post: no connection', e, st);
       throw FetchDataException('No Internet connection');
-    } on DioException catch (e) {
-      log.fine('DioException error e: $e');
+    } on DioException catch (e, st) {
+      logCaughtError('ApiClient.post', e, st);
     }
     return responseJson;
   }

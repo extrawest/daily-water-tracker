@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 
 /// Per–drink-type effective hydration total for the statistics window (ml, rounded).
 class DrinkEffectiveMlBucket extends Equatable {
@@ -19,15 +19,11 @@ class DrinkEffectiveMlBucket extends Equatable {
 class StatisticsDayBar extends Equatable {
   const StatisticsDayBar({
     required this.date,
-    required this.axisLabel,
     required this.totalMl,
     required this.goalMl,
   });
 
   final DateTime date;
-
-  /// Short letter for the bottom axis (e.g. M, T, W).
-  final String axisLabel;
 
   /// Effective hydration total (ml), same rules as the home ring.
   final int totalMl;
@@ -38,7 +34,7 @@ class StatisticsDayBar extends Equatable {
   bool get goalMetOrExceeded => goalMl > 0 && totalMl >= goalMl;
 
   @override
-  List<Object?> get props => [date, axisLabel, totalMl, goalMl];
+  List<Object?> get props => [date, totalMl, goalMl];
 }
 
 /// Per-day chart series + drink mix for the statistics screen.
@@ -57,14 +53,6 @@ class StatisticsWeekData extends Equatable {
 
   /// Effective hydration (Σ volume × coefficient) by drink type, non-zero only, highest first.
   final List<DrinkEffectiveMlBucket> drinkEffectiveTotals;
-
-  /// Footer line under the weekly chart (English product copy).
-  String get motivationFooterLine {
-    if (dailyGoalMl <= 0) {
-      return 'Set a daily goal in preferences to see your progress against each day.';
-    }
-    return 'Each bar is one day — tap for details. Keep your rhythm going.';
-  }
 
   @override
   List<Object?> get props => [dailyGoalMl, dayBars, drinkEffectiveTotals];

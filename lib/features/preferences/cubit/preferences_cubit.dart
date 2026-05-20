@@ -1,37 +1,39 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
-import 'package:flutter_bloc_project_starter/common/utils/auto_goal_ml.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/common/utils/drink_presets_utils.dart';
-import 'package:flutter_bloc_project_starter/features/preferences/preferences_constants.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
+import 'package:daily_water_tracker/common/utils/auto_goal_ml.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/common/utils/drink_presets_utils.dart';
+import 'package:daily_water_tracker/features/preferences/preferences_constants.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
 
 import 'preferences_state.dart';
 
 class PreferencesCubit extends Cubit<PreferencesState> {
   PreferencesCubit({
     required AuthService authService,
-    required FirestoreService firestoreService,
+    required FirestoreRepository firestoreRepository,
     required ReminderSchedulerService reminderScheduler,
   }) : _authService = authService,
-       _firestoreService = firestoreService,
+       _firestoreRepository = firestoreRepository,
        _reminderScheduler = reminderScheduler,
        super(const PreferencesLoading());
 
   final AuthService _authService;
-  final FirestoreService _firestoreService;
+  final FirestoreRepository _firestoreRepository;
   final ReminderSchedulerService _reminderScheduler;
 
   StreamSubscription<UserModel?>? _profileSub;
 
   Future<void> initialize() async {
     await _profileSub?.cancel();
-    _profileSub = _firestoreService.watchUserProfile().listen((profile) {
+    _profileSub = _firestoreRepository.watchUserProfile().listen((profile) {
       if (_authService.currentUser == null || profile == null) return;
 
       final prev = state;
@@ -276,7 +278,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       );
 
       if (off) {
-        await _firestoreService.updateUserProfile(
+        await _firestoreRepository.updateUserProfile(
           dailyGoalMl: current.dailyGoalMlDraft,
           isAutoGoalEnabled: current.isAutoGoalDraft,
           drinkPresets: resolvedPresets,
@@ -314,7 +316,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             (current.reminderIntervalDraft == null);
 
         if (debugMinutes) {
-          await _firestoreService.updateUserProfile(
+          await _firestoreRepository.updateUserProfile(
             dailyGoalMl: current.dailyGoalMlDraft,
             isAutoGoalEnabled: current.isAutoGoalDraft,
             drinkPresets: resolvedPresets,
@@ -324,7 +326,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             quietHoursEnd: end,
           );
         } else {
-          await _firestoreService.updateUserProfile(
+          await _firestoreRepository.updateUserProfile(
             dailyGoalMl: current.dailyGoalMlDraft,
             isAutoGoalEnabled: current.isAutoGoalDraft,
             drinkPresets: resolvedPresets,
@@ -371,7 +373,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       emit(
         current.copyWith(
           isSaving: false,
-          errorMessage: 'Could not save preferences. Try again.',
+          errorMessage: LocaleKeys.preferences_error_save_failed,
         ),
       );
     }

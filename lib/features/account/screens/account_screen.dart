@@ -1,24 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/di/injector_module.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_bottom_nav_bar.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_loader.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_notification_settings_dialog.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/features/account/cubit/account_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/account/cubit/account_state.dart';
-import 'package:flutter_bloc_project_starter/features/account/screens/account_screen_delegate.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_app_bar.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_logout_footer.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_logout_ui_freeze.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_menu_section.dart';
-import 'package:flutter_bloc_project_starter/features/account/widgets/account_user_info_section.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/auth_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/local_notifications_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/messaging_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/reminder_scheduler_service.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/storage_service.dart';
+import 'package:daily_water_tracker/common/di/injector_module.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/common/widgets/app_bottom_nav_bar.dart';
+import 'package:daily_water_tracker/common/widgets/app_confirm_dialog.dart';
+import 'package:daily_water_tracker/common/widgets/app_loader.dart';
+import 'package:daily_water_tracker/common/widgets/app_notification_settings_dialog.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/features/account/account_actions.dart';
+import 'package:daily_water_tracker/features/account/cubit/account_cubit.dart';
+import 'package:daily_water_tracker/features/account/cubit/account_state.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_app_bar.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_logout_footer.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_menu_section.dart';
+import 'package:daily_water_tracker/features/account/widgets/account_user_info_section.dart';
+import 'package:daily_water_tracker/features/main_nav/cubit/main_nav_cubit.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
+import 'package:daily_water_tracker/firebase/services/local_notifications_service.dart';
+import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
+import 'package:daily_water_tracker/firebase/services/reminder_scheduler_service.dart';
+import 'package:daily_water_tracker/data/repositories/storage_repository.dart';
+import 'package:daily_water_tracker/firebase/services/user_account_deletion_service.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -28,44 +36,254 @@ class AccountScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => AccountCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreService: InjectorModule.locator<FirestoreService>(),
-        storageService: InjectorModule.locator<StorageService>(),
+        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+        storageRepository: InjectorModule.locator<StorageRepository>(),
         reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
-        messagingService: InjectorModule.locator<MessagingService>(),
+        messagingRepository: InjectorModule.locator<MessagingRepository>(),
         localNotifications: InjectorModule.locator<LocalNotificationsService>(),
+        accountDeletionService:
+            InjectorModule.locator<UserAccountDeletionService>(),
       ),
       child: const AccountScreenView(),
     );
   }
 }
 
-class AccountScreenView extends StatefulWidget {
+class AccountScreenView extends StatelessWidget {
   const AccountScreenView({super.key});
 
+  static const Duration _deleteMinDisplay = Duration(seconds: 1);
+
+  static bool _listenWhen(AccountState prev, AccountState next) {
+    if (prev.sessionPhase != next.sessionPhase) return true;
+    if (prev.sessionAction != next.sessionAction) return true;
+    if (prev.feedback != next.feedback &&
+        next.feedback != AccountFeedback.none) {
+      return true;
+    }
+    return prev.isPhotoBusy != next.isPhotoBusy;
+  }
+
+  static void _listener(BuildContext context, AccountState state) {
+    final cubit = context.read<AccountCubit>();
+    final mainNav = context.read<MainNavCubit>();
+
+    if (state.sessionAction == AccountSessionAction.logout) {
+      switch (state.sessionPhase) {
+        case AccountSessionPhase.inProgress:
+          mainNav.setAccountSigningOutMask(true);
+          return;
+        case AccountSessionPhase.succeeded:
+          goRouter.go(loginRoute);
+          return;
+        case AccountSessionPhase.failed:
+          mainNav.setAccountSigningOutMask(false);
+          final message = state.sessionErrorText();
+          if (message.isNotEmpty) {
+            AppSnackBar.showError(context, message);
+          }
+          cubit.clearSession();
+          return;
+        case AccountSessionPhase.idle:
+          break;
+      }
+    }
+
+    if (state.sessionAction == AccountSessionAction.deleteAccount) {
+      switch (state.sessionPhase) {
+        case AccountSessionPhase.inProgress:
+          AppLoader.show(
+            context,
+            message: LocaleKeys.loader_deleting_account.tr(),
+          );
+          return;
+        case AccountSessionPhase.succeeded:
+          unawaited(
+            AppLoader.hideWithMinimumVisibleDuration(_deleteMinDisplay),
+          );
+          goRouter.go(loginRoute);
+          return;
+        case AccountSessionPhase.failed:
+          unawaited(
+            AppLoader.hideWithMinimumVisibleDuration(_deleteMinDisplay),
+          );
+          final message = state.sessionErrorText();
+          if (message.isNotEmpty) {
+            AppSnackBar.showError(context, message);
+          }
+          cubit.clearSession();
+          return;
+        case AccountSessionPhase.idle:
+          break;
+      }
+    }
+
+    if (state.isSessionActionInProgress) return;
+
+    if (state.isPhotoBusy) {
+      AppLoader.show(context, message: LocaleKeys.loader_updating_photo.tr());
+      return;
+    }
+
+    if (AppLoader.isShowing) AppLoader.hide();
+
+    if (!state.hasFeedback) return;
+
+    switch (state.feedback) {
+      case AccountFeedback.success:
+        AppSnackBar.showInfo(
+          context,
+          title: LocaleKeys.account_success_title.tr(),
+          message: state.localizedFeedbackMessage(),
+        );
+      case AccountFeedback.error:
+        AppSnackBar.showError(context, state.localizedFeedbackMessage());
+      case AccountFeedback.none:
+        break;
+    }
+    cubit.clearFeedback();
+  }
+
+  Future<void> _onNotificationsToggle(BuildContext context, bool wantOn) async {
+    final cubit = context.read<AccountCubit>();
+    final blocked = await cubit.setAppNotificationsEnabled(wantOn);
+    if (!context.mounted) return;
+    if (blocked) {
+      await showNotificationSettingsDialog(context: context);
+    }
+  }
+
+  Future<void> _onLogOutPressed(BuildContext context) async {
+    final cubit = context.read<AccountCubit>();
+    if (cubit.state.isSessionActionInProgress) return;
+
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: LocaleKeys.account_dialog_logout_title.tr(),
+      message: LocaleKeys.account_dialog_logout_message.tr(),
+      confirmText: LocaleKeys.account_dialog_logout_confirm.tr(),
+      intent: AppConfirmIntent.affirmative,
+      icon: Icons.logout_rounded,
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!context.mounted) return;
+
+    await cubit.logOut();
+  }
+
+  Future<void> _onDeleteAccountPressed(BuildContext context) async {
+    final cubit = context.read<AccountCubit>();
+    if (cubit.state.isSessionActionInProgress) return;
+
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: LocaleKeys.account_dialog_delete_title.tr(),
+      message: LocaleKeys.account_dialog_delete_message.tr(),
+      confirmText: LocaleKeys.account_dialog_delete_confirm.tr(),
+      intent: AppConfirmIntent.destructive,
+      icon: Icons.person_off_outlined,
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!context.mounted) return;
+
+    await cubit.deleteAccount();
+  }
+
   @override
-  State<AccountScreenView> createState() => AccountScreenViewState();
+  Widget build(BuildContext context) {
+    return _AccountLifecycleSync(
+      child: BlocConsumer<AccountCubit, AccountState>(
+        listenWhen: _listenWhen,
+        listener: _listener,
+        builder: (context, state) {
+          final sessionBusy = state.isSessionActionInProgress;
+
+          return Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            body: SafeArea(
+              bottom: false,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        children: [
+                          const AccountAppBar(),
+                          Expanded(
+                            child: IgnorePointer(
+                              ignoring: sessionBusy,
+                              child: ListView(
+                                physics: sessionBusy
+                                    ? const NeverScrollableScrollPhysics()
+                                    : const BouncingScrollPhysics(),
+                                padding: EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  AppBottomNavBar.reservedHeight(context),
+                                ),
+                                children: [
+                                  AccountUserInfoSection(
+                                    signingOut: state.isLogoutInProgress,
+                                    logoutFreeze: state.logoutUiFreeze,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  AccountMenuSection(
+                                    onNotificationsToggle:
+                                        _onNotificationsToggle,
+                                    onShareProgress:
+                                        AccountActions.onShareProgressTap,
+                                    onComingSoon: AccountActions.comingSoon,
+                                  ),
+                                  const SizedBox(height: 18),
+                                  AccountLogoutFooter(
+                                    actionsEnabled: !sessionBusy,
+                                    onDeletePressed: () =>
+                                        _onDeleteAccountPressed(context),
+                                    onLogOutPressed: () =>
+                                        _onLogOutPressed(context),
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class AccountScreenViewState extends State<AccountScreenView>
-    with WidgetsBindingObserver {
-  bool _signingOut = false;
-  AccountLogoutUiFreeze? _logoutUiFreeze;
-  late final AccountScreenDelegate _delegate;
+class _AccountLifecycleSync extends StatefulWidget {
+  const _AccountLifecycleSync({required this.child});
 
+  final Widget child;
+
+  @override
+  State<_AccountLifecycleSync> createState() => _AccountLifecycleSyncState();
+}
+
+class _AccountLifecycleSyncState extends State<_AccountLifecycleSync>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _delegate = AccountScreenDelegate(
-      isSigningOut: () => _signingOut,
-      setSigningState: ({required signingOut, freeze}) {
-        if (!mounted) return;
-        setState(() {
-          _signingOut = signingOut;
-          _logoutUiFreeze = freeze;
-        });
-      },
-    );
   }
 
   @override
@@ -84,105 +302,6 @@ class AccountScreenViewState extends State<AccountScreenView>
     }
   }
 
-  Future<void> _onNotificationsToggle(BuildContext context, bool wantOn) async {
-    final cubit = context.read<AccountCubit>();
-    final blocked = await cubit.setAppNotificationsEnabled(wantOn);
-    if (!context.mounted) return;
-    if (blocked) {
-      await showNotificationSettingsDialog(context: context);
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return BlocListener<AccountCubit, AccountState>(
-      listenWhen: (prev, next) {
-        if (next is AccountSuccess || next is AccountError) return true;
-        final p = prev is AccountLoaded ? prev : null;
-        final n = next is AccountLoaded ? next : null;
-        if (n == null) return false;
-        if (n.isPhotoBusy != (p?.isPhotoBusy ?? false)) return true;
-        return false;
-      },
-      listener: (context, state) {
-        if (_signingOut) return;
-
-        if (state is AccountLoaded && state.isPhotoBusy) {
-          AppLoader.show(context, message: 'Updating profile photo…');
-          return;
-        }
-
-        if (AppLoader.isShowing) AppLoader.hide();
-
-        if (state is AccountSuccess) {
-          AppSnackBar.showInfo(
-            context,
-            title: 'Success',
-            message: state.message,
-          );
-        } else if (state is AccountError) {
-          AppSnackBar.showError(context, state.error);
-        }
-      },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: SafeArea(
-          bottom: false,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Column(
-                    children: [
-                      const AccountAppBar(),
-                      Expanded(
-                        child: IgnorePointer(
-                          ignoring: _signingOut,
-                          child: ListView(
-                            physics: _signingOut
-                                ? const NeverScrollableScrollPhysics()
-                                : const BouncingScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              20,
-                              0,
-                              20,
-                              AppBottomNavBar.reservedHeight(context),
-                            ),
-                            children: [
-                              AccountUserInfoSection(
-                                signingOut: _signingOut,
-                                logoutFreeze: _logoutUiFreeze,
-                              ),
-                              const SizedBox(height: 16),
-                              AccountMenuSection(
-                                onNotificationsToggle: _onNotificationsToggle,
-                                onShareProgress:
-                                    AccountScreenDelegate.onShareProgressTap,
-                                onComingSoon: AccountScreenDelegate.comingSoon,
-                              ),
-                              const SizedBox(height: 18),
-                              AccountLogoutFooter(
-                                onDeletePressed: () =>
-                                    _delegate.deleteAccount(context),
-                                onLogOutPressed: () =>
-                                    _delegate.logOut(context),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => widget.child;
 }

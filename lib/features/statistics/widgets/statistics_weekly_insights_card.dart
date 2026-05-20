@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/models/statistics_presentation.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/features/statistics/widgets/statistics_summary_metric_card.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/common/l10n/date_format_l10n.dart';
+import 'package:daily_water_tracker/features/statistics/models/statistics_presentation.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/features/statistics/widgets/statistics_summary_metric_card.dart';
 
 class StatisticsWeeklyInsightsCard extends StatelessWidget {
   const StatisticsWeeklyInsightsCard({
@@ -30,7 +34,7 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Weekly Insights', style: titleStyle),
+          Text(LocaleKeys.statistics_insights_title.tr(), style: titleStyle),
           const SizedBox(height: 10),
           IntrinsicHeight(
             child: Row(
@@ -40,11 +44,14 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
                   child: _InsightTile(
                     icon: Icons.emoji_events_rounded,
                     iconTint: _gold,
-                    title: 'Best day',
-                    primary: insights.bestDayName == '—'
+                    title: LocaleKeys.statistics_insights_best_day.tr(),
+                    primary: insights.bestDayDate == null
                         ? '—'
-                        : insights.bestDayName,
-                    secondary: 'Most hydration logged',
+                        : formatWeekdayLong(
+                            insights.bestDayDate!,
+                            context.locale.toString(),
+                          ),
+                    secondary: LocaleKeys.statistics_insights_best_day_subtitle.tr(),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -52,7 +59,7 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
                   child: _InsightTile(
                     icon: Icons.local_fire_department_rounded,
                     iconTint: _ember,
-                    title: 'Current streak',
+                    title: LocaleKeys.statistics_insights_streak.tr(),
                     primary: _streakPrimary(insights),
                     secondary: _streakSecondary(insights),
                   ),
@@ -66,19 +73,19 @@ class StatisticsWeeklyInsightsCard extends StatelessWidget {
   }
 
   static String _streakPrimary(WeeklyInsightsVm i) {
-    if (!i.hasDailyGoal) return '—';
-    if (i.streakDays <= 0) return '0 days';
-    return '${i.streakDays} day${i.streakDays == 1 ? '' : 's'} 🔥';
+    if (!i.hasDailyGoal) return LocaleKeys.common_em_dash.tr();
+    if (i.streakDays <= 0) return LocaleKeys.statistics_insights_streak_zero.tr();
+    return i.streakDays == 1 ? LocaleKeys.statistics_insights_streak_days_one.tr() : LocaleKeys.statistics_insights_streak_days_other.tr(namedArgs: {'count': '${i.streakDays}'});
   }
 
   static String _streakSecondary(WeeklyInsightsVm i) {
     if (!i.hasDailyGoal) {
-      return 'Set a daily goal to track streaks';
+      return LocaleKeys.statistics_insights_no_goal.tr();
     }
     if (i.streakDays <= 0) {
-      return 'Hit your goal to start';
+      return LocaleKeys.statistics_insights_start_streak.tr();
     }
-    return 'Goal met, counting today';
+    return LocaleKeys.statistics_insights_goal_met_today.tr();
   }
 }
 
@@ -111,7 +118,7 @@ class _InsightTile extends StatelessWidget {
       color: theme.colorScheme.onSurface.withValues(alpha: 0.38),
     );
     final primaryStyle = theme.textTheme.titleSmall?.copyWith(
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: -0.35,
       height: 1.15,
     );

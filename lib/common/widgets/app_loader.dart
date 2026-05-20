@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
 import 'app_snackbar.dart';
 
@@ -19,14 +21,18 @@ class AppLoader {
 
   static void show(
     BuildContext context, {
-    String message = 'Loading…',
+    String? message,
     Duration timeout = const Duration(seconds: 25),
-    String timeoutMessage = 'Request timed out. Please try again.',
+    String? timeoutMessage,
   }) {
     _timeoutTimer?.cancel();
     _timeoutTimer = null;
 
     _remove(immediate: true);
+
+    final resolvedMessage = message ?? LocaleKeys.common_loading.tr();
+    final resolvedTimeoutMessage =
+        timeoutMessage ?? LocaleKeys.loader_timeout.tr();
 
     final overlayState = Overlay.of(context, rootOverlay: true);
     final nav = Navigator.of(context, rootNavigator: true);
@@ -118,7 +124,7 @@ class AppLoader {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 240),
                           child: Text(
-                            message,
+                            resolvedMessage,
                             style: textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: scheme.onSurface.withValues(alpha: 0.88),
@@ -146,7 +152,7 @@ class AppLoader {
       _timeoutTimer = Timer(timeout, () {
         if (_currentOverlay == entry) {
           hide();
-          AppSnackBar.showError(context, timeoutMessage);
+          AppSnackBar.showError(context, resolvedTimeoutMessage);
         }
       });
     }

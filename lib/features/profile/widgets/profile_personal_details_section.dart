@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_section_card.dart';
-import 'package:flutter_bloc_project_starter/features/profile/widgets/profile_text_field.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/profile/widgets/profile_section_card.dart';
+import 'package:daily_water_tracker/features/profile/widgets/profile_text_field.dart';
 
 class ProfilePersonalDetailsSection extends StatelessWidget {
   const ProfilePersonalDetailsSection({
@@ -25,7 +28,7 @@ class ProfilePersonalDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProfileSectionCard(
-      title: 'Personal details',
+      title: LocaleKeys.profile_section_personal.tr(),
       child: Form(
         key: formKey,
         autovalidateMode: autovalidateMode,
@@ -35,20 +38,20 @@ class ProfilePersonalDetailsSection extends StatelessWidget {
             ProfileTextField(
               controller: fullName,
               focusNode: fullNameFocus,
-              label: 'Full name',
+              label: LocaleKeys.profile_field_full_name.tr(),
               textInputAction: TextInputAction.next,
               reserveBottomSlot: true,
               onChanged: (_) => onFullNameChanged(),
               onFieldSubmitted: onFullNameSubmitted,
               validator: (v) {
-                if ((v ?? '').trim().isEmpty) return 'Required field';
+                if ((v ?? '').trim().isEmpty) return LocaleKeys.profile_validation_required.tr();
                 return null;
               },
             ),
             const SizedBox(height: 12),
             ProfileTextField(
               controller: email,
-              label: 'Email',
+              label: LocaleKeys.profile_field_email.tr(),
               readOnly: true,
               enabled: false,
               prefixIcon: Icons.mail_outline,

@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+
 sealed class SignUpState {
   const SignUpState();
 }
@@ -15,6 +17,13 @@ class SignUpSuccess extends SignUpState {
 }
 
 class SignUpFailure extends SignUpState {
-  final String message;
-  const SignUpFailure(this.message);
+  const SignUpFailure(
+    this.messageKey, {
+    this.namedArgs,
+  });
+
+  final String messageKey;
+  final Map<String, String>? namedArgs;
+
+  String localizedMessage() => messageKey.tr(namedArgs: namedArgs);
 }

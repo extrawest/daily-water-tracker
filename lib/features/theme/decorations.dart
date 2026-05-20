@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/ext.dart';
-import 'package:flutter_bloc_project_starter/features/theme/shadow.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/features/theme/ext.dart';
+import 'package:daily_water_tracker/features/theme/shadow.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 /// Shared decorations, gradients, and modal chrome defaults.
 abstract final class AppDecorations {

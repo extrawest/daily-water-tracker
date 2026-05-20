@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/debug/cubit/debug_state.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
+import 'package:daily_water_tracker/features/debug/cubit/debug_state.dart';
 
 class FcmTokenWidget extends StatelessWidget {
   const FcmTokenWidget({super.key});
 
   String _maskToken(String token) {
-    if (token.isEmpty) return 'No token generated';
+    if (token.isEmpty) return LocaleKeys.debug_fcm_no_token.tr();
     if (token.length <= 16) return token;
     return '${token.substring(0, 8)}...${token.substring(token.length - 8)}';
   }
@@ -39,8 +42,8 @@ class FcmTokenWidget extends StatelessWidget {
             backgroundColor: Colors.blueAccent.withValues(alpha: 0.1),
             child: const Icon(Icons.key, color: Colors.blueAccent),
           ),
-          title: const Text(
-            'FCM Token',
+          title: Text(
+            LocaleKeys.debug_fcm_title.tr(),
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
@@ -68,8 +71,8 @@ class FcmTokenWidget extends StatelessWidget {
                         if (context.mounted) {
                           AppSnackBar.showInfo(
                             context,
-                            title: 'Copied',
-                            message: 'FCM Token copied to clipboard',
+                            title: LocaleKeys.debug_fcm_copied_title.tr(),
+                            message: LocaleKeys.debug_fcm_copied_message.tr(),
                           );
                         }
                       },

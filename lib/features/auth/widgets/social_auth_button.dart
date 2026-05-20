@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/common/assets.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
 
 enum SocialBrand { google, facebook, apple }
 
@@ -69,21 +72,21 @@ class _BrandSpec {
 _BrandSpec _specFor(SocialBrand brand) {
   switch (brand) {
     case SocialBrand.google:
-      return const _BrandSpec(
-        label: 'Continue with Google',
+      return _BrandSpec(
+        label: LocaleKeys.auth_social_google.tr(),
         background: SocialAuthColors.googleBackground,
         foreground: SocialAuthColors.googleForeground,
         outline: SocialAuthColors.googleOutline,
       );
     case SocialBrand.facebook:
-      return const _BrandSpec(
-        label: 'Continue with Facebook',
+      return _BrandSpec(
+        label: LocaleKeys.auth_social_facebook.tr(),
         background: SocialAuthColors.facebookBackground,
         foreground: SocialAuthColors.facebookForeground,
       );
     case SocialBrand.apple:
-      return const _BrandSpec(
-        label: 'Continue with Apple',
+      return _BrandSpec(
+        label: LocaleKeys.auth_social_apple.tr(),
         background: SocialAuthColors.appleBackground,
         foreground: SocialAuthColors.appleForeground,
       );

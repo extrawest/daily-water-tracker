@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_state.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_date_bar.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/home_today_drinks_panel.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/remote_config/cubit/remote_config_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/remote_config/models/issue_disclaimer.dart';
-import 'package:flutter_bloc_project_starter/features/remote_config/widgets/issue_disclaimer_widget.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_state.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_date_bar.dart';
+import 'package:daily_water_tracker/features/home/widgets/home_today_drinks_panel.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/remote_config/cubit/remote_config_cubit.dart';
+import 'package:daily_water_tracker/features/remote_config/models/issue_disclaimer.dart';
+import 'package:daily_water_tracker/features/remote_config/widgets/issue_disclaimer_widget.dart';
 
 class HomeWaterCardFlip extends StatefulWidget {
   const HomeWaterCardFlip({
@@ -45,7 +48,7 @@ class _HomeWaterCardFlipState extends State<HomeWaterCardFlip> {
     final state = widget.state;
     final accent = context.appColors.dateBarIcon;
 
-    final toggleLabel = _drinksPanelOpen ? 'Overall volume' : "Today's drinks";
+    final toggleLabel = _drinksPanelOpen ? LocaleKeys.home_toggle_overall_volume.tr() : LocaleKeys.home_toggle_todays_drinks.tr();
 
     return LayoutBuilder(
       builder: (context, constraints) {

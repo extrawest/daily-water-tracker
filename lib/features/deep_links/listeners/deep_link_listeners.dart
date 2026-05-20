@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/cubit/deep_link_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/cubit/deep_link_state.dart';
-import 'package:flutter_bloc_project_starter/features/deep_links/models/water_link_purpose.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/common/router.dart';
+import 'package:daily_water_tracker/features/deep_links/cubit/deep_link_cubit.dart';
+import 'package:daily_water_tracker/features/deep_links/cubit/deep_link_state.dart';
+import 'package:daily_water_tracker/features/deep_links/models/water_link_purpose.dart';
 
 class DeepLinkListeners extends StatelessWidget {
   const DeepLinkListeners({
@@ -44,8 +47,8 @@ class DeepLinkListeners extends StatelessWidget {
       final overlayContext = rootNavigatorKey.currentContext ?? context;
       final shown = AppSnackBar.showInfo(
         overlayContext,
-        title: 'Shared progress',
-        message: 'Your friend drank $ml ml today! Keep it up!',
+        title: LocaleKeys.deep_link_shared_title.tr(),
+        message: LocaleKeys.deep_link_shared_message.tr(namedArgs: {'ml': '$ml'}),
       );
 
       if (shown) {

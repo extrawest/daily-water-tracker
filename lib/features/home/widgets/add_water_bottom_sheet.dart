@@ -1,14 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/common/l10n/drink_type_l10n.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_snackbar.dart';
-import 'package:flutter_bloc_project_starter/features/home/cubit/home_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_sheet_shared.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/decorations.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/common/widgets/app_snackbar.dart';
+import 'package:daily_water_tracker/features/home/cubit/home_cubit.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_sheet_shared.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/decorations.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 
 const int _kVolumeStep = 50;
 const int _kVolumeMin = 1;
@@ -134,11 +138,11 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
     _syncManualFieldFromVolume();
     final ml = _volume;
     if (ml <= 0) {
-      AppSnackBar.showError(context, 'Enter a valid amount in milliliters.');
+      AppSnackBar.showError(context, LocaleKeys.home_error_invalid_amount.tr());
       return;
     }
     if (ml > _kVolumeMax) {
-      AppSnackBar.showError(context, 'Amount too large (max $_kVolumeMax ml).');
+      AppSnackBar.showError(context, LocaleKeys.home_error_amount_too_large.tr(namedArgs: {'max': '$_kVolumeMax'}));
       return;
     }
 
@@ -157,10 +161,15 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
       if (!context.mounted) return;
       navigator.pop();
 
-      final title = '${drinkType.displayLabel} added!';
+      final title = LocaleKeys.home_success_added_title.tr(namedArgs: {'drink': drinkType.localizedLabel});
       final coeffLabel = _formatCoefficient(coeff);
-      final message =
-          '$ml ml × $coeffLabel coeff = $effectiveRounded ml added to your goal.';
+      final message = LocaleKeys.home_success_added_message.tr(
+        namedArgs: {
+          'ml': '$ml',
+          'coeff': coeffLabel,
+          'effective': '$effectiveRounded',
+        },
+      );
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!navigator.context.mounted) return;
@@ -178,14 +187,14 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
       if (context.mounted) {
         AppSnackBar.showError(
           context,
-          'Unable to add record: ${e.code}',
+          LocaleKeys.home_error_add_failed_code.tr(namedArgs: {'code': e.code}),
         );
       }
     } catch (e, st) {
       debugPrint('AddWaterBottomSheet: error: $e');
       debugPrintStack(stackTrace: st);
       if (context.mounted) {
-        AppSnackBar.showError(context, 'Unable to add record. Try again.');
+        AppSnackBar.showError(context, LocaleKeys.home_error_add_failed.tr());
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -227,7 +236,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Add drink',
+                      LocaleKeys.home_sheet_add_title.tr(),
                       textAlign: TextAlign.center,
                       style: theme.titleLarge?.copyWith(
                         color: graphite,
@@ -268,7 +277,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Hydration coefficient ×$coeffLabel',
+                            LocaleKeys.home_sheet_hydration_coefficient.tr(namedArgs: {'coeff': coeffLabel}),
                             textAlign: TextAlign.center,
                             style: theme.labelSmall?.copyWith(
                               color: muted,
@@ -323,7 +332,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          'ml',
+                                          LocaleKeys.common_ml.tr(),
                                           style: theme.titleSmall?.copyWith(
                                             color: muted,
                                             fontWeight: FontWeight.w700,
@@ -342,7 +351,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
-                                  'Quick presets',
+                                  LocaleKeys.home_sheet_quick_presets.tr(),
                                   style: theme.labelMedium?.copyWith(
                                     color: muted,
                                     fontWeight: FontWeight.w700,
@@ -357,7 +366,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                   children: [
                                     for (final v in presetVolumes)
                                       WaterCapsuleButton(
-                                        label: '$v ml',
+                                        label: LocaleKeys.home_sheet_preset_ml.tr(namedArgs: {'value': '$v'}),
                                         selected: _volume == v,
                                         enabled: !_busy,
                                         onTap: () => _setVolume(v),
@@ -366,7 +375,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                 ),
                                 const SizedBox(height: 18),
                                 Text(
-                                  'Manual entry',
+                                  LocaleKeys.home_sheet_manual_entry.tr(),
                                   textAlign: TextAlign.center,
                                   style: theme.labelMedium?.copyWith(
                                     color: muted,
@@ -394,7 +403,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: colors.chipUnselectedBg,
-                                    hintText: 'e.g. 175',
+                                    hintText: LocaleKeys.home_sheet_hint_volume.tr(),
                                     hintStyle: theme.bodyMedium?.copyWith(
                                       color: muted,
                                     ),
@@ -439,7 +448,7 @@ class _AddWaterBottomSheetState extends State<AddWaterBottomSheet> {
                       enabled: true,
                       busy: _busy,
                       onTap: () => _onAdd(context),
-                      label: 'Add',
+                      label: LocaleKeys.home_sheet_button_add.tr(),
                     ),
                   ],
                 ),

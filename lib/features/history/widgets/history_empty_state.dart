@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 
 class HistoryEmptyState extends StatelessWidget {
   const HistoryEmptyState({super.key});
@@ -42,7 +45,7 @@ class HistoryEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             Text(
-              'No drinks logged yet',
+              LocaleKeys.history_empty_title.tr(),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
@@ -51,7 +54,7 @@ class HistoryEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Start sipping — every glass counts.\nYour hydration story will appear here.',
+              LocaleKeys.history_empty_body.tr(),
               textAlign: TextAlign.center,
               style: body,
             ),

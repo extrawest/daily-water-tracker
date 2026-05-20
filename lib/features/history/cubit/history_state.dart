@@ -1,5 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
+import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
 
 class HistoryDaySection extends Equatable {
   const HistoryDaySection({
@@ -52,10 +53,12 @@ class HistoryReady extends HistoryState {
 }
 
 class HistoryError extends HistoryState {
-  const HistoryError(this.message);
+  const HistoryError(this.messageKey);
 
-  final String message;
+  final String messageKey;
+
+  String localizedMessage() => messageKey.tr();
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [messageKey];
 }

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/water_record_model.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/common/l10n/drink_type_l10n.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/firebase/models/water_record_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 const double kHydrationDrinkRowSvgSize = 28;
@@ -48,7 +52,7 @@ class HydrationDrinkRow extends StatelessWidget {
     final subtitleStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
       color: muted,
       height: 1.2,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w500,
     );
     final volumeStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.w800,
@@ -57,7 +61,7 @@ class HydrationDrinkRow extends StatelessWidget {
     final coeffStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
       color: muted,
       height: 1.15,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w500,
     );
 
     return Material(
@@ -84,7 +88,7 @@ class HydrationDrinkRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      record.drinkType.displayLabel,
+                      record.drinkType.localizedLabel,
                       style: titleStyle?.copyWith(color: scheme.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -110,7 +114,7 @@ class HydrationDrinkRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'coefficient $coeffLabel',
+                    LocaleKeys.home_row_coefficient.tr(namedArgs: {'value': coeffLabel}),
                     style: coeffStyle,
                   ),
                 ],

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/widgets/app_primary_button.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/drink_type_svgs.dart';
-import 'package:flutter_bloc_project_starter/features/home/widgets/water_progress_indicator.dart';
-import 'package:flutter_bloc_project_starter/features/theme/app_theme_extensions.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_colors.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/drink_type.dart';
+import 'package:daily_water_tracker/common/l10n/drink_type_l10n.dart';
+import 'package:daily_water_tracker/common/widgets/app_primary_button.dart';
+import 'package:daily_water_tracker/features/home/widgets/drink_type_svgs.dart';
+import 'package:daily_water_tracker/features/home/widgets/water_progress_indicator.dart';
+import 'package:daily_water_tracker/features/theme/app_theme_extensions.dart';
+import 'package:daily_water_tracker/features/theme/theme_colors.dart';
+import 'package:daily_water_tracker/firebase/models/drink_type.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 const double kWaterSheetCardRadius = 24;
@@ -124,7 +125,7 @@ class WaterDrinkChoiceChip extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                type.displayLabel,
+                type.localizedLabel,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

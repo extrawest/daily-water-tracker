@@ -1,15 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/utils/crashlytics.dart';
-import 'package:flutter_bloc_project_starter/features/history/cubit/history_state.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/hydration_log_entry.dart';
-import 'package:flutter_bloc_project_starter/firebase/models/user_model.dart';
-import 'package:flutter_bloc_project_starter/firebase/services/firestore_service.dart';
+import 'package:daily_water_tracker/common/utils/crashlytics.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+import 'package:daily_water_tracker/features/history/cubit/history_state.dart';
+import 'package:daily_water_tracker/firebase/models/hydration_log_entry.dart';
+import 'package:daily_water_tracker/firebase/models/user_model.dart';
+import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 
 class HistoryCubit extends Cubit<HistoryState> {
-  HistoryCubit({required FirestoreService firestoreService})
-    : _firestore = firestoreService,
+  HistoryCubit({required FirestoreRepository firestoreRepository})
+    : _firestore = firestoreRepository,
       super(const HistoryLoading()) {
     _logSub = _firestore.watchHydrationLog().listen(
       _onLog,
@@ -21,7 +22,7 @@ class HistoryCubit extends Cubit<HistoryState> {
     );
   }
 
-  final FirestoreService _firestore;
+  final FirestoreRepository _firestore;
 
   StreamSubscription<List<HydrationLogEntry>>? _logSub;
   StreamSubscription<UserModel?>? _profileSub;
@@ -52,7 +53,7 @@ class HistoryCubit extends Cubit<HistoryState> {
         reason: 'HistoryCubit.watchHydrationLog',
       ),
     );
-    emit(const HistoryError('Could not load your drink history.'));
+    emit(const HistoryError(LocaleKeys.history_error_load_failed));
   }
 
   void _onProfileError(Object e, StackTrace st) {

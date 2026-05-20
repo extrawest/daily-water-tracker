@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme_info.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:daily_water_tracker/generated/locale_keys.g.dart';
+
+import 'package:daily_water_tracker/features/theme/theme_info.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 Future<void> showNotificationSettingsDialog({
@@ -50,7 +53,7 @@ Future<void> showNotificationSettingsDialog({
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Turn on notifications',
+                  LocaleKeys.notifications_dialog_title.tr(),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
@@ -61,9 +64,7 @@ Future<void> showNotificationSettingsDialog({
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  message ??
-                      'Hydration reminders need notification permission. '
-                          'Enable alerts for this app in system settings.',
+                  message ?? LocaleKeys.notifications_dialog_body.tr(),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
@@ -87,8 +88,8 @@ Future<void> showNotificationSettingsDialog({
                             borderRadius: BorderRadius.circular(btnRadius),
                           ),
                         ),
-                        child: const Text(
-                          'Not now',
+                        child: Text(
+                          LocaleKeys.notifications_dialog_not_now.tr(),
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -108,8 +109,8 @@ Future<void> showNotificationSettingsDialog({
                             borderRadius: BorderRadius.circular(btnRadius),
                           ),
                         ),
-                        child: const Text(
-                          'Open Settings',
+                        child: Text(
+                          LocaleKeys.notifications_dialog_open_settings.tr(),
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
