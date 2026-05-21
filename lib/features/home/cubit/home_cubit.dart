@@ -18,11 +18,10 @@ class HomeCubit extends Cubit<HomeState> {
     required FirestoreRepository firestoreRepository,
     required AnalyticsService analytics,
     required ReminderSchedulerService reminderScheduler,
-  }) : _firestoreRepository = firestoreRepository,
-       _analytics = analytics,
-       _reminderScheduler = reminderScheduler,
-       super(HomeState.initial()) {
-    _anchoredToLiveToday = true;
+  })  : _firestoreRepository = firestoreRepository,
+        _analytics = analytics,
+        _reminderScheduler = reminderScheduler,
+        super(HomeState.initial()) {
     _listenDayRecords(state.selectedDate);
     _dayRolloverTimer = Timer.periodic(
       const Duration(minutes: 1),
@@ -61,11 +60,6 @@ class HomeCubit extends Cubit<HomeState> {
   StreamSubscription<UserModel?>? _profileSub;
   Timer? _dayRolloverTimer;
 
-  bool _deferProgressUpdates = false;
-  List<WaterRecordModel>? _pendingRecords;
-
-  bool _anchoredToLiveToday = true;
-
   static DateTime _calendarDay(DateTime d) => DateTime(d.year, d.month, d.day);
 
   static DateTime get _todayCalendar => _calendarDay(DateTime.now());
@@ -87,8 +81,6 @@ class HomeCubit extends Cubit<HomeState> {
     if (next.isAfter(_todayCalendar)) return;
     if (next == state.selectedDate) return;
 
-    _anchoredToLiveToday = next == _todayCalendar;
-
     emit(
       state.copyWith(
         selectedDate: next,
@@ -96,6 +88,8 @@ class HomeCubit extends Cubit<HomeState> {
         records: const <WaterRecordModel>[],
         totalRawMl: 0,
         totalEffectiveMl: 0,
+        anchoredToLiveToday: next == _todayCalendar,
+        clearPendingRecords: true,
       ),
     );
     _listenDayRecords(next);
@@ -200,7 +194,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void syncAnchoredTodayIfNeeded() {
-    if (!_anchoredToLiveToday) return;
+    if (!state.anchoredToLiveToday) return;
     final today = _todayCalendar;
     if (state.selectedDate == today) return;
     selectCalendarDay(today);
@@ -212,11 +206,11 @@ class HomeCubit extends Cubit<HomeState> {
         .watchDayRecords(day)
         .listen(
           (records) {
-            final totals = _totalsFromRecords(records);
-            if (_deferProgressUpdates) {
-              _pendingRecords = records;
+            if (state.deferProgressUpdates) {
+              emit(state.copyWith(pendingRecords: records));
               return;
             }
+            final totals = _totalsFromRecords(records);
             _emitRecords(records: records, totals: totals);
           },
           onError: (Object error, StackTrace st) {
@@ -247,15 +241,25 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void deferProgressUpdates(bool defer) {
-    if (_deferProgressUpdates == defer) return;
-    _deferProgressUpdates = defer;
+    if (state.deferProgressUpdates == defer) return;
 
-    if (!defer && _pendingRecords != null) {
-      final records = _pendingRecords!;
-      _pendingRecords = null;
+    if (!defer && state.pendingRecords != null) {
+      final records = state.pendingRecords!;
       final totals = _totalsFromRecords(records);
-      _emitRecords(records: records, totals: totals);
+      emit(
+        state.copyWith(
+          deferProgressUpdates: false,
+          clearPendingRecords: true,
+          records: records,
+          isLoading: false,
+          totalRawMl: totals.raw,
+          totalEffectiveMl: totals.effective,
+        ),
+      );
+      return;
     }
+
+    emit(state.copyWith(deferProgressUpdates: defer));
   }
 
   @override

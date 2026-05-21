@@ -11,6 +11,9 @@ class HomeState {
     required this.selectedDate,
     required this.totalRawMl,
     required this.totalEffectiveMl,
+    required this.anchoredToLiveToday,
+    required this.deferProgressUpdates,
+    required this.pendingRecords,
   });
 
   final List<WaterRecordModel> records;
@@ -25,6 +28,12 @@ class HomeState {
 
   final int totalEffectiveMl;
 
+  final bool anchoredToLiveToday;
+
+  final bool deferProgressUpdates;
+
+  final List<WaterRecordModel>? pendingRecords;
+
   HomeState copyWith({
     List<WaterRecordModel>? records,
     int? dailyLimitMl,
@@ -34,6 +43,10 @@ class HomeState {
     DateTime? selectedDate,
     int? totalRawMl,
     int? totalEffectiveMl,
+    bool? anchoredToLiveToday,
+    bool? deferProgressUpdates,
+    List<WaterRecordModel>? pendingRecords,
+    bool clearPendingRecords = false,
   }) {
     return HomeState(
       records: records ?? this.records,
@@ -44,6 +57,10 @@ class HomeState {
       selectedDate: selectedDate ?? this.selectedDate,
       totalRawMl: totalRawMl ?? this.totalRawMl,
       totalEffectiveMl: totalEffectiveMl ?? this.totalEffectiveMl,
+      anchoredToLiveToday: anchoredToLiveToday ?? this.anchoredToLiveToday,
+      deferProgressUpdates: deferProgressUpdates ?? this.deferProgressUpdates,
+      pendingRecords:
+          clearPendingRecords ? null : (pendingRecords ?? this.pendingRecords),
     );
   }
 
@@ -58,6 +75,9 @@ class HomeState {
       selectedDate: DateTime(now.year, now.month, now.day),
       totalRawMl: 0,
       totalEffectiveMl: 0,
+      anchoredToLiveToday: true,
+      deferProgressUpdates: false,
+      pendingRecords: null,
     );
   }
 }
