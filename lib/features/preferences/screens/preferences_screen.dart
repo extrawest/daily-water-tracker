@@ -34,10 +34,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => PreferencesCubit(
+      create: (context) => PreferencesCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
-        reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
+        firestoreRepository: context.read<FirestoreRepository>(),
+        reminderScheduler: context.read<ReminderSchedulerService>(),
       )..initialize(),
       child: BlocConsumer<PreferencesCubit, PreferencesState>(
         listener: (context, state) {

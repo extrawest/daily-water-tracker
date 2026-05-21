@@ -122,13 +122,13 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
           calendarDay: _calendarDay,
         );
       } else {
-        await InjectorModule.locator<FirestoreRepository>().updateDayWaterEntry(
-          calendarDay: _calendarDay,
-          recordKey: widget.record.recordKey,
-          volumeMl: _volume,
-          drinkType: _drink,
-          timestamp: widget.record.timestamp,
-        );
+        await context.read<FirestoreRepository>().updateDayWaterEntry(
+              calendarDay: _calendarDay,
+              recordKey: widget.record.recordKey,
+              volumeMl: _volume,
+              drinkType: _drink,
+              timestamp: widget.record.timestamp,
+            );
         unawaited(
           InjectorModule.locator<AnalyticsService>().logWaterRecordUpdated(
             volumeMl: _volume,
@@ -175,10 +175,10 @@ class _EditWaterRecordSheetState extends State<EditWaterRecordSheet> {
           calendarDay: _calendarDay,
         );
       } else {
-        await InjectorModule.locator<FirestoreRepository>().deleteDayWaterEntry(
-          calendarDay: _calendarDay,
-          recordKey: widget.record.recordKey,
-        );
+        await context.read<FirestoreRepository>().deleteDayWaterEntry(
+              calendarDay: _calendarDay,
+              recordKey: widget.record.recordKey,
+            );
         unawaited(
           InjectorModule.locator<AnalyticsService>().logWaterRecordDeleted(),
         );

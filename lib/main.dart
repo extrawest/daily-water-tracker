@@ -16,8 +16,6 @@ import 'features/auth/listeners/analytics_listeners.dart';
 import 'features/locale/widgets/locale_listener.dart';
 import 'features/notifications/listeners/push_session_listener.dart';
 import 'firebase/messaging_background_handler.dart';
-import 'data/repositories/messaging_repository.dart';
-import 'common/di/injector_module.dart';
 
 Future<void> main() async {
   await runZonedGuarded<Future<void>>(() async {
@@ -27,13 +25,6 @@ Future<void> main() async {
     await AppBootstrapper().bootstrap();
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-
-    // Read the initial message BEFORE `runApp` so a pending route is available during Splash.
-    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    if (initialMessage != null) {
-      final route = MessagingRepository.routeFromMessage(initialMessage);
-      InjectorModule.locator<MessagingRepository>().setPendingRoute(route);
-    }
 
     FlutterError.onError = (details) {
       recordCrashlyticsError(

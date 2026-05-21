@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:daily_water_tracker/generated/locale_keys.g.dart';
 
@@ -26,12 +27,9 @@ class RemindersDebugPanel extends StatefulWidget {
 }
 
 class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
-  final ReminderSchedulerService _scheduler =
-      InjectorModule.locator<ReminderSchedulerService>();
-  final LocalNotificationsService _local =
-      InjectorModule.locator<LocalNotificationsService>();
-  final FirestoreRepository _firestore =
-      InjectorModule.locator<FirestoreRepository>();
+  late final ReminderSchedulerService _scheduler;
+  late final LocalNotificationsService _local;
+  late final FirestoreRepository _firestore;
   final AuthService _auth = InjectorModule.locator<AuthService>();
 
   static final _dateFmt = DateFormat('yyyy-MM-dd HH:mm:ss');
@@ -45,6 +43,9 @@ class _RemindersDebugPanelState extends State<RemindersDebugPanel> {
   @override
   void initState() {
     super.initState();
+    _scheduler = context.read<ReminderSchedulerService>();
+    _local = InjectorModule.locator<LocalNotificationsService>();
+    _firestore = context.read<FirestoreRepository>();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_initialLoad()),
     );
