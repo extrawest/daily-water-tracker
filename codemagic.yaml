@@ -129,7 +129,7 @@ workflows:
             npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-dev-release.apk" \
               --app "$FIREBASE_APP_ID_ANDROID" \
               --groups "internal-testers" \
-              --release-notes "$(cat release_notes.json)" \
+              --release-notes "$(jq -r '.[0].text' release_notes.json)" \
               --token "$FIREBASE_TOKEN"
 
         - name: Publish iOS to Firebase App Distribution
@@ -142,7 +142,7 @@ workflows:
             npx --yes firebase-tools@latest appdistribution:distribute "$IPA_PATH" \
               --app "$FIREBASE_APP_ID_IOS" \
               --groups "internal-testers" \
-              --release-notes "$(cat release_notes.json)" \
+              --release-notes "$(jq -r '.[0].text' release_notes.json)" \
               --token "$FIREBASE_TOKEN"
 
   # 2. PRODUCTION WORKFLOW (Android + iOS)
@@ -270,5 +270,5 @@ workflows:
             npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-prod-release.apk" \
               --app "$FIREBASE_APP_ID_ANDROID_PROD" \
               --groups "internal-testers" \
-              --release-notes "$(cat release_notes.json)" \
+              --release-notes "$(jq -r '.[0].text' release_notes.json)" \
               --token "$FIREBASE_TOKEN"
