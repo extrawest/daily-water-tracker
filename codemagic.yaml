@@ -19,13 +19,6 @@ workflows:
         - pattern: master
           include: true
     scripts:
-      - name: Generate Dynamic Release Notes
-        script: |
-          # Get the last 10 commits (excluding merges) for the changelog
-          git log --oneline -n 10 --no-merges > "$CM_BUILD_DIR/changelog.txt"
-          echo "Generated changelog.txt:"
-          cat "$CM_BUILD_DIR/changelog.txt"
-
       - name: Tool versions
         script: |
           flutter --version
@@ -136,7 +129,7 @@ workflows:
             npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-dev-release.apk" \
               --app "$FIREBASE_APP_ID_ANDROID" \
               --groups "internal-testers" \
-              --release-notes-file "$CM_BUILD_DIR/changelog.txt" \
+              --release-notes "$(cat release_notes.json)" \
               --token "$FIREBASE_TOKEN"
 
         - name: Publish iOS to Firebase App Distribution
@@ -149,7 +142,7 @@ workflows:
             npx --yes firebase-tools@latest appdistribution:distribute "$IPA_PATH" \
               --app "$FIREBASE_APP_ID_IOS" \
               --groups "internal-testers" \
-              --release-notes-file "$CM_BUILD_DIR/changelog.txt" \
+              --release-notes "$(cat release_notes.json)" \
               --token "$FIREBASE_TOKEN"
 
   # 2. PRODUCTION WORKFLOW (Android + iOS)
@@ -277,5 +270,5 @@ workflows:
             npx --yes firebase-tools@latest appdistribution:distribute "build/app/outputs/flutter-apk/app-prod-release.apk" \
               --app "$FIREBASE_APP_ID_ANDROID_PROD" \
               --groups "internal-testers" \
-              --release-notes "Production Release $APP_VERSION" \
+              --release-notes "$(cat release_notes.json)" \
               --token "$FIREBASE_TOKEN"
