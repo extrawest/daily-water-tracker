@@ -4,9 +4,7 @@ A Flutter app for tracking daily water intake. Backed by Firebase, with real-tim
 
 ## 🎬 Demo
 
-<video src="docs/app%20demo.mp4" controls width="100%"></video>
-
-[docs/app demo.mp4](docs/app%20demo.mp4)
+https://github.com/user-attachments/assets/1bb924cb-d701-4647-a210-523afb867b03
 
 ## 🚀 Features
 
