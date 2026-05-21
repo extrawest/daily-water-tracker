@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/screens/open_source_licenses_screen.dart';
 import 'package:daily_water_tracker/common/screens/splash_screen.dart';
 import 'package:daily_water_tracker/common/services/analytics_service.dart';
@@ -141,8 +140,8 @@ final goRouter = GoRouter(
       pageBuilder: (context, state) => _adaptivePushedPage(
         key: state.pageKey,
         child: BlocProvider(
-          create: (_) => StatisticsCubit(
-            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+          create: (context) => StatisticsCubit(
+            firestoreRepository: context.read<FirestoreRepository>(),
           ),
           child: const StatisticsScreen(),
         ),
@@ -158,8 +157,8 @@ final goRouter = GoRouter(
         return _adaptivePushedPage(
           key: state.pageKey,
           child: BlocProvider(
-            create: (_) => HistoryCubit(
-              firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+            create: (context) => HistoryCubit(
+              firestoreRepository: context.read<FirestoreRepository>(),
             ),
             child: HistoryScreen(homeCubit: homeCubit),
           ),

@@ -75,15 +75,15 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => LoginCubit(
+          create: (context) => LoginCubit(
             authService: InjectorModule.locator<AuthService>(),
-            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+            firestoreRepository: context.read<FirestoreRepository>(),
           ),
         ),
         BlocProvider(
-          create: (_) => SignUpCubit(
+          create: (context) => SignUpCubit(
             authService: InjectorModule.locator<AuthService>(),
-            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+            firestoreRepository: context.read<FirestoreRepository>(),
           ),
         ),
       ],
@@ -98,8 +98,8 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               }
 
               if (state is LoginSuccess) {
-                final pending = InjectorModule.locator<MessagingRepository>()
-                    .consumePendingRoute();
+                final pending =
+                    context.read<MessagingRepository>().consumePendingRoute();
                 if ((pending ?? '').trim() == 'account') {
                   context.go(accountRoute);
                 } else {
@@ -119,8 +119,8 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
               }
 
               if (state is SignUpSuccess) {
-                final pending = InjectorModule.locator<MessagingRepository>()
-                    .consumePendingRoute();
+                final pending =
+                    context.read<MessagingRepository>().consumePendingRoute();
                 if ((pending ?? '').trim() == 'account') {
                   context.go(accountRoute);
                 } else {

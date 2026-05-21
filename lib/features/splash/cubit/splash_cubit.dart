@@ -1,19 +1,24 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
+
 import 'package:daily_water_tracker/common/di/injector_module.dart';
-import 'package:daily_water_tracker/firebase/services/auth_service.dart';
+import 'package:daily_water_tracker/common/services/logger.dart';
 import 'package:daily_water_tracker/data/repositories/firestore_repository.dart';
 import 'package:daily_water_tracker/data/repositories/messaging_repository.dart';
+import 'package:daily_water_tracker/firebase/services/auth_service.dart';
 
 import 'splash_state.dart';
-import 'package:daily_water_tracker/common/services/logger.dart';
 
 class SplashCubit extends Cubit<SplashState> {
-  SplashCubit({required FirestoreRepository firestoreRepository})
-    : _firestoreRepository = firestoreRepository,
-      super(const SplashInitial());
+  SplashCubit({
+    required FirestoreRepository firestoreRepository,
+    required MessagingRepository messagingRepository,
+  })  : _firestoreRepository = firestoreRepository,
+        _messagingRepository = messagingRepository,
+        super(const SplashInitial());
 
   final FirestoreRepository _firestoreRepository;
+  final MessagingRepository _messagingRepository;
 
   static const Duration _minSplashDurationIos = Duration(milliseconds: 1500);
   static const Duration _networkOpTimeout = Duration(seconds: 3);
@@ -23,21 +28,22 @@ class SplashCubit extends Cubit<SplashState> {
     final start = DateTime.now();
 
     try {
-      // TODO: Remote Config (#11), FCM permission (#10).
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         await Future<void>.delayed(const Duration(milliseconds: 500));
       }
 
+      // Make sure the cold-start FCM route is hydrated before we read it.
+      await _messagingRepository.hydratePendingRouteFromColdStart();
+
       final authService = InjectorModule.locator<AuthService>();
       final currentUser = authService.currentUser;
-      final messaging = InjectorModule.locator<MessagingRepository>();
-      final pendingRoute = messaging.peekPendingRoute();
+      final pendingRoute = _messagingRepository.peekPendingRoute();
 
       if (currentUser != null) {
         await _firestoreRepository.syncUserRootFromAuth().timeout(
-          _networkOpTimeout,
-          onTimeout: () => null,
-        );
+              _networkOpTimeout,
+              onTimeout: () => null,
+            );
       }
 
       final elapsed = DateTime.now().difference(start);
@@ -50,7 +56,7 @@ class SplashCubit extends Cubit<SplashState> {
       }
 
       if (currentUser != null) {
-        messaging.consumePendingRoute();
+        _messagingRepository.consumePendingRoute();
         if ((pendingRoute ?? '').trim() == 'account') {
           emit(const SplashNavigateToAccount());
         } else {

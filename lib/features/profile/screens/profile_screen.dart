@@ -58,10 +58,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ProfileCubit(
+      create: (context) => ProfileCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
-        storageRepository: InjectorModule.locator<StorageRepository>(),
+        firestoreRepository: context.read<FirestoreRepository>(),
+        storageRepository: context.read<StorageRepository>(),
       )..initialize(),
       child: BlocConsumer<ProfileCubit, ProfileState>(
         listener: (context, state) =>

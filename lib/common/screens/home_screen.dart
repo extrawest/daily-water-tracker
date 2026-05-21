@@ -30,16 +30,15 @@ class HomeScreen extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => MainNavCubit(initialTab: initialTab)),
         BlocProvider(
-          create: (_) => HomeCubit(
-            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+          create: (context) => HomeCubit(
+            firestoreRepository: context.read<FirestoreRepository>(),
             analytics: InjectorModule.locator<AnalyticsService>(),
-            reminderScheduler:
-                InjectorModule.locator<ReminderSchedulerService>(),
+            reminderScheduler: context.read<ReminderSchedulerService>(),
           ),
         ),
         BlocProvider(
-          create: (_) => StatisticsCubit(
-            firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
+          create: (context) => StatisticsCubit(
+            firestoreRepository: context.read<FirestoreRepository>(),
           ),
         ),
       ],
