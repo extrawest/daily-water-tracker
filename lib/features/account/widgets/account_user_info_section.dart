@@ -25,7 +25,7 @@ class AccountUserInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
-      stream: InjectorModule.locator<FirestoreRepository>().watchUserProfile(),
+      stream: context.read<FirestoreRepository>().watchUserProfile(),
       builder: (context, snapshot) {
         final freeze = logoutFreeze;
         if (signingOut && freeze != null) {

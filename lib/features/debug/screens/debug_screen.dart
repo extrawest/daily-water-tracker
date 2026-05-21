@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daily_water_tracker/common/di/injector_module.dart';
 import 'package:daily_water_tracker/common/widgets/app_screen_title.dart';
 import 'package:daily_water_tracker/common/services/app_bootstrapper.dart';
 import 'package:daily_water_tracker/features/debug/cubit/debug_cubit.dart';
@@ -26,9 +25,8 @@ class _DebugScreenState extends State<DebugScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          DebugCubit(messaging: InjectorModule.locator<MessagingRepository>())
-            ..load(),
+      create: (context) =>
+          DebugCubit(messaging: context.read<MessagingRepository>())..load(),
       child: LocaleRebuild(
         builder: (context) => const _DebugScreenContent(),
       ),

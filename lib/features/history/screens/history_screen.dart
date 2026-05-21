@@ -41,41 +41,41 @@ class HistoryScreen extends StatelessWidget {
         bottom: false,
         child: BlocBuilder<HistoryCubit, HistoryState>(
           builder: (context, state) {
-            switch (state) {
-              case HistoryLoading():
-                return const Center(
-                  child: CircularProgressIndicator(color: brandBlue),
-                );
-              case HistoryEmpty():
-                return const HistoryEmptyState();
-              case HistoryError(:final messageKey):
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          messageKey.tr(),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(LocaleKeys.history_button_go_back.tr()),
-                        ),
-                      ],
-                    ),
+            if (state.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        state.localizedErrorMessage(),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(LocaleKeys.history_button_go_back.tr()),
+                      ),
+                    ],
                   ),
-                );
-              case HistoryReady(:final sections, :final dailyGoalMl):
-                return _HistoryLogBody(
-                  sections: sections,
-                  dailyGoalMl: dailyGoalMl,
-                  homeCubit: homeCubit,
-                );
+                ),
+              );
             }
+            if (state.isLoading) {
+              return const Center(
+                child: CircularProgressIndicator(color: brandBlue),
+              );
+            }
+            if (state.isEmpty) {
+              return const HistoryEmptyState();
+            }
+            return _HistoryLogBody(
+              sections: state.sections,
+              dailyGoalMl: state.dailyGoalMl,
+              homeCubit: homeCubit,
+            );
           },
         ),
       ),

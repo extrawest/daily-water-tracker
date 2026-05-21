@@ -31,8 +31,22 @@ class MessagingRepository {
   bool _reminderTopicSubscribed = false;
   String? _pendingRoute;
   bool? _lastSyncedReminderTopicSubscribed;
+  Future<void>? _coldStartHydration;
 
   static const String dataRouteKey = 'route';
+
+  /// Reads the FCM message that launched the app from terminated state (if any)
+  Future<void> hydratePendingRouteFromColdStart() {
+    return _coldStartHydration ??= () async {
+      try {
+        final initial = await _messaging.getInitialMessage();
+        if (initial == null) return;
+        setPendingRoute(routeFromMessage(initial));
+      } catch (e, st) {
+        logCaughtError('MessagingRepository.hydratePendingRouteFromColdStart', e, st);
+      }
+    }();
+  }
 
   Future<NotificationSettings> requestPermission() {
     return _messaging.requestPermission();

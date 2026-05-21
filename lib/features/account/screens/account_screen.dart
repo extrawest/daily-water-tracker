@@ -36,13 +36,12 @@ class AccountScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => AccountCubit(
         authService: InjectorModule.locator<AuthService>(),
-        firestoreRepository: InjectorModule.locator<FirestoreRepository>(),
-        storageRepository: InjectorModule.locator<StorageRepository>(),
-        reminderScheduler: InjectorModule.locator<ReminderSchedulerService>(),
-        messagingRepository: InjectorModule.locator<MessagingRepository>(),
+        firestoreRepository: context.read<FirestoreRepository>(),
+        storageRepository: context.read<StorageRepository>(),
+        reminderScheduler: context.read<ReminderSchedulerService>(),
+        messagingRepository: context.read<MessagingRepository>(),
         localNotifications: InjectorModule.locator<LocalNotificationsService>(),
-        accountDeletionService:
-            InjectorModule.locator<UserAccountDeletionService>(),
+        accountDeletionService: context.read<UserAccountDeletionService>(),
       ),
       child: const AccountScreenView(),
     );
